@@ -1,7 +1,7 @@
 import {$,api,close,cover,applyScene,dialog,esc,icons,run,toast,visitorURL} from "./book-ui.js";
 import {showLinks} from "./book-links.js";
 import {adminPanel} from "./book-admin.js";
-import {copiesPanel} from "./book-copies.js";
+import {copiesPanel,downloadBook} from "./book-copies.js";
 import {storagePanel} from "./book-storage.js";
 import {numberAR} from "./book-config.js";
 
@@ -28,12 +28,13 @@ async function refresh(){
     card.className="book-card";
     card.innerHTML='<a class="card-stage mini-stage" aria-label="'+esc("افتح "+s.coverTitle)+'" href="'+esc(url)+'"><span class="bound-volume"><span class="binding-depth" aria-hidden="true"></span><span class="book-ribbon" aria-hidden="true"></span><span class="hardbook"></span></span></a>'+
       '<div class="card-info"><h2>'+esc(s.coverTitle)+'</h2>'+(book.ownerEmail?'<small class="owner-email" dir="ltr">'+esc(book.ownerEmail)+'</small>':'')+'<p>'+(book.pageCount===1?'صفحة واحدة':book.pageCount===2?'صفحتان':numberAR(book.pageCount)+' '+(book.pageCount>=3&&book.pageCount<=10?'صفحات':'صفحة'))+'</p>'+
-      '<div class="card-actions"><button class="primary" data-custom>إدارة الدفتر</button><a href="'+esc(url)+'">افتح الدفتر</a><button class="plain" data-copies>نسخ محفوظة</button><button class="plain danger" data-delete>احذف الدفتر</button></div>'+
+      '<div class="card-actions"><button class="primary" data-custom>إدارة الدفتر</button><a href="'+esc(url)+'">افتح الدفتر</a><button class="soft" data-download>تنزيل الدفتر</button><button class="plain" data-copies>نسخ محفوظة</button><button class="plain danger" data-delete>احذف الدفتر</button></div>'+
       '<div class="share-line"><bdi>'+esc(new URL(url).searchParams.get("book")||"book")+'</bdi><button class="plain" data-copy>روابط الدفتر و QR</button></div></div>';
     const stage=card.querySelector(".card-stage");
     applyScene(stage,s);
     cover(stage.querySelector(".hardbook"),s);
     card.querySelector("[data-custom]").onclick=()=>adminPanel(book,refresh);
+    card.querySelector("[data-download]").onclick=run(()=>downloadBook(book.slug));
     card.querySelector("[data-copies]").onclick=run(()=>copiesPanel(book.slug));
     card.querySelector("[data-copy]").onclick=run(async()=>{
       const result=await api("links",{},false,book.slug);showLinks(book.slug,result.ownerKey);

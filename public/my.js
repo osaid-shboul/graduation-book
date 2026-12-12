@@ -1,7 +1,7 @@
 import {$,api,close,cover,applyScene,dialog,esc,icons,run,toast,visitorURL} from "./book-ui.js";
 import {showLinks} from "./book-links.js";
 import {adminPanel} from "./book-admin.js";
-import {copiesPanel} from "./book-copies.js";
+import {copiesPanel,downloadBook} from "./book-copies.js";
 import {numberAR} from "./book-config.js";
 
 const pagesLabel=n=>n===0?"لسّا ما في صفحات":n===1?"صفحة واحدة":n===2?"صفحتان":numberAR(n)+" "+(n>=3&&n<=10?"صفحات":"صفحة");
@@ -26,10 +26,11 @@ async function refresh(){
   const pending=book.pendingGifts?'<button class="gift-badge" data-gifts>'+numberAR(book.pendingGifts)+' '+(book.pendingGifts===1?'نقوط بانتظارك':'نقوط بانتظارك')+'</button>':'';
   card.innerHTML='<a class="card-stage mini-stage" aria-label="'+esc("افتح "+s.coverTitle)+'" href="'+esc(url)+'"><span class="bound-volume"><span class="binding-depth" aria-hidden="true"></span><span class="book-ribbon" aria-hidden="true"></span><span class="hardbook"></span></span></a>'+
    '<div class="card-info"><h2>'+esc(s.coverTitle)+'</h2><p>'+pagesLabel(book.pageCount)+'</p>'+pending+
-   '<div class="card-actions"><button class="primary" data-custom>خصّص وراجع</button><a href="'+esc(url)+'">افتح الدفتر</a><button class="plain" data-copies>نسخ محفوظة</button><button class="plain danger" data-delete>احذف</button></div>'+
+   '<div class="card-actions"><button class="primary" data-custom>خصّص وراجع</button><a href="'+esc(url)+'">افتح الدفتر</a><button class="soft" data-download>تنزيل الدفتر</button><button class="plain" data-copies>نسخ محفوظة</button><button class="plain danger" data-delete>احذف</button></div>'+
    '<div class="share-line"><bdi>'+esc(book.slug)+'</bdi><button class="plain" data-share>رابط الزوّار و QR</button></div></div>';
   const stage=card.querySelector(".card-stage");applyScene(stage,s);cover(stage.querySelector(".hardbook"),s);
   const open=tab=>adminPanel({slug:book.slug,settings:s},refresh,null,tab);
+  card.querySelector("[data-download]").onclick=run(()=>downloadBook(book.slug));
   card.querySelector("[data-custom]").onclick=()=>open("look");
   card.querySelector("[data-gifts]")?.addEventListener("click",()=>open("gifts"));
   card.querySelector("[data-copies]").onclick=run(()=>copiesPanel(book.slug));

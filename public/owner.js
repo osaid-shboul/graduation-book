@@ -1,7 +1,7 @@
-import {$,api,close,cover,applyScene,currentBook,icons,visitorURL} from "./book-ui.js";
+import {$,api,close,cover,applyScene,currentBook,icons,visitorURL,run} from "./book-ui.js";
 import {adminPanel} from "./book-admin.js";
 import {showLinks} from "./book-links.js";
-import {copiesPanel} from "./book-copies.js";
+import {copiesPanel,downloadBook} from "./book-copies.js";
 const key=location.hash.slice(1);
 async function refresh(){
  if(!key)throw Error("افتح رابط التخصيص الكامل اللي وصلك من الأدمن.");
@@ -9,6 +9,7 @@ async function refresh(){
  $("#owner-title").textContent=s.coverTitle;$("#status").textContent="";$("#owner-tools").hidden=false;
  const stage=$("#owner-stage");applyScene(stage,s);cover(stage.querySelector(".hardbook"),s);
  $("#custom").onclick=()=>adminPanel(book,refresh,key);
+ $("#download-book").onclick=run(()=>downloadBook(currentBook,key));
  $("#share").onclick=()=>showLinks(currentBook,null);
  $("#copies").onclick=()=>copiesPanel(currentBook,key).catch(e=>alert(e.message));
  $("#visit").href=visitorURL(currentBook)+"#owner="+encodeURIComponent(key);

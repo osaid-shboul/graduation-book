@@ -74,9 +74,8 @@ function archiveBadge(){
   });
   const download=$("#archive-download");download.hidden=false;
   download.onclick=run(async()=>{
-   const {downloadCopy}=await import("./book-export.js");
-   const size=await downloadCopy(archiveData,msg=>{if(msg)toast(msg);});
-   toast("نزل الملف ("+numberAR(Math.round(size/1048576*10)/10)+" ميغا). افتحه بأي متصفح، حتى بدون إنترنت.");
+   const {downloadOptions}=await import("./book-export.js");
+   downloadOptions(()=>archiveData);
   });
  }
 }
@@ -378,6 +377,7 @@ async function gift(){
   const file=e.target.files[0];$("#receipt-name").textContent=file?.name||"";found=null;img=null;
   const box=$("#receipt-read"),send=$("#submit-gift");send.disabled=true;if(!file){box.innerHTML="";return;}
   const input=e.target,current=()=>!signal.aborted&&box.isConnected&&input.files[0]===file;
+  $(".msg").textContent="";box.textContent="عم نجهّز الصورة…";
   const photo=await jpeg(file);
   if(!current())return;
   img=photo;send.disabled=false;send.textContent="أرسل للمراجعة الآن";
@@ -385,17 +385,23 @@ async function gift(){
   const progress=box.querySelector("span");let result=null;
   try{result=await readReceipt(file,p=>{if(current())progress.textContent=numberAR(p)+"٪";},signal);}catch{}
   if(!current())return;
-  found=result;send.textContent="أرسل الوصل";
+  found=result;if(!input.disabled)send.textContent="أرسل الوصل";
   const row=(label,value)=>'<li><span>'+label+'</span>'+(value?'<b>'+value+'</b>':'<b class="warn">ما انقرأ</b>')+'</li>';
   box.innerHTML=found?'<ul class="gift-facts">'+row("المبلغ",found.fils?numberAR(found.fils/1000)+" د.أ":"")+row("رقم العملية",found.ref?'<bdi>'+esc(found.ref)+'</bdi>':"")+row("التاريخ",found.date)+'</ul><p class="look-hint">'+(found.fils&&found.ref?"إذا الوصل باسم صاحب الدفتر، بينعتمد على طول.":"ما قدرنا نقرأ كل شي. ابعته عادي، وصاحب الدفتر بيأكده.")+'</p>':'<p class="look-hint">ما قدرنا نقرأ الوصل تلقائيًا. ابعته عادي، وصاحب الدفتر بيأكد المبلغ.</p>';
  });
  $("#copy-alias").onclick=run(async()=>{await navigator.clipboard.writeText(alias);$("#copy-alias").textContent="تم النسخ";});
- $("#submit-gift").onclick=run(async()=>{const photo=img;
+  $("#submit-gift").onclick=run(async e=>{const photo=img,page=editing;
+  const input=$("#receipt"),send=e.currentTarget,feedback=$(".msg");
+  input.disabled=true;send.textContent="جارٍ إرسال الوصل…";feedback.textContent="";
+  try{
   const query=new URLSearchParams(receiptQuery(found)).toString();
   if(!editing.revision)await storePage(false);
-  const result=await api("receipt/"+editing.id+(query?"?"+query:""),photo,true);
+  const result=await api("receipt/"+page.id+(query?"?"+query:""),photo,true);
+  if(editing!==page){toast("وصلت صورة الوصل.");return;}
   editing.gift=result.status==="approved"?{status:"approved",fils:result.fils}:{status:"pending"};editing.items=withGift(editing);selected=editing.items.find(i=>i.type==="gift")?.id;persist();paint();close();
-  toast(result.status==="approved"?"انعتمد نقوطك على طول. احفظ صفحتك وبتطلع العملات عليها.":"انرسل الوصل. احفظ صفحتك، وبعد ما يوافق صاحب الدفتر بتظهر العملات.");});
+  toast(result.status==="approved"?"انعتمد نقوطك على طول. احفظ صفحتك وبتطلع العملات عليها.":"وصلت صورة الوصل وهي بانتظار المراجعة. احفظ صفحتك حتى تظهر بالدفتر.");
+  }finally{input.disabled=false;send.textContent="أرسل الوصل";}
+ });
 }
 function currencyDialog(){
  const values=denominations.flatMap(value=>value===1000?["1000","1000-coin"]:[String(value)]);

@@ -59,3 +59,6 @@
 .copy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e5d8c6}
 .copy-row small{display:block;color:#7d685b;font-size:.78rem}
 .copy-row a.soft{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.intake-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;padding:.8rem 0;border-bottom:1px solid #dfd0bb;margin-bottom:1rem}
+.intake-bar .gift-switch{margin:0}
+.intake-bar small{flex-basis:100%;color:#635346}

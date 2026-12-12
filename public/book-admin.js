@@ -157,7 +157,28 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look"){
   (g.status==="pending"?'<div class="gift-decide"><label>المبلغ الواصل بالدينار<input data-amount inputmode="decimal" placeholder="0.500" value="'+(g.receiptFils?(g.receiptFils/1000):"")+'"></label><label>رقم العملية<input data-ref dir="ltr" placeholder="Reference من صورة الوصل" value="'+esc(g.refKey||g.reference||"")+'"></label><div class="dialog-actions"><button data-review="approved" class="primary">وافق على النقوط</button><button data-review="rejected" class="soft">ارفض</button></div></div>'
    :data.canEdit?'<details class="gift-edit"><summary>تعديل (أدمن)</summary><label>المبلغ بالدينار<input data-amount inputmode="decimal" value="'+(g.fils?(g.fils/1000):g.receiptFils?(g.receiptFils/1000):"")+'"></label><label>رقم العملية<input data-ref dir="ltr" value="'+esc(g.confirmed||g.refKey||g.reference||"")+'"></label><div class="dialog-actions"><button data-edit="approved" class="primary">احفظ كمعتمد</button><button data-edit="pending" class="soft">رجّعه للمراجعة</button><button data-edit="rejected" class="soft">ارفضه</button></div></details>':'')+
   '</section>').join("")||"لسّا ما وصلتك وصولات نقوط."+(draft.giftsEnabled!==false?autoTip:""));
- $("#tab").querySelector("[data-gift-settings]")?.addEventListener("click",run(async()=>{section="gifts";await tab("look");for(const el of [document.querySelector('.tabs [data-tab="look"]'),$("#tab").querySelector('[data-section="gifts"]')])el?.scrollIntoView({block:"nearest",inline:"nearest"});}));
+ const panel=$("#tab");
+ panel.insertAdjacentHTML("afterbegin",'<div class="intake-bar"><label class="gift-switch"><input type="checkbox" id="intake-switch" role="switch">استقبال وصولات النقوط</label><button type="button" id="reload-receipts" class="soft">تحديث القائمة</button><small role="status" id="intake-status"></small></div>');
+ const toggle=panel.querySelector("#intake-switch"),note=panel.querySelector("#intake-status");
+ function describeIntake(){
+   if(!data.giftsEnabled)note.textContent="الاستقبال مطفّى. بتقدر تراجع الوصولات السابقة.";
+   else note.textContent=book.settings.alias?"مفتوح لاستقبال وصولات جديدة.":"الاستقبال شغّال. أضف اسم كليك من «شكل الدفتر» ثم «النقوط» حتى يقدر الزائر يرسل الوصل.";
+ }
+ toggle.checked=data.giftsEnabled;describeIntake();
+ panel.querySelector("#reload-receipts").onclick=run(()=>tab(which));
+ toggle.onchange=async()=>{
+   const enabled=toggle.checked,revision=data.settingsRevision;
+   toggle.disabled=true;note.textContent="جارٍ حفظ التغيير…";
+   try{
+     const result=await api("gift-intake",{enabled,revision});
+     data.giftsEnabled=result.enabled;data.settingsRevision=result.revision;
+     if(draft.revision===revision)draft.revision=result.revision;
+     draft.giftsEnabled=result.enabled;describeIntake();
+     await refresh();
+   }catch(error){toggle.checked=data.giftsEnabled;note.textContent=error.message;}
+   finally{toggle.disabled=false;}
+ };
+ panel.querySelector("[data-gift-settings]")?.addEventListener("click",run(async()=>{section="gifts";await tab("look");for(const el of [document.querySelector('.tabs [data-tab="look"]'),$("#tab").querySelector('[data-section="gifts"]')])el?.scrollIntoView({block:"nearest",inline:"nearest"});}));
  $("#tab").querySelectorAll("[data-gift]").forEach(row=>{
   const id=row.dataset.gift;
   row.querySelectorAll("[data-review]").forEach(b=>b.onclick=run(async()=>{

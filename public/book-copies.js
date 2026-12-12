@@ -2,6 +2,10 @@ import {$,dialog,esc,run,toast,api,visitorURL} from "./book-ui.js";
 import {numberAR} from "./book-config.js";
 // Saved copies: a frozen, read-only version of the book with its own link. The live book stays open.
 export function copyURL(slug,id){const u=new URL(visitorURL(slug));u.searchParams.set("archive",id);return u.href;}
+export async function downloadBook(slug,ownerKey=null){
+ const {downloadOptions}=await import("./book-export.js");
+ downloadOptions(()=>api("archives/current",undefined,false,slug,ownerKey));
+}
 export async function copiesPanel(slug,ownerKey=null){
  const call=(data)=>api("archives",data,false,slug,ownerKey);
  dialog("نسخ الدفتر المحفوظة",'<div id="copies-body">جارٍ التحميل…</div>');

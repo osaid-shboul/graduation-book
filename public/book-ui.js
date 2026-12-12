@@ -52,8 +52,9 @@ export async function api(path,data,blob=false,book=currentBook,ownerKey=null){
  let res,value;
  try{
   res=await fetch(scopedURL(path,book),options);
-  value=await res.json();
  }catch{throw Error("تعذّر الاتصال بالدفتر. تأكّد من الإنترنت وجرّب مرة ثانية.");}
+ if(res.status===413)throw Error("الصورة أكبر من حدّ الرفع. جرّب لقطة شاشة أصغر.");
+ try{value=await res.json();}catch{throw Error("ما وصل تأكيد من الخادم. جرّب مرة ثانية.");}
  if(!res.ok)throw Error(value.error||"تعذّر الحفظ.");
  return value;
 }
@@ -67,8 +68,12 @@ export function imageChooser(id,label,fileName=""){
 }
 export function run(fn){return async e=>{const btn=e?.currentTarget;if(btn?.tagName==="BUTTON")btn.disabled=true;try{await fn(e);}catch(err){if($("#panel").open && $(".msg"))$(".msg").textContent=err.message;else toast(err.message);}finally{if(btn?.tagName==="BUTTON"&&btn.isConnected)btn.disabled=false;}};}
 export async function jpeg(file){
-  if(!file||file.size>18000000||!file.type.startsWith("image/"))throw Error("اختر صورة حجمها أقل من ١٨ ميغابايت.");
-  const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,1450/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82));if(!b)throw Error("تعذّر تجهيز الصورة.");return b;}finally{URL.revokeObjectURL(url);}
+  if(!file||file.size>18000000)throw Error("اختَر صورة حجمها أقل من ١٨ ميغابايت.");
+  const url=URL.createObjectURL(file);try{
+   const img=new Image();img.src=url;
+   try{await img.decode();}catch{throw Error("المتصفح ما قدر يفتح هالصورة. جرّب لقطة شاشة بصيغة JPG أو PNG.");}
+   const scale=Math.min(1,1450/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82));if(!b)throw Error("تعذّر تجهيز الصورة.");return b;
+  }finally{URL.revokeObjectURL(url);}
 }
 export function signature(finish){
  dialog("وقّع بخط إيدك",'<canvas class="signature" width="800" height="360" aria-label="مساحة رسم التوقيع"></canvas><div class="dialog-actions"><button class="primary" id="apply-ink">ثبّت التوقيع</button><button class="soft" id="clear-ink">امسح</button></div>');

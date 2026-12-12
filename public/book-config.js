@@ -11,7 +11,7 @@ export function photoSrc(url,w=960){
   if(!url.startsWith("/api/book/image/cover/")||/[?&]w=/.test(url))return url;
   return url+(url.includes("?")?"&":"?")+"w="+w;
 }
-export const stickers = {bouquet:"باقة ورد",cap:"قبعة التخرّج",party:"بوق احتفال",heart:"رسالة محبّة",star:"نجمة ذهبية",flower:"زهرة",ribbon:"فيونكة",spark:"لمعة",rose3d:"وردة بساق ولزقة"};
+export const stickers = {bouquet:"باقة ورد",cap:"قبعة التخرّج",diploma:"شهادة التخرّج",olive:"غصن زيتون",camera:"كاميرا فورية",coffee:"فنجان قهوة",party:"بوق احتفال",heart:"رسالة محبّة",star:"نجمة ذهبية",flower:"زهرة",ribbon:"فيونكة",spark:"لمعة",rose3d:"وردة بساق ولزقة"};
 // Every key is drawn in its own web font, so pickers show the letter shapes, not just the names.
 export const fonts = {naskh:"نسخ", modern:"حديث", classic:"أنيق", free:"رقعة", kufi:"كوفي", bold:"عريض", playful:"مرح", royal:"فخم", nastaliq:"نستعليق", vibes:"زخرفي"};
 export const namePlaces = {coverBottom:"على الغلاف تحت", coverTop:"على الغلاف فوق", landing:"جنب الدفتر فوق العنوان", plate:"تحت الدفتر كلوحة اسم"};
