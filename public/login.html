@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#26090f">
+<title>سجّل دخول | دفتر تخرّجي</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/book.css"><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/account.css">
+<script type="module" src="/login.js"></script>
+</head>
+<body class="account login-page">
+<main class="login-wrap">
+ <a class="acc-brand" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zm0 0v14"/></svg>دفتر تخرّجي</a>
+ <section class="login-card">
+  <div class="login-book" aria-hidden="true"><span class="lb-cover"><b>دفتر تخرّجي</b><i></i><small>دفعة ٢٠٢٦</small></span><span class="lb-pages"></span></div>
+  <h1>أهلًا فيك</h1>
+  <p>سجّل دخول بحساب Google لتعمل دفترك، أو ترجع لدفاترك وتراجع النقوط.</p>
+  <div id="google-button" class="google-slot"></div>
+  <form id="dev-login" class="dev-login" hidden><label>إيميل للتجربة المحلية<input name="email" type="email" required placeholder="you@example.com" dir="ltr"></label><button class="primary" type="submit">ادخل (تجربة محلية)</button></form>
+  <p id="status" class="login-status" role="status"></p>
+  <small class="login-note">ما بنشوف كلمة سرّك. بناخد من Google اسمك وإيميلك بس، والإيميل هو اللي بيربط دفاترك بحسابك.</small>
+ </section>
+</main>
+</body>
+</html>

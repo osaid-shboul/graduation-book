@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.next
+.vinext
+.wrangler
+.openai
+.dev.vars*
+.env*
+vps/data
+vps/.env

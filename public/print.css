@@ -1,0 +1,25 @@
+/* Printing a book: one page per sheet (see book-print.js) */
+#print-root{display:none}
+.print-box{border:1px solid #e0d2bd;border-radius:12px;padding:6px 12px 10px;margin:10px 0;min-width:0}
+.print-box legend{font-weight:bold;font-size:.9rem;color:var(--accent);padding:0 6px}
+.print-opt{display:flex;flex-direction:row;align-items:center;gap:9px;font-weight:normal;margin:7px 0;font-size:.92rem}
+.print-opt input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+@media print{
+ html,body{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important;display:block!important}
+ body>*:not(#print-root){display:none!important}
+ #print-root{display:block}
+ #print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .print-sheet{position:relative;overflow:hidden;break-after:page;page-break-after:always;margin:0}
+ .print-sheet:last-child{break-after:auto;page-break-after:auto}
+ .print-paper,.print-cover{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;margin:0}
+ .print-plain .print-paper{background:#fff!important}
+ .print-plain .print-paper:before{border-color:transparent}
+ .print-no-stickers .placed.sticker{display:none!important}
+ .print-no-gifts :is(.placed.gift,.placed.souvenir){display:none!important}
+ .print-no-numbers .pagenum{display:none!important}
+ .print-paper .dedication strong{font-size:9cqw}
+ .print-paper .dedication small{font-size:4.2cqw;line-height:1.9;margin:4cqw 6cqw}
+ .print-paper .dedication .deco{font-size:6cqw}
+ .print-paper .pagenum{font-size:2.6cqw;bottom:2.5%}
+ .print-paper .blank-hint{display:none}
+}

@@ -1,0 +1,32 @@
+# One command runs the whole thing:  docker compose up -d --build   (from this folder)
+services:
+  book:
+    build:
+      context: ..                 # project root, so the Dockerfile can copy lib/, public/, drizzle/
+      dockerfile: vps/Dockerfile
+    container_name: graduation-book
+    restart: unless-stopped       # comes back after a crash or a server reboot
+    env_file: .env                # secrets and settings, kept on the server only
+    environment:
+      HOST: 0.0.0.0               # inside the container; the port is NOT public, see "ports"
+      PORT: "3000"
+      DATA_DIR: /data
+    ports:
+      # 127.0.0.1 = reachable only from this server (nginx), never from the internet.
+      # Docker edits the firewall by itself and can bypass ufw, so we bind to localhost on purpose.
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - /var/lib/graduation-book:/data   # database + images live on the host disk, outside the container
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    mem_limit: 256m               # so a bug here can never starve the other apps on the VPS
+    cpus: 0.5
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

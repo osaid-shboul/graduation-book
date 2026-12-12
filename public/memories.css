@@ -1,0 +1,62 @@
+/* Owner memory pages: photos mounted four different ways, plus a quote. */
+.memory-page{position:absolute;inset:0;pointer-events:none}
+.memory-tag{position:absolute;top:4.5%;inset-inline-start:8%;font:600 2.6cqw/1 Tahoma,Arial,sans-serif;letter-spacing:.04em;color:#a88654}
+.memory-photo{position:absolute;margin:0;transform:translate(-50%,-50%) rotate(var(--r,0deg));display:block}
+.memory-image{display:block;width:100%;aspect-ratio:1;background:#e9dfcf center/cover no-repeat}
+.memory-photo.tall .memory-image{aspect-ratio:4/5}
+/* Tape: thin white border with two strips of washi tape crossing the corners */
+.memory-photo.style-tape{padding:1.4cqw;background:#fffdf7;box-shadow:0 .5cqw 1cqw #4b33222e,0 .1cqw .2cqw #4b332233}
+.memory-photo.style-tape:before,.memory-photo.style-tape:after{content:"";position:absolute;z-index:2;width:34%;aspect-ratio:4/1;background:url("/assets/materials/mounting-tape.webp") center/100% 100% no-repeat;opacity:.92;filter:drop-shadow(0 .15cqw .1cqw #4a361c55)}
+.memory-photo.style-tape:before{top:-3%;left:-9%;transform:rotate(-32deg)}
+.memory-photo.style-tape:after{bottom:-3%;right:-9%;transform:rotate(-32deg)}
+/* Frame: a gilt moulding with a cream mat */
+.memory-photo.style-frame{padding:2.2cqw;background:#f7f0e1;border:1.3cqw solid #b48b4a;border-image:linear-gradient(135deg,#7d5a26,#e8cf8c 30%,#a77b37 52%,#f0dca0 74%,#80592a) 1;box-shadow:0 .9cqw 1.6cqw #3a24154d,inset 0 0 .6cqw #5b3f1f55}
+/* Polaroid: thick bottom margin with a handwritten caption */
+.memory-photo.style-polaroid{padding:1.6cqw 1.6cqw 6.5cqw;background:#fffefa;box-shadow:0 .7cqw 1.3cqw #3d281a33}
+.memory-photo.style-polaroid figcaption{position:absolute;left:0;right:0;bottom:1.2cqw;text-align:center;font-size:3.4cqw;line-height:1.2;color:#3a2f45;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4%}
+/* Print: the picture is part of the paper — inked in, edges fading into the fibres */
+.memory-photo.style-print .memory-image{mix-blend-mode:multiply;filter:sepia(.18) saturate(.88) contrast(.96);-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+.memory-photo.style-print.tall .memory-image{-webkit-mask-image:linear-gradient(#000 80%,transparent),linear-gradient(90deg,transparent,#000 8% 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 80%,transparent),linear-gradient(90deg,transparent,#000 8% 92%,transparent);mask-composite:intersect}
+.memory-quote{position:absolute;left:10%;right:10%;bottom:8.5%;margin:0;text-align:center;color:#4c2a33;font-size:5cqw;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.memory-quote.long{font-size:3.9cqw}
+.memory-quote.alone{top:50%;bottom:auto;transform:translateY(-50%);font-size:7cqw}
+.memory-quote.alone.long{font-size:5.2cqw}
+.memory-quote.alone:before,.memory-quote.alone:after{content:"✧";display:block;color:#b08a47;font:3.5cqw Georgia,serif;margin:2cqw}
+.memory-page[data-count="4"] .memory-quote,.memory-page[data-count="3"] .memory-quote{bottom:6%;font-size:4.2cqw}
+
+/* Title page (first page inside the book) */
+.title-page{position:absolute;inset:9%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;gap:2.5cqw}
+.title-page .deco{color:#b08a47;font:5cqw Georgia,serif}
+.title-page .tp-title{font-size:9cqw;line-height:1.3;color:var(--accent);overflow-wrap:anywhere}
+.title-page .tp-name{font-size:8cqw;line-height:1.5;color:#3d2a33;overflow-wrap:anywhere}
+.title-page .tp-rule{width:38%;height:1px;background:linear-gradient(90deg,transparent,#b08a47,transparent)}
+.title-page .tp-sub{font:3.4cqw/1.6 Tahoma,Arial,sans-serif;color:#8a7360}
+.invite-page{pointer-events:auto;cursor:pointer}
+.invite-page .invite-cta{display:inline-block;margin-top:3cqw;padding:2cqw 5cqw;border:1px dashed #9b7650;border-radius:99px;font:600 3.6cqw Tahoma,Arial,sans-serif;color:var(--accent);background:#fffaf0aa}
+.end-page{position:absolute;inset:0;display:grid;place-items:center;color:#c7aa78;font:6cqw Georgia,serif;pointer-events:none}
+
+/* Admin: memory editor */
+.memory-switch{display:flex;flex-direction:row;align-items:center;gap:.6rem}
+.memory-switch input{width:1.2rem;height:1.2rem;accent-color:var(--accent)}
+.memory-editor{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.memory-list{display:grid;gap:10px}
+.memory-card{border:1px solid #d8c8b2;border-radius:12px;padding:10px 12px;background:#fffdf8}
+.memory-card[aria-current=true]{border-color:#692736;box-shadow:inset 0 0 0 1px #692736}
+.memory-card header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.memory-card header strong{font-size:.95rem;color:var(--accent)}
+.memory-card header .tools{display:flex;gap:3px}
+.memory-card header .tools button{width:30px;height:30px;border:1px solid #d5c6b0;border-radius:7px;background:#fff;font-size:.9rem}
+.memory-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:8px 0}
+.memory-thumb{display:grid;gap:4px;border:1px solid #e0d3c0;border-radius:9px;padding:5px;background:#faf5ec}
+.memory-thumb .thumb{aspect-ratio:1;border-radius:5px;background:#ddd center/cover}
+.memory-thumb select,.memory-thumb input{font-size:.78rem;padding:4px 6px}
+.memory-thumb .remove{font-size:.76rem;color:#8c3041}
+.style-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+.style-chips button{font-size:.7rem;padding:3px 2px;border:1px solid #d6c6b1;border-radius:6px;background:#fff}
+.style-chips button[aria-pressed=true]{background:#692736;color:#fff;border-color:#692736}
+.memory-preview{position:sticky;top:0;display:grid;gap:6px;justify-items:center}
+.memory-preview .paper{width:min(100%,300px);border-radius:4px;box-shadow:0 6px 18px #3a24152b}
+.memory-preview small{color:#7b6556;font-size:.78rem}
+.font-picker.compact .font-options{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.font-picker.compact .font-example{font-size:1.15rem}
+@media(max-width:720px){.memory-editor{grid-template-columns:minmax(0,1fr)}.memory-preview{position:static;grid-row:1}.memory-preview .paper{width:min(70vw,240px)}}

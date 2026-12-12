@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 20" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ac9679"/><stop offset=".19" stop-color="#e2d3b8"/><stop offset=".54" stop-color="#f1e6cf"/><stop offset=".84" stop-color="#e6d7ba"/><stop offset="1" stop-color="#c4b193"/>
+    </linearGradient>
+    <linearGradient id="curve">
+      <stop offset=".82" stop-color="#725e44" stop-opacity="0"/><stop offset=".97" stop-color="#725e44" stop-opacity=".28"/><stop offset="1" stop-color="#594a3b" stop-opacity=".48"/>
+    </linearGradient>
+    <path id="block" d="M4 0 H318 C316 2 315 5 314 8 C312 14 308 16 302 16 C295 16 292 13 280 14 C207 17 76 16 4 16 Q1 16 1 13 V5 Q1 2 4 0Z"/>
+    <clipPath id="cut"><use href="#block"/></clipPath>
+  </defs>
+  <use href="#block" fill="url(#paper)"/>
+  <g clip-path="url(#cut)" fill="none" stroke-linecap="round" stroke-width=".65">
+    <path stroke="#9d886c" opacity=".49" d="M0 4 Q87 5.2 155 4.6 T277 3.6 Q301 2.3 308 4.8 T320 2 M0 10.9 Q74 10.1 127 11 T264 10.4 Q286 9 300 10.8 T320 7"/>
+    <path stroke="#fff7e9" opacity=".87" d="M0 6.5 Q76 7.2 158 6.4 T278 5.5 Q292 4.7 301 6.7 T318 5 M1 13.2 Q77 13.9 145 13.1 T273 12.3 Q290 11.2 300 13 T319 10"/>
+    <path stroke="#a6967a" opacity=".4" d="M18 8.6 Q74 9.1 104 8.4 M153 8.5 Q212 8.3 265 7.7 M40 14.7 Q68 15 92 14.7"/>
+  </g>
+  <use href="#block" fill="url(#curve)"/>
+</svg>

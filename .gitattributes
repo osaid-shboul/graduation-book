@@ -1,0 +1,3 @@
+# Store and check out text files with Linux line endings, so the server scripts run there
+# even when a file was last saved on Windows.
+* text=auto eol=lf

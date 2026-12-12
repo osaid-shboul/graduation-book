@@ -1,0 +1,155 @@
+/* ===== Materials: finer book cloth, pebbled leather and fibrous paper ===== */
+.hardbook{background-image:linear-gradient(110deg,#fff2,transparent 23%,#0001 80%),url("/assets/materials/cloth-linen.webp");background-blend-mode:normal,soft-light;background-size:auto,100% auto}
+.hardbook.linenMount{background:linear-gradient(90deg,#0000 92%,#18101736 94%,#fff1 96%,#0000),radial-gradient(110% 80% at 25% 15%,#ffffff1c,transparent 60%),url("/assets/materials/cloth-linen.webp") 0 0/100% auto,var(--cloth);background-blend-mode:normal,normal,soft-light,normal}
+.hardbook.jordanBand{background-image:linear-gradient(90deg,#fff1,transparent 44%,#1a07142b),url("/assets/materials/cloth-linen.webp");background-size:auto,100% auto;background-blend-mode:normal,soft-light}
+.paper{background-color:#fbf4e4;background-image:linear-gradient(270deg,#bda17a40,transparent 9%),url("/assets/materials/paper-fibre.webp");background-blend-mode:normal,soft-light;background-size:auto,260px}
+.facing{background-image:linear-gradient(90deg,#a98f6c50,transparent 13%),url("/assets/materials/paper-fibre.webp");background-size:auto,260px}
+@media(min-width:721px){.spread .leaf{background-image:linear-gradient(270deg,#74593d5c,transparent 8%,#fff3 20%,transparent 55%),url("/assets/materials/paper-fibre.webp");background-size:auto,auto,auto,auto,260px}.spread .facing{background-image:linear-gradient(90deg,#6e543b66,transparent 11%,#fff4 23%,transparent 60%),url("/assets/materials/paper-fibre.webp");background-size:auto,auto,auto,auto,260px}}
+.paper.has-invite{cursor:pointer}
+
+/* ===== Scene gradients: soft lit mesh with a whisper of paper grain ===== */
+body[data-scene="plain"],.mini-stage[data-scene="plain"]{background-color:var(--bg);background-image:url("/assets/materials/paper-grain.webp"),var(--scene-gradient);background-size:256px,auto,auto,auto,auto;background-blend-mode:normal}
+body[data-scene="plain"]{background-attachment:fixed}
+.swatch{box-shadow:inset 0 0 0 1px #ffffff55,0 1px 2px #2b1c1c30}
+
+/* ===== Foil stamping (gold / silver / rose / ivory) ===== */
+.hardbook,[data-foil]{--f1:#8a6420;--f2:#f3dc98;--f3:#c79a45}
+[data-foil="silver"]{--f1:#6f737b;--f2:#f6f7f9;--f3:#a9adb5}
+[data-foil="rose"]{--f1:#93564a;--f2:#f8d5c6;--f3:#c08875}
+[data-foil="ivory"]{--f1:#c4b597;--f2:#fffbf2;--f3:#e3d6bb}
+.hardbook:not(.printBoard):not(.tatreez):not(.silk) :is(.cover-title,.cover-name){background:linear-gradient(100deg,var(--f1) 0%,var(--f2) 27%,var(--f3) 45%,var(--f2) 63%,var(--f1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .3cqw .25cqw #0008)}
+.cover-emblem{display:none;position:absolute;z-index:3;aspect-ratio:4/3;background:linear-gradient(110deg,var(--f1),var(--f2) 35%,var(--f3) 55%,var(--f2) 70%,var(--f1));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M32 3 1 17l31 13.6L58 19v13.5h3.4V17.2z'/%3E%3Cpath d='M13 25.5V36c0 5.2 8.5 9.5 19 9.5s19-4.3 19-9.5V25.5L32 34z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M32 3 1 17l31 13.6L58 19v13.5h3.4V17.2z'/%3E%3Cpath d='M13 25.5V36c0 5.2 8.5 9.5 19 9.5s19-4.3 19-9.5V25.5L32 34z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 .3cqw .2cqw #0007)}
+
+/* ===== Graduate name on the cover ===== */
+.cover-name{position:absolute;z-index:3;left:8%;right:10%;text-align:center;font-size:var(--name-size,6cqw);line-height:1.45;overflow-wrap:anywhere;color:#f3e2b4;pointer-events:none}
+.hardbook[data-name-place="coverBottom"] .cover-name{bottom:5.5%}
+.hardbook[data-name-place="coverTop"] .cover-name{top:5%}
+.hardbook.stripe .cover-name{left:48%;right:9%}
+.hardbook.palestineMat[data-name-place="coverBottom"] .cover-name{bottom:7%}
+.hardbook.linenMount[data-name-place="coverBottom"] .cover-name{bottom:9%}
+.hardbook.linenMount[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:20%}
+.hardbook.printBoard .cover-name{color:#4a3529;text-align:start;left:6%;right:12%}
+.hardbook.printBoard[data-name-place="coverBottom"] .cover-name{bottom:4%}
+.hardbook.printBoard[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:15%}
+.hardbook.printBoard[data-name-place="coverTop"] .cover-name{color:#fff7e4;filter:drop-shadow(0 .3cqw .4cqw #000b)}
+.hardbook.tatreez .cover-name{color:#513d32}.hardbook.tatreez[data-name-place="coverBottom"] .cover-name{bottom:24%}
+.hardbook.silk .cover-name{color:#573b28;text-shadow:0 1px 0 #fffff0}
+.hardbook.jordanBand .cover-name{right:26%;left:5%}.hardbook.jordanBand[data-name-place="coverBottom"] .cover-name{bottom:7%}
+.hardbook:is(.velvet,.silk,.palestineMat)[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:19%}
+.hardbook:is(.frame,.arch,.jordan,.palestine,.stripe)[data-name-place="coverTop"] .cover-title{top:auto;bottom:6%}
+.hardbook:is(.frame,.arch)[data-name-place="coverTop"] .cover-photo{top:22%;bottom:22%}
+
+/* ===== صورة كاملة: full-bleed photo, soft-touch finish, foil title ===== */
+.hardbook.full{background:#140f12}
+.hardbook.full .cover-photo{inset:0;outline:0;border:0;box-shadow:none;background-position:center 30%}
+.hardbook.full .cover-photo:before{display:none}
+.hardbook.full .cover-photo:after,.hardbook.full:not(:has(.cover-title)):has(.cover-name) .cover-photo:after{display:block;content:"";position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;clip-path:none;transform:none;
+ background:linear-gradient(to top,color-mix(in srgb,var(--cloth) 62%,#09050a) 0%,color-mix(in srgb,var(--cloth) 40%,#0000) 24%,#0000 50%),linear-gradient(to bottom,#00000047,#0000 22%),radial-gradient(130% 95% at 50% 40%,#0000 55%,#0000004d)}
+.hardbook.full[data-name-place="coverTop"] .cover-photo:after{background:linear-gradient(to bottom,color-mix(in srgb,var(--cloth) 55%,#09050a) 0%,#0000 30%),linear-gradient(to top,color-mix(in srgb,var(--cloth) 60%,#09050a) 0%,#0000 38%),radial-gradient(130% 95% at 50% 45%,#0000 55%,#0000004d)}
+.hardbook:is(.full,.fullFrame,.leather,.linenFoil) span.foil{display:block!important}
+.hardbook.full .foil{inset:0;border:0;outline:0;box-shadow:inset 0 0 0 .5cqw #ffffff10,inset 0 0 7cqw #0000004d;background:url("/assets/materials/paper-fibre.webp") 0 0/140px;mix-blend-mode:soft-light;opacity:.7;z-index:2;pointer-events:none}
+.hardbook.full .cover-title{top:auto;bottom:13%;left:7%;right:9%;line-height:1.2}
+.hardbook.full[data-name-place="coverBottom"] .cover-title{bottom:19%}
+.hardbook.full .cover-title:after,.hardbook.fullFrame .cover-title:after{content:"";display:block;width:26%;height:.35cqw;margin:2.2cqw auto 0;background:linear-gradient(90deg,#0000,var(--f2),#0000)}
+.hardbook.full[data-name-place="coverBottom"] .cover-name{bottom:6%}
+
+/* ===== صورة كاملة بإطار: same photo, a foil hairline frame inset like a mount ===== */
+.hardbook.fullFrame{background:#140f12}
+.hardbook.fullFrame .cover-photo{inset:0;outline:0;border:0;box-shadow:none;background-position:center 30%}
+.hardbook.fullFrame .cover-photo:before{display:none}
+.hardbook.fullFrame .cover-photo:after{content:"";position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;clip-path:none;transform:none;background:linear-gradient(to top,#0b070ae0 0%,#0b070a80 26%,#0000 52%),linear-gradient(to bottom,#0000004d,#0000 25%)}
+.hardbook.fullFrame .foil{inset:4.5% 6.5% 4.5% 4.5%;border:.32cqw solid var(--f3);outline:.18cqw solid color-mix(in srgb,var(--f2) 70%,transparent);outline-offset:-1.5cqw;background:none;box-shadow:0 0 1.2cqw #0006;z-index:3}
+.hardbook.fullFrame .cover-title{top:auto;bottom:14%;left:11%;right:13%;line-height:1.2}
+.hardbook.fullFrame[data-name-place="coverBottom"] .cover-title{bottom:20%}
+.hardbook.fullFrame[data-name-place="coverBottom"] .cover-name{bottom:9%}
+.hardbook.fullFrame[data-name-place="coverTop"] .cover-name{top:9%}
+
+/* ===== جلد ونافذة صورة: pebbled leather, stitched edge, debossed photo window ===== */
+.hardbook.leather{background-color:var(--cloth);background-image:radial-gradient(120% 90% at 28% 18%,#ffffff26,#0000 60%),radial-gradient(100% 80% at 82% 100%,#00000070,#0000 70%),url("/assets/materials/leather-grain.webp");background-size:auto,auto,130% auto;background-blend-mode:normal,normal,overlay}
+.hardbook.leather span.foil{inset:3.4% 7.6% 3.4% 3.8%;border:.42cqw dashed color-mix(in srgb,var(--f2) 50%,transparent);outline:0;background:none;box-shadow:none;border-radius:1.6cqw;z-index:2}
+.hardbook.leather .cover-photo{inset:17% 23% 37% 19%;border-radius:1.2cqw;outline:0;border:0;box-shadow:0 0 0 .55cqw color-mix(in srgb,var(--cloth) 65%,#000),0 0 0 .95cqw color-mix(in srgb,var(--f3) 75%,transparent),inset 0 .7cqw 1.6cqw #000b}
+.hardbook.leather .cover-photo:before,.hardbook.leather .cover-photo:after{display:none}
+.hardbook.leather .cover-emblem{display:block;top:6.5%;left:50%;width:12%;transform:translateX(-58%)}
+.hardbook.leather[data-name-place="coverTop"] .cover-emblem{display:none}
+.hardbook.leather[data-name-place="coverTop"] .cover-name{top:6%}
+.hardbook.leather .cover-title{top:auto;bottom:21%;left:9%;right:13%;line-height:1.2}
+.hardbook.leather[data-name-place="coverBottom"] .cover-name{bottom:8%}
+.hardbook.leather:not(:has(.cover-title)) .cover-photo{bottom:30%}
+
+/* ===== كتان بختم ذهبي: no photo, pure material with a foil stamp ===== */
+.hardbook.linenFoil .cover-photo{display:none}
+.hardbook.linenFoil{background-image:radial-gradient(120% 90% at 30% 20%,#ffffff1f,#0000 60%),linear-gradient(90deg,#0000 91%,#18101730 93.5%,#fff1 95.5%,#0000),url("/assets/materials/cloth-linen.webp");background-size:auto,auto,100% auto;background-blend-mode:normal,normal,soft-light}
+.hardbook.linenFoil span.foil{inset:8% 12% 8% 8%;border:.3cqw solid var(--f3);outline:.15cqw solid color-mix(in srgb,var(--f2) 60%,transparent);outline-offset:-1.4cqw;background:none;box-shadow:none;z-index:2}
+.hardbook.linenFoil .cover-emblem{display:block;top:24%;left:50%;width:20%;transform:translateX(-60%)}
+.hardbook.linenFoil .cover-title{top:43%;left:14%;right:18%;line-height:1.3}
+.hardbook.linenFoil .cover-name{top:auto;bottom:21%;left:14%;right:18%}
+.hardbook.linenFoil[data-name-place="coverTop"] .cover-name{top:13%;bottom:auto}
+.hardbook.linenFoil[data-name-place="coverTop"] .cover-emblem{top:30%}
+.hardbook.linenFoil[data-name-place="coverTop"] .cover-title{top:52%}
+.hardbook.linenFoil:not(:has(.cover-title))[data-name-place="coverBottom"] .cover-name{bottom:auto;top:48%}
+
+/* ===== Name off the cover: above the headline, or as a brass plate under the book ===== */
+.landing-name{margin:0 0 4px;font-size:clamp(2rem,3.6vw,3.3rem);line-height:1.5;color:var(--copy-ink,var(--accent));overflow-wrap:anywhere}
+.name-plate{position:relative;z-index:1;margin:44px auto 0;max-width:min(330px,80vw);padding:.3em 1.5em .4em;text-align:center;font-size:clamp(1.25rem,2.3vw,1.9rem);line-height:1.5;color:#3f2c17;background:linear-gradient(135deg,#a07a38,#f1dc9f 32%,#c49a4f 55%,#f3e2ac 78%,#a8823f);border-radius:3px;box-shadow:inset 0 1px 0 #fff8,inset 0 -1px 0 #6b4c1d66,0 3px 6px #3b26143d;overflow-wrap:anywhere}
+.name-plate:before,.name-plate:after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3cf,#8c6a2d)}
+.name-plate:before{left:8px}.name-plate:after{right:8px}
+#mini-name{margin:0 0 4px;font-size:1.25rem;color:var(--copy-ink);background:none;padding:0}
+
+/* ===== Admin controls ===== */
+.choice-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.choice-chip{display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;padding:6px 11px;border:1px solid #d4c3aa;border-radius:99px;background:#fffdf8;font-weight:normal;font-size:.84rem;cursor:pointer}
+.choice-chip input{position:absolute;opacity:0;pointer-events:none;width:1px}
+.choice-chip:has(:checked){border-color:#692736;background:#692736;color:#fff}
+.choice-chip:has(:focus-visible){outline:2px solid #aa8249;outline-offset:2px}
+.foil-dot{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.name-box{border:1px solid #dccdb7;border-radius:12px;padding:6px 12px 10px;margin:14px 0;background:#fffcf6}
+.name-box legend{font-weight:bold;font-size:.95rem;color:var(--accent);padding:0 6px}
+.font-options{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.font-options .font-option{min-height:74px;padding:6px 10px 5px;align-content:space-between}
+.font-option .font-example{font-size:1.5rem;line-height:1.6;font-weight:normal;order:-1;text-align:center}
+.font-option .font-name{font-size:.68rem;color:#8a7468;text-align:center;padding:0}
+.font-option input{inset-inline-end:6px;top:6px;width:13px;height:13px}
+.quote-font summary{cursor:pointer;font-size:.85rem;color:var(--accent);margin:4px 0}
+.hardbook:is(.full,.fullFrame,.printBoard) .cover-name{filter:drop-shadow(0 .25cqw .3cqw #000d) drop-shadow(0 0 2.2cqw #000a)}
+.hardbook .cover-name{font-weight:700}
+.hardbook.fullFrame[data-name-place="coverTop"] .cover-photo:after{background:linear-gradient(to bottom,#0b070acc 0%,#0000 30%),linear-gradient(to top,#0b070ae0 0%,#0b070a80 26%,#0000 52%)}
+.font-option .font-example{font-size:1.22rem;white-space:nowrap;text-overflow:clip;overflow:hidden}
+.font-picker.compact .font-option .font-example{font-size:1.08rem}
+
+/* ===== More scenes: flags, tatreez, marble, Petra stone, wood, graduation night ===== */
+[data-scene="jordanFlag"]{--scene-image:url("/assets/materials/jordan-flag.webp")}
+[data-scene="palestineFlag"]{--scene-image:url("/assets/materials/palestine-flag.webp")}
+[data-scene="twoFlags"]{--scene-image:url("/assets/materials/two-flags.webp")}
+[data-scene="tatreezBand"]{--scene-image:url("/assets/materials/tatreez-band.webp")}
+[data-scene="marbleGold"]{--scene-image:url("/assets/materials/marble-gold.webp")}
+[data-scene="petra"]{--scene-image:url("/assets/materials/petra-stone.webp")}
+[data-scene="oliveWood"]{--scene-image:url("/assets/materials/olive-wood.webp")}
+[data-scene="gradNight"]{--scene-image:url("/assets/materials/grad-night.webp")}
+body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="tatreezBand"]),.mini-stage:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="tatreezBand"]){background:#efe7da var(--scene-image) left top/cover no-repeat}
+body[data-scene="tatreezBand"],.mini-stage[data-scene="tatreezBand"]{background-position:center top}
+body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"]),.mini-stage:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"]){background:#efe6da var(--scene-image) center/cover no-repeat}
+body[data-scene="gradNight"],.mini-stage[data-scene="gradNight"]{background:#0e1830 var(--scene-image) center top/cover no-repeat}
+body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="tatreezBand"],[data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="gradNight"]){background-attachment:fixed}
+[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(60px,11vh,110px);--copy-start:14%}
+[data-scene="tatreezBand"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(80px,13vh,130px);--copy-start:6%}
+[data-scene="marbleGold"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-start:6%;--copy-drop:10px}
+[data-scene="petra"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-start:6%;--copy-drop:10px}
+[data-scene="oliveWood"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-start:6%;--copy-drop:10px}
+[data-scene="gradNight"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-start:6%;--copy-drop:30px}
+body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"]) .hero-copy:before{content:"";position:absolute;inset:-14% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#f8efe4c4 30%,#f8efe466 58%,transparent 75%)}
+body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="tatreezBand"]) .admin-link{background:#fff9f0ec}
+.scene-thumb{background-size:cover}
+@media(max-width:720px){
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="tatreezBand"],[data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="gradNight"]){background-size:cover;background-attachment:scroll}
+}
+
+/* Saved (read-only) copy */
+.archive-badge{display:inline-flex;align-items:center;gap:.45em;margin:14px 0 0;padding:4px 12px;border:1px solid color-mix(in srgb,var(--copy-ink,var(--accent)) 30%,transparent);border-radius:99px;font-size:.82rem;color:var(--copy-ink,var(--accent));background:#fffaf266}
+.archive-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#b08a47}
+.dark-bg .archive-badge{background:#ffffff14}
+.archive-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px}
+.archive-row .archive-badge{margin:0}
+.archive-badge.kept:before{background:#3d8a5a}
+.archive-save{font-size:.85rem;text-decoration:underline;text-underline-offset:4px;color:var(--copy-ink,var(--accent))}
+.save-steps{padding-inline-start:1.3em;line-height:2}
+@media(max-width:720px){.archive-row{justify-content:center}}

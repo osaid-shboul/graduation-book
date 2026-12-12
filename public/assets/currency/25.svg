@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title" lang="ar">
+<title id="title">ملصق نقوط التخرّج — قرشان ونصف أردني</title>
+<defs>
+  <linearGradient id="rim" x2=".9" y2="1"><stop stop-color="#f8f5e4"/><stop offset=".29" stop-color="#e4e3d4"/><stop offset=".54" stop-color="#929985"/><stop offset=".77" stop-color="#e4e3d4"/><stop offset="1" stop-color="#929985"/></linearGradient>
+  <linearGradient id="face" x2=".7" y2="1"><stop stop-color="#f8f5e4"/><stop offset=".39" stop-color="#e4e3d4"/><stop offset="1" stop-color="#b6b9ab"/></linearGradient>
+  <g id="laurel" fill="#393e39" stroke="#393e39" stroke-linecap="round">
+    <path d="M58 122Q34 109 34 77" fill="none" stroke-width="1.6"/>
+    <path d="M38 99Q28 96 28 87Q36 91 38 99ZM44 110Q32 108 31 100Q40 103 44 110ZM51 117Q41 117 36 111Q45 111 51 117ZM38 99Q37 90 41 85Q43 92 38 99ZM44 110Q40 102 44 95Q49 102 44 110ZM52 118Q46 110 49 104Q55 110 52 118Z" stroke="none"/>
+  </g>
+</defs>
+<circle cx="80" cy="81" r="69" fill="#766643" opacity=".20" transform="translate(1 4)"/>
+<circle cx="80" cy="81" r="69" fill="url(#rim)" stroke="#5a6161" stroke-width="2"/>
+<circle cx="80" cy="81" r="64" fill="none" stroke="#5a6161" stroke-width="1.6" stroke-dasharray="1.5 3" opacity=".8"/>
+<circle cx="80" cy="81" r="57" fill="url(#face)" stroke="#5a6161" stroke-width="1.4"/>
+<circle cx="80" cy="81" r="54" fill="none" stroke="#f8f5e4" opacity=".85"/>
+<use href="#laurel" opacity=".65"/><use href="#laurel" transform="translate(160) scale(-1 1)" opacity=".65"/>
+<g fill="#393e39" transform="translate(80 38)"><path d="m0-6 1.5 3.5 3.7-1.4-1.9 3.5 2.8 2.3-3.8.4-.1 3.8L0 3.8l-2.4 2.4-.1-3.8-3.8-.4 2.8-2.3-1.9-3.5 3.7 1.4Z"/></g>
+<g text-anchor="middle" font-family="Tahoma, Arial, sans-serif"><g fill="#f8f5e4" transform="translate(0 1.1)"><text x="80" y="94" font-size="41" font-weight="bold" font-family="Georgia, Tahoma, serif">٢٫٥</text>
+<text x="80" y="114" font-size="17" font-weight="bold" direction="rtl">قرش</text></g><g fill="#393e39"><text x="80" y="94" font-size="41" font-weight="bold" font-family="Georgia, Tahoma, serif">٢٫٥</text>
+<text x="80" y="114" font-size="17" font-weight="bold" direction="rtl">قرش</text></g></g>
+<g transform="rotate(34 119 29)"><path d="M94 20l4 1 3-1 3 1 4-1 4 1 3-1 4 1 4-1 4 1 3-1 3 1 5-1 1 15-4-1-3 1-4-1-4 1-3-1-4 1-5-1-3 1-4-1-3 1-3-1-4 1z" fill="#efd9a8" opacity=".71"/><path d="M96 24h40m-38 7h38" stroke="#fff2ca" opacity=".55" stroke-dasharray="2 3"/></g>
+</svg>

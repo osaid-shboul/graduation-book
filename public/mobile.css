@@ -1,0 +1,155 @@
+/* Phone layout: the book fills the screen, controls sit under the thumb. */
+.swipe-hint{display:none}
+@media(max-width:720px){
+ body{overflow-x:clip}
+ body[data-scene="plain"]{background-attachment:scroll}
+
+ /* ---- Landing ---- */
+ .mast{height:56px}
+ .hero{padding:14px 0 28px;gap:6px}
+ .book-button,.book-button.bound-volume{width:clamp(200px,60vw,260px)}
+ .exhibit{padding:10px 0 18px}
+ .hero-copy h1{font-size:clamp(2.4rem,11vw,3.3rem);margin:4px 0 6px}
+ .hero-copy p{font-size:1rem;line-height:1.85;margin:0 auto 18px}
+ .hero .actions{flex-direction:column;gap:6px}
+ .hero .actions .primary{width:min(300px,82vw);min-height:52px;font-size:1.08rem;border-radius:14px}
+ .hero .actions .plain{font-size:.95rem;padding:8px}
+ .landing-name{font-size:clamp(1.7rem,8vw,2.3rem)}
+ .name-plate{margin-top:30px}
+
+ /* ---- Reading: no footer, slim header, page as big as the screen allows ---- */
+ body.is-reading footer{display:none}
+ body.is-reading .mast{height:48px;border-bottom:0}
+ body.is-reading .brand{font-size:1.05rem}
+ body.is-reading main{align-items:start}
+ body.is-reading #reader{width:100%;padding:0 10px calc(96px + env(safe-area-inset-bottom))}
+ .reader-top{flex-wrap:nowrap;gap:8px;margin:2px 0 10px;min-height:40px}
+ #close-book{font-size:0;padding:6px 2px;flex:none}
+ #close-book:before{content:"→ الغلاف";font-size:.88rem}
+ #page-label{flex:1;text-align:center;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .reader-top .reader-actions{flex:none;flex-wrap:nowrap;gap:6px}
+ #my-pages{font-size:.82rem;min-height:36px;padding:4px 10px}
+ .swipe-hint{display:block;margin:10px 0 0;text-align:center;font-size:.8rem;color:#8a7360;transition:opacity .4s}
+ body.turned .swipe-hint,body.is-editing .swipe-hint{display:none}
+ .dark-bg .swipe-hint{color:#fff8efb3}
+
+ /* Floating "write a page" button */
+ #add{position:fixed;z-index:16;bottom:calc(84px + env(safe-area-inset-bottom));left:16px;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;font-size:0;box-shadow:0 6px 18px #3b141f55,0 2px 4px #3b141f33}
+ #add svg{width:26px;height:26px}
+ #add:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+
+ /* Bottom bar: big arrows at the edges, page actions in the middle */
+ body.is-reading .navigation{position:fixed;z-index:15;left:0;right:0;bottom:0;margin:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:8px;flex-wrap:nowrap;justify-content:space-between;background:color-mix(in srgb,var(--bg) 82%,#fffdf8 18%);background:#fffaf2ee;border-top:1px solid #e3d5c2;backdrop-filter:blur(8px);box-shadow:0 -6px 18px #3d26190f}
+ .navigation #prev,.navigation #next{flex:none;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;font-size:0;background:#fffdf8;border:1px solid #d9c8b0}
+ .navigation #prev:before,.navigation #next:before{font:400 26px/1 Arial,sans-serif;color:var(--accent)}
+ .navigation #prev:before{content:"→"}
+ .navigation #next:before{content:"←"}
+ .navigation #next:not(:disabled){background:var(--accent);border-color:var(--accent)}
+ .navigation #next:not(:disabled):before{color:#fff6e6}
+ .navigation #edit,.navigation #delete-page{flex:0 1 auto;min-height:40px;padding:6px 12px;font-size:.84rem}
+ body.is-reading .navigation:before{content:"";flex:1;order:1}
+ .navigation #prev{order:0}.navigation #edit{order:2}.navigation #delete-page{order:3}.navigation #next{order:5}
+ body.is-reading .navigation:after{content:"";flex:1;order:4}
+
+ /* ---- Writing a page ---- */
+ body.is-editing .navigation,body.is-editing #add{display:none}
+ body.is-editing #reader{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ #editor .toolbar{position:fixed;z-index:15;left:0;right:0;bottom:0;width:auto;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border:0;border-top:1px solid #e3d5c2;background:#fffaf2f2;backdrop-filter:blur(8px);box-shadow:0 -6px 18px #3d26190f;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+ #editor .toolbar button{flex-direction:column;gap:3px;padding:7px 2px;font-size:.76rem;border-radius:12px;min-height:56px}
+ #editor .toolbar button svg{width:22px;height:22px}
+ .savebar{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px auto 0;align-items:end;width:calc(100vw - 20px)}
+ .savebar label{margin:0;font-size:.8rem}
+ .savebar input{min-height:44px}
+ #save-page{min-height:44px;padding:8px 16px}
+ #cancel-edit,#delete-edit{grid-column:1/-1;justify-self:center;font-size:.85rem;padding:4px}
+ #delete-edit{margin-top:-6px}
+ details.transform-bar{margin:0 auto 8px;width:fit-content}
+ .corner-handle{width:38px;height:38px}
+ #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+.page-count{display:none}
+@media(max-width:720px){
+ body.is-reading #reader{padding-top:0}
+ .navigation .page-count{display:block;order:1;flex:1;text-align:center;font-size:.9rem;color:#6d5649;letter-spacing:.02em}
+ body.is-reading .navigation:before{content:none}
+ body.is-reading .navigation:after{content:none}
+ .navigation:has(#edit:not([hidden])) .page-count,.navigation:has(#delete-page:not([hidden])) .page-count{flex:0 0 auto}
+ .navigation:has(#edit:not([hidden])) #edit{margin-inline-start:auto}
+ .navigation:has(#delete-page:not([hidden])) #delete-page{margin-inline-end:auto}
+}
+
+/* ---- Backgrounds on phones ----
+   Landscape photos sit on top at screen width and melt into the colour of their own bottom edge,
+   so there is no hard line where the photo ends. Flags and tatreez use portrait versions made for phones. */
+@media(max-width:720px){
+ body[data-scene="jordan"]{background:linear-gradient(#eae1d400 0 30vw,#eae1d4 64vw) left top/100% 66.7vw no-repeat,url("/assets/materials/jordan-scene.webp") left top/100% auto no-repeat,#eae1d4}
+ body[data-scene="palestine"]{background:linear-gradient(#ece3d900 0 30vw,#ece3d9 64vw) left top/100% 66.7vw no-repeat,url("/assets/materials/palestine-scene.webp") left top/100% auto no-repeat,#ece3d9}
+ body[data-scene="jordanCoffee"]{background:linear-gradient(#d4ab7e00 0 34vw,#d4ab7e 64vw) left top/100% 66.7vw no-repeat,linear-gradient(#d4ab7e 0,#dfc09b 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/shemagh-coffee.webp") left top/100% auto no-repeat,#dfc09b}
+ body[data-scene="palestineOlive"]{background:linear-gradient(#cfb69c00 0 34vw,#cfb69c 64vw) left top/100% 66.7vw no-repeat,linear-gradient(#cfb69c 0,#ddc9b2 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/kufiya-olive.webp") left top/100% auto no-repeat,#ddc9b2}
+ body[data-scene="jordanFlag"]{background:url("/assets/materials/jordan-flag-m.webp") center top/100% auto no-repeat,#dcd4c9}
+ body[data-scene="palestineFlag"]{background:url("/assets/materials/palestine-flag-m.webp") center top/100% auto no-repeat,#dcd4c9}
+ body[data-scene="twoFlags"]{background:url("/assets/materials/two-flags-m.webp") center top/100% auto no-repeat,#dcd4c9}
+ body[data-scene="tatreezBand"]{background:url("/assets/materials/tatreez-band-m.webp") center top/100% auto no-repeat,#d9d1c0}
+ body:is([data-scene="royal"],[data-scene="champagne"]){background-attachment:scroll;background-size:cover}
+ body:is([data-scene="jordanCoffee"],[data-scene="palestineOlive"]) .hero-copy:before{inset:-10% -4%;background:radial-gradient(ellipse,#f6ead8b8 30%,#f6ead855 60%,transparent 76%)}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="tatreezBand"]) .hero-copy{top:0;margin-left:0}
+}
+@media(max-width:720px){
+ body:is([data-scene="jordanCoffee"],[data-scene="palestineOlive"]) .hero-copy:before{background:radial-gradient(ellipse,#f6ead87a 30%,#f6ead833 60%,transparent 76%)}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="jordan"],[data-scene="palestine"],[data-scene="jordanCoffee"],[data-scene="palestineOlive"]) .mast .brand{background:#fffaf2d9;padding:3px 12px;border-radius:99px;box-shadow:0 1px 4px #3d261922;backdrop-filter:blur(4px)}
+ body.dark-bg .mast .brand{background:none;box-shadow:none}
+}
+
+/* ---- Phone: browse the open spread, tap a page to lift it to full width ---- */
+.spread-stage{position:relative}
+.zoom-out{display:none}
+@media(max-width:720px){
+ body.is-reading main{align-items:start}
+ #reader{--gw:calc(100vw - 20px);--pw:min(calc(100vw - 30px),calc((100svh - 205px) * .84));--bh:calc((var(--gw) - 10px) / 2 / .84 + 11px)}
+ body.is-editing #reader{--pw:min(calc(100vw - 30px),calc((100svh - 300px) * .84))}
+ .spread-stage{direction:ltr;width:var(--gw);margin:max(6px,calc((100svh - 205px - var(--bh)) / 2)) auto 0}
+ .spread{direction:rtl;display:grid;grid-template-columns:1fr 1fr;width:var(--gw);max-width:none;margin:0;padding:4px 5px 7px;border-radius:8px;transform-origin:0 0;clip-path:none}
+ .spread .facing{display:block}
+ .spread .paper.leaf{border-radius:4px 0 0 4px}
+ .spread .paper.facing{border-radius:0 4px 4px 0}
+ body:not(.zoomed) .spread .paper{cursor:zoom-in}
+ /* Zoomed: the open book is wider than the screen. One page shows whole and the other one peeks
+    in from the side (about a third of it), so it reads as an open book you slide across. */
+ #reader{--zp:min(calc(var(--gw) * .78),calc((100svh - 205px) * .84))}
+ body.is-editing #reader{--zp:min(calc(var(--gw) * .78),calc((100svh - 300px) * .84))}
+ body.zoomed .spread-stage{width:var(--gw);overflow:clip;border-radius:0;margin-top:max(4px,calc((100svh - 205px - var(--zp) / .84 - 11px) / 2));touch-action:pan-y}
+ body.is-editing.zoomed .spread-stage{margin-top:4px}
+ body.zoomed .spread{width:calc(var(--zp) * 2 + 10px);padding:4px 5px 7px;translate:0 0}
+ body.zoomed[data-focus="facing"] .spread{translate:calc(var(--gw) - var(--zp) * 2 - 10px) 0}
+ body.zoomed .spread .paper{transition:filter .45s ease}
+ body.zoomed[data-focus="leaf"] .spread .paper.facing,body.zoomed[data-focus="facing"] .spread .paper.leaf{filter:brightness(.93) saturate(.92)}
+ body.zoomed.page-dragging .spread .paper{transition:none}
+ body.zoomed:not(.is-editing) .spread{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ body.zoomed .swipe-hint{display:none}
+ .zoom-out{display:inline-flex;align-items:center;gap:5px;flex:none;padding:5px 10px;border:1px solid #d6c5ae;border-radius:99px;background:#fffaf2e6;font-size:.82rem;color:var(--accent)}
+ .zoom-out[hidden]{display:none}
+ .zoom-out svg{width:18px;height:18px}
+ body.zoomed #page-label{flex:1}
+ .spread .corner-handle{width:38px;height:38px}
+ .swipe-hint{margin-top:14px}
+}
+@media(max-width:720px){body.is-reading main{min-width:0;overflow-x:clip}body.is-reading #reader{min-width:0;max-width:100vw}}
+@media(max-width:720px){.navigation #edit,.navigation #delete-page{white-space:nowrap;padding:6px 9px;font-size:.8rem;min-height:38px}.navigation .page-count{font-size:.82rem;white-space:nowrap}}
+/* Single-page turn while zoomed (see turnPage in book-zoom.js) */
+.zturn{position:fixed;inset:0;z-index:12;pointer-events:none}
+.zturn-page{display:block!important;position:fixed;margin:0;aspect-ratio:auto;backface-visibility:hidden;will-change:transform;border-radius:2px}
+.zturn-light{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:linear-gradient(to right,#ffffff2e 0%,#ffffff00 35%,#3b241426 78%,#2a180c4d 100%)}
+.zturn-shadow{position:fixed;opacity:0;background:linear-gradient(to left,#2a180c73 0%,#2a180c2e 35%,#2a180c00 100%)}
+
+/* The free edge lifting while you pull past the end of the spread */
+.zfold{position:absolute;top:0;bottom:0;z-index:8;pointer-events:none;width:0;
+ background:linear-gradient(var(--fold-dir,90deg),#d8c8a8 0%,#f3eadb 38%,#fffaf1 62%,#e6d8bd 100%);
+ box-shadow:calc(var(--fold-sx,1) * 10px * var(--lift,0)) 0 calc(18px * var(--lift,0)) rgba(40,22,12,calc(.28 * var(--lift,0)))}
+.zfold:after{content:"";position:absolute;top:0;bottom:0;width:60%;background:linear-gradient(var(--fold-dir,90deg),#0000,rgba(60,36,20,calc(.18 * var(--lift,0))))}
+.zfold.at-left{left:0;border-radius:2px 0 0 2px;--fold-dir:90deg;--fold-sx:1}.zfold.at-left:after{right:-60%}
+.zfold.at-right{right:0;border-radius:0 2px 2px 0;--fold-dir:270deg;--fold-sx:-1}.zfold.at-right:after{left:-60%}
+/* Phones: no live blur behind the fixed bars (it is redone every frame while pages turn under them). */
+@media (max-width:720px){
+ body.is-reading .navigation{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 96%,#fff)}
+ #editor .toolbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fffaf2}
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `deleted_at` integer;

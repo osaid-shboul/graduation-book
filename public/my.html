@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفاتري | دفتر تخرّجي</title>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/book.css"><link rel="stylesheet" href="/binding.css"><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/covers.css"><link rel="stylesheet" href="/memories.css"><link rel="stylesheet" href="/admin.css"><link rel="stylesheet" href="/account.css">
+<script type="module" src="/my.js"></script>
+</head>
+<body class="library account-shelf">
+<header class="mast"><a class="brand" href="/"><i data-icon="book"></i> دفتر تخرّجي</a>
+ <div class="user-chip" id="user" hidden><img id="user-pic" alt="" width="32" height="32" referrerpolicy="no-referrer" hidden><span id="user-name"></span><a id="admin-link" class="admin-link" href="/admin.html" hidden>لوحة الأدمن</a><button id="logout" class="plain">تسجيل خروج</button></div>
+</header>
+<main class="shelf">
+ <div class="shelf-head"><div><h1>دفاتري</h1><p>من هون بتخصّص دفترك، بتراجع الصفحات، وبتأكد النقوط.</p></div><button class="primary" id="create" hidden>＋ دفتر جديد</button></div>
+ <p class="library-status" id="status" role="status">جارٍ فتح حسابك…</p>
+ <div id="empty" class="empty-shelf" hidden><p>لسّا ما عملت دفتر. خلّينا نعمل أول واحد، بياخد دقيقة.</p><button class="primary" id="create-first">اعمل دفترك الأول</button></div>
+ <div id="books" class="books"></div>
+ <details id="deleted-books" class="trash" hidden><summary>الدفاتر المحذوفة</summary><div id="deleted-list"></div></details>
+</main>
+<dialog id="panel"><div class="dialog-head"><h2 id="panel-title"></h2><button id="panel-close" class="close" aria-label="إغلاق">×</button></div><div id="panel-body"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

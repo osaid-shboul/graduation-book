@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `owner_key` text;

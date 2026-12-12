@@ -1,0 +1,3 @@
+Amiri, Cairo, El Messiri, Aref Ruqaa, Reem Kufi, Lalezar, Marhey, Rakkas, Gulzar and Vibes
+are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Files taken from the Fontsource npm packages (@fontsource/*).
