@@ -1,6 +1,7 @@
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = t => t * t * (3 - 2 * t);
 const limit = v => Math.max(0, Math.min(1, v));
+let lightMotion=navigator.hardwareConcurrency<=4;
 
 function layer(className) {
   const node = document.createElement("div");
@@ -19,7 +20,10 @@ function snapshot(node) {
 function frames(duration, render) {
   return new Promise(resolve => {
     const start = performance.now();
+    let previous=start,lateFrames=0;
     function tick(now) {
+      if(now-previous>40&&++lateFrames>=3)lightMotion=true;
+      previous=now;
       const t = limit((now - start) / duration);
       render(t);
       if (t < 1 && !document.hidden) requestAnimationFrame(tick);
@@ -56,17 +60,23 @@ export async function moveCover(landing, closing = false) {
   text.classList.add("travelling-copy");
   Object.assign(text.style,{left:textRect.left+"px",top:textRect.top+"px",width:textRect.width+"px",margin:0});
   document.body.append(stage,text); document.body.classList.add("in-book-motion");
-  const sourceX = from.left+from.width/2-target.left-target.width/2;
-  const sourceY = from.top+from.height/2-target.top-target.height/2;
+  const reader=document.querySelector("#reader");
+  let left=target.left,top=target.top;
+  // Re-measure only if the viewport actually moves during the transition.
+  const reposition=()=>{
+    const live=leaf.getBoundingClientRect();
+    left=live.left-padL;top=live.top-padT;
+    stage.style.left=left+"px";stage.style.top=top+"px";
+  };
+  window.addEventListener("scroll",reposition,{passive:true});
+  window.addEventListener("resize",reposition);
   const sx=from.width/target.width, sy=from.height/target.height;
   try {
     await frames(1180, raw => {
       const t = closing ? 1-raw : raw, travel = ease(limit(t/.82)), swing=ease(limit((t-.06)/.76));
       const remaining=1-travel;
       // follow the open spread if the page moves under us (scrollbar, scroll), so it lands exactly on it
-      const live=leaf.getBoundingClientRect(), L=live.left-padL, T=live.top-padT;
-      stage.style.left=L+"px";stage.style.top=T+"px";
-      const sxNow=from.left+from.width/2-L-target.width/2, syNow=from.top+from.height/2-T-target.height/2;
+      const sxNow=from.left+from.width/2-left-target.width/2, syNow=from.top+from.height/2-top-target.height/2;
       stage.style.transform="translate("+sxNow*remaining+"px,"+syNow*remaining+"px) scale("+(1+(sx-1)*remaining)+","+(1+(sy-1)*remaining)+")";
       stage.style.setProperty("--project",String(Math.max(0,1-travel*1.04)));
       board.style.transform="rotateY("+(179.97*swing)+"deg)";board.style.left=((padL-padR)*swing)+"px";
@@ -75,9 +85,10 @@ export async function moveCover(landing, closing = false) {
       spread.style.opacity=String(ease(limit((t-.84)/.1)));
       stage.style.opacity=String(1-ease(limit((t-.94)/.06)));
       text.style.opacity=String(1-ease(limit(t/.32)));
-      document.querySelector("#reader").style.setProperty("--controls",String(ease(limit((t-.66)/.34))));
+      reader.style.setProperty("--controls",String(ease(limit((t-.66)/.34))));
     });
   } finally {
+    window.removeEventListener("scroll",reposition);window.removeEventListener("resize",reposition);
     stage.remove();text.remove();spread.style.opacity="";document.body.classList.remove("in-book-motion");
     document.querySelector("#reader").style.removeProperty("--controls");
   }
@@ -86,12 +97,16 @@ export async function moveCover(landing, closing = false) {
 // A paper leaf made of thin strips. Each strip follows the previous strip's tangent, so the
 // leaf bends like paper (never a stiff board). Its two faces carry slices of the real pages,
 // so handwriting, photos and ink follow the curve. `t` runs 0 (flat on the left) to 1 (flat on the right).
-function buildLeaf(front, back, w, h, count) {
+export function buildLeaf(front, back, w, h, maxStrips) {
+  // Bound the number of copied elements when turning a page full of drawings or stickers.
+  const faceElements=front.getElementsByTagName("*").length+back.getElementsByTagName("*").length;
+  const count=Math.max(3,Math.min(lightMotion?5:maxStrips,maxStrips,Math.floor(500/Math.max(1,faceElements))));
+  front=snapshot(front);back=snapshot(back);
   const mesh = layer("page-mesh"), width = w / count, strips = [], shades = [];
   for (let i = 0; i < count; i++) {
     const node = layer("leaf-strip"); node.style.width = (width + 1.5) + "px";
     for (const [face, source, offset] of [["front", front, w - (i + 1) * width], ["back", back, i * width]]) {
-      const faceNode = layer("strip-face strip-" + face), page = snapshot(source), shade = document.createElement("i");
+      const faceNode = layer("strip-face strip-" + face), page = source.cloneNode(true), shade = document.createElement("i");
       page.className = "paper motion-paper " + (source.dataset.kind || "");
       Object.assign(page.style, {width: w + "px", height: h + "px", left: -offset + "px"});
       shade.className = "strip-shade";

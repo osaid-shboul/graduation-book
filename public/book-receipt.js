@@ -12,15 +12,22 @@ function loadTesseract(){
  });
  return loading;
 }
-export async function readReceipt(blob,onProgress=()=>{}){
+export async function readReceipt(blob,onProgress=()=>{},signal){
  const T=await loadTesseract();
+ if(signal?.aborted)return null;
  // Everything is served from this site (vendor/ocr), so it works without third-party CDNs.
  const worker=await T.createWorker(["ara","eng"],1,{workerPath:"/vendor/ocr/worker.min.js",corePath:"/vendor/ocr/",langPath:"/vendor/ocr/lang",workerBlobURL:false,logger:m=>{if(m.status==="recognizing text")onProgress(Math.round(m.progress*100));}});
+ let timer,stop;
  try{
-  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(Error("timeout")),60000));
-  const {data}=await Promise.race([worker.recognize(blob),timeout]);
+  if(signal?.aborted)return null;
+  const interrupted=new Promise((_,reject)=>{
+   stop=()=>reject(Error("interrupted"));
+   signal?.addEventListener("abort",stop,{once:true});
+   timer=setTimeout(stop,60000);
+  });
+  const {data}=await Promise.race([worker.recognize(blob),interrupted]);
   return parseReceipt(data.text||"");
- }finally{worker.terminate().catch(()=>{});}
+ }finally{clearTimeout(timer);if(stop)signal?.removeEventListener("abort",stop);worker.terminate().catch(()=>{});}
 }
 export function receiptQuery(found){
  if(!found)return {};

@@ -10,12 +10,16 @@ self.addEventListener("message",event=>{
  event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   let stored=0;
-  for(const url of event.data.urls){
-   try{
-    const res=await fetch(url,{cache:"reload"});
-    if(res.ok){await cache.put(url,res);stored++;}
-   }catch{}
+  const pending=event.data.urls.values();
+  async function storeFiles(){
+   for(const url of pending){
+    try{
+     const res=await fetch(url);
+     if(res.ok){await cache.put(url,res);stored++;}
+    }catch{}
+   }
   }
+  await Promise.all([storeFiles(),storeFiles(),storeFiles()]);
   port?.postMessage({stored,total:event.data.urls.length});
  })());
 });

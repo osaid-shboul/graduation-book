@@ -66,9 +66,12 @@ function archiveBadge(){
   archiveBadge.started=true;
   const save=$("#archive-save");save.onclick=()=>saveHelp(archiveData.settings.coverTitle);
   const kept=()=>{badge.textContent="نسخة محفوظة · "+when+" · موجودة على جهازك";badge.classList.add("kept");save.hidden=false;};
-  let already=false;try{already=!!localStorage.getItem("grad-archive-kept:"+archiveData.id);}catch{}
+  let already=false;try{already=!!localStorage.getItem("grad-archive-complete:"+archiveData.id);}catch{}
   if(already)kept();
-  if(navigator.onLine!==false)keepOffline(archiveData,result=>{if(result?.stored)kept();});
+  if(navigator.onLine!==false)keepOffline(archiveData,result=>{
+   if(result?.stored>0&&result.stored===result.total)kept();
+   else if(!already)badge.textContent="نسخة محفوظة · حمّل الصفحة من جديد لتكمّل الحفظ بدون نت";
+  });
   const download=$("#archive-download");download.hidden=false;
   download.onclick=run(async()=>{
    const {downloadCopy}=await import("./book-export.js");
@@ -367,22 +370,30 @@ async function gift(){
  if(status==="approved"){selection(editing.items.find(i=>i.type==="gift")?.id);toast("نقوطك معتمد. اسحبه أو غيّر حجمه.");return;}
  if(status==="pending"||!alias){dialog("النقوط",'<p>'+(status==="pending"?"وصلُك بانتظار موافقة صاحب الدفتر. أول ما يوافق ويأكد المبلغ، بتظهر العملات على صفحتك.":"صاحب الدفتر لسه ما أضاف اسم كليك.")+'</p>');return;}
  dialog("نقوط التخرّج",'<p>حوّل على اسم كليك، وبعدها ارفع صورة الوصل. بتظهر العملة على صفحتك بعد التأكيد.</p><div class="inline"><bdi>'+esc(alias)+'</bdi><button class="soft" id="copy-alias">انسخ الاسم</button></div>'+(status==="rejected"?"<p>الوصل السابق ما تم اعتماده. بتقدر ترفعه من جديد.</p>":"")+''+imageChooser("receipt","اختَر صورة الوصل (سكرين شوت)")+'<div id="receipt-read" class="receipt-read" aria-live="polite"></div><small class="receipt-privacy">بنقرأ المبلغ ورقم العملية من الصورة على تلفونك. أرقام الحسابات والآيبان ما بتنبعت.</small><div class="dialog-actions"><button id="submit-gift" class="primary" disabled>أرسل الوصل</button></div>');
- let found=null,img=null;
+ let found=null,img=null,scan;
+ $("#panel").addEventListener("close",()=>scan?.abort(),{once:true});
  $("#receipt").onchange=run(async e=>{
+  scan?.abort();scan=new AbortController();
+  const signal=scan.signal;
   const file=e.target.files[0];$("#receipt-name").textContent=file?.name||"";found=null;img=null;
   const box=$("#receipt-read"),send=$("#submit-gift");send.disabled=true;if(!file){box.innerHTML="";return;}
-  img=await jpeg(file);
-  box.innerHTML='<p class="reading">عم نقرأ الوصل… <span id="ocr-pct"></span></p>';
-  try{found=await readReceipt(file,p=>{const el=$("#ocr-pct");if(el)el.textContent=numberAR(p)+"٪";});}catch{found=null;}
-  if(!$("#receipt-read"))return;
+  const input=e.target,current=()=>!signal.aborted&&box.isConnected&&input.files[0]===file;
+  const photo=await jpeg(file);
+  if(!current())return;
+  img=photo;send.disabled=false;send.textContent="أرسل للمراجعة الآن";
+  box.innerHTML='<p class="reading">عم نقرأ الوصل… <span></span></p>';
+  const progress=box.querySelector("span");let result=null;
+  try{result=await readReceipt(file,p=>{if(current())progress.textContent=numberAR(p)+"٪";},signal);}catch{}
+  if(!current())return;
+  found=result;send.textContent="أرسل الوصل";
   const row=(label,value)=>'<li><span>'+label+'</span>'+(value?'<b>'+value+'</b>':'<b class="warn">ما انقرأ</b>')+'</li>';
   box.innerHTML=found?'<ul class="gift-facts">'+row("المبلغ",found.fils?numberAR(found.fils/1000)+" د.أ":"")+row("رقم العملية",found.ref?'<bdi>'+esc(found.ref)+'</bdi>':"")+row("التاريخ",found.date)+'</ul><p class="look-hint">'+(found.fils&&found.ref?"إذا الوصل باسم صاحب الدفتر، بينعتمد على طول.":"ما قدرنا نقرأ كل شي. ابعته عادي، وصاحب الدفتر بيأكده.")+'</p>':'<p class="look-hint">ما قدرنا نقرأ الوصل تلقائيًا. ابعته عادي، وصاحب الدفتر بيأكد المبلغ.</p>';
-  send.disabled=false;
  });
  $("#copy-alias").onclick=run(async()=>{await navigator.clipboard.writeText(alias);$("#copy-alias").textContent="تم النسخ";});
- $("#submit-gift").onclick=run(async()=>{if(!img)img=await jpeg($("#receipt").files[0]);if(!editing.revision)await storePage(false);
+ $("#submit-gift").onclick=run(async()=>{const photo=img;
   const query=new URLSearchParams(receiptQuery(found)).toString();
-  const result=await api("receipt/"+editing.id+(query?"?"+query:""),img,true);
+  if(!editing.revision)await storePage(false);
+  const result=await api("receipt/"+editing.id+(query?"?"+query:""),photo,true);
   editing.gift=result.status==="approved"?{status:"approved",fils:result.fils}:{status:"pending"};editing.items=withGift(editing);selected=editing.items.find(i=>i.type==="gift")?.id;persist();paint();close();
   toast(result.status==="approved"?"انعتمد نقوطك على طول. احفظ صفحتك وبتطلع العملات عليها.":"انرسل الوصل. احفظ صفحتك، وبعد ما يوافق صاحب الدفتر بتظهر العملات.");});
 }
@@ -472,4 +483,14 @@ if(!archived){
  window.addEventListener("focus",refreshPendingGift);
  window.addEventListener("focus",()=>{if(ready&&!editing&&!$("#panel").open)refresh().then(paint).catch(()=>{});});
 }
-if(location.hash==="#admin")location.replace("/admin.html");else refresh().catch(e=>{$("#book-error").textContent=e.message;});
+async function openBook(){
+ const status=$("#book-error");
+ status.textContent="عم نفتح الدفتر…";
+ try{await refresh();}
+ catch(error){
+  status.textContent=error.message+" ";
+  const retry=document.createElement("button");retry.className="soft";retry.textContent="جرّب مرة ثانية";
+  retry.onclick=openBook;status.append(retry);
+ }
+}
+if(location.hash==="#admin")location.replace("/admin.html");else openBook();

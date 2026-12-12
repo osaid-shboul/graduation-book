@@ -1,10 +1,11 @@
 import {cover} from "./book-ui.js";
 import {stickerArt} from "./book-stickers.js";
+import {buildLeaf} from "./book-motion.js";
 {
 const clamp=v=>Math.max(0,Math.min(1,v));
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const mix=(a,b,t)=>a+(b-a)*t;
-const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionPreference=matchMedia("(prefers-reduced-motion: reduce)");
 const stacked=matchMedia("(max-width:900px),(orientation:portrait) and (max-width:1100px)");
 const $=s=>document.querySelector(s);
 const name="أُسيد الشبول";
@@ -29,8 +30,10 @@ function buildBook(el,{pages=false}={}){
  return {el,cover:el.querySelector(".hardbook"),spine:el.querySelector(".spine"),part:r=>el.querySelector('[data-role="'+r+'"]')};
 }
 // Spine strips on a flattened half-ellipse from the front board's hinge to the back board.
-function shapeSpine(book,label){
- const bw=book.el.offsetWidth,T=bw*.15,R=T/2,k=.42,N=9,pts=[];
+function shapeSpine(book,bw){
+ if(book.spineWidth===bw)return;
+ book.spineWidth=bw;
+ const T=bw*.15,R=T/2,k=.42,N=9,pts=[];
  for(let j=0;j<=N;j++){const a=-Math.PI/2+Math.PI*j/N;pts.push([k*R*Math.cos(a),-R-R*Math.sin(a)]);}
  let html='<i class="cloth spine-back" style="width:'+T+'px;left:0;transform:translate3d(.5px,0,0) rotateY(90deg)"></i>';
  for(let j=0;j<N;j++){
@@ -39,7 +42,6 @@ function shapeSpine(book,label){
   const light=.58+.5*Math.max(0,.7*nz+.3*nx);
   html+='<i class="cloth" style="width:'+L+'px;left:'+(-L/2)+'px;transform:translate3d('+((x0+x1)/2)+'px,0,'+((z0+z1)/2)+'px) rotateY('+beta+'rad);filter:brightness('+light.toFixed(2)+')"></i>';
  }
- if(0)html+='<span class="part spine-label" style="width:'+(T*.8)+'px;left:'+(-T*.4)+'px;transform:translate3d('+(k*R+.8)+'px,0,'+(-R)+'px) rotateY(90deg)"><b>دفتر تخرّجي · '+name+'</b></span>';
  book.spine.innerHTML=html;
 }
 function dress(book,look){
@@ -54,7 +56,7 @@ heroBook.part("leaf-front").innerHTML='<div class="title-page"><span class="deco
 heroBook.part("leaf-back").innerHTML='<div class="dedication"><span class="deco">✧</span><strong>إهداء</strong><small>لأمي وأبوي، ولكل حدا كان سند بهالطريق… هالدفتر إلكم.</small></div>';
 const placed=(cls,x,y,angle,inner,scale=1,style="")=>'<div class="placed '+cls+'" style="left:'+x+'%;top:'+y+'%;--angle:'+angle+'deg;--scale:'+scale+';'+style+'">'+inner+'</div>';
 const note=(v,shift,tilt)=>'<span class="pile-layer" style="--shift:'+shift+'%;--rise:-4%;--tilt:'+tilt+'deg"><span class="currency-photo banknote"><img draggable="false" src="/assets/currency/'+v+'.webp" alt=""></span></span>';
-heroBook.part("inner").innerHTML=
+const samplePage=
  placed("text font-free",50,22,-2,"ألف مبروك يا أُسيد!\nفخورين فيك وبتعبك،\nوالجاي أحلى",1,"color:#5a2433")+
  placed("sticker",20,48,-10,stickerArt("cap"),1.1)+
  placed("sticker",81,50,8,stickerArt("rose3d"),.62)+
@@ -64,25 +66,55 @@ heroBook.part("inner").innerHTML=
 
 // ---- looks: scenes, steps, dots, book ----
 const scenes=$("#scenes"),steps=$("#look-steps"),dots=$("#look-dots"),looksSec=$("#looks");
-const lookBook=buildBook($("#look-book")),lookFloor=$("#look-floor");
+let lookBook=null;
+const lookFloor=$("#look-floor");
 scenes.innerHTML=looks.map(()=>"<i></i>").join("");
 const layers=[...scenes.children];
 // The five scene pictures are big, so they are fetched only when the "looks" section comes close.
 let scenesNear=false;
-const paintScenes=()=>scenesNear&&layers.forEach((l,i)=>{l.style.backgroundImage='url("'+((stacked.matches&&looks[i].sceneM)||looks[i].scene)+'")';l.style.backgroundPosition=stacked.matches&&!looks[i].sceneM?"left top":"center";});
+function paintScenes(){
+ if(!scenesNear)return;
+ for(let i=Math.max(0,shown-1);i<=Math.min(looks.length-1,shown+1);i++){
+  const look=looks[i],url=stacked.matches&&look.sceneM||look.scene;
+  if(layers[i].dataset.src!==url){layers[i].dataset.src=url;layers[i].style.backgroundImage='url("'+url+'")';}
+  layers[i].style.backgroundPosition=stacked.matches&&!look.sceneM?"left top":"center";
+ }
+}
 steps.innerHTML=looks.map(()=>"<li><strong></strong><span></span></li>").join("");
 [...steps.children].forEach((li,i)=>{li.querySelector("strong").textContent=looks[i].title;li.querySelector("span").textContent=looks[i].text;});
 dots.innerHTML=looks.map(()=>"<i></i>").join("");
-new IntersectionObserver(es=>{if(!scenesNear&&es.some(e=>e.isIntersecting)){scenesNear=true;paintScenes();}},{rootMargin:"120% 0px"}).observe(looksSec);
+const staticLook=$("#static-look");
+looks.forEach((look,i)=>staticLook.add(new Option(look.title,String(i))));
+staticLook.onchange=()=>{showLook(Number(staticLook.value));request();};
+const nearbyLooks=new IntersectionObserver(es=>{
+ if(!es.some(e=>e.isIntersecting))return;
+ nearbyLooks.disconnect();scenesNear=true;
+ lookBook=buildBook($("#look-book"));layout();showLook(Number(staticLook.value));request();
+},{rootMargin:"120% 0px"});
+nearbyLooks.observe(looksSec);
 let shown=-1;
 function showLook(i){
- if(i===shown)return;shown=i;dress(lookBook,looks[i]);
+ if(!lookBook||i===shown)return;shown=i;dress(lookBook,looks[i]);paintScenes();
  [...steps.children].forEach((li,k)=>li.setAttribute("aria-current",k===i));
  [...dots.children].forEach((d,k)=>d.classList.toggle("on",k===i));
 }
 
 // ---- sizes: the hero book is modelled at its largest (zoomed-in) size and only ever scaled down, so text stays sharp ----
 let heroBW=400,closedS=.7,openS=.6,lookBW=300;
+let curl=null,curlProgress=-1;
+const leaf=heroBook.el.querySelector(".lf");
+function curlPage(turn){
+ if(turn===curlProgress)return;
+ curlProgress=turn;
+ const midway=turn>0&&turn<1;
+ if(midway&&!curl){
+  curl=buildLeaf(heroBook.part("leaf-front"),heroBook.part("leaf-back"),leaf.offsetWidth,leaf.offsetHeight,stacked.matches?6:12);
+  curl.mesh.classList.add("hero-curl");
+  heroBook.el.append(curl.mesh);
+ }
+ leaf.style.visibility=midway?"hidden":"";
+ if(curl){curl.mesh.hidden=!midway;if(midway)curl.pose(turn);}
+}
 function layout(){
  const vw=innerWidth,vh=innerHeight,small=stacked.matches;
  heroBW=Math.round(small?Math.min(vw*.9,vh*.62*.74):Math.min(vh*.8*.74,vw*.42));
@@ -90,8 +122,9 @@ function layout(){
  closedS=closedW/heroBW;
  openS=Math.min(closedS*1.08,(small?vw*.92:vw*.56)/(2*heroBW*1.02));
  lookBW=Math.round(small?Math.min(vw*.52,vh*.42*.74,320):Math.min(vw*.24,vh*.6*.74,360));
- heroBook.el.style.setProperty("--bw",heroBW+"px");lookBook.el.style.setProperty("--bw",lookBW+"px");
- shapeSpine(heroBook);shapeSpine(lookBook);paintScenes();
+ if(heroBook.spineWidth!==heroBW){curl?.mesh.remove();curl=null;curlProgress=-1;}
+ heroBook.el.style.setProperty("--bw",heroBW+"px");shapeSpine(heroBook,heroBW);
+ if(lookBook){lookBook.el.style.setProperty("--bw",lookBW+"px");shapeSpine(lookBook,lookBW);paintScenes();}
  request();
 }
 const progress=r=>clamp(-r.top/(r.height-innerHeight));
@@ -106,19 +139,21 @@ function frame(){
  // read every position first, then write: reading after a write would force an extra layout each frame
  const heroR=hero.getBoundingClientRect(),looksR=looksSec.getBoundingClientRect(),writeR=write.getBoundingClientRect(),stage=heroBook.el.parentElement.getBoundingClientRect();
  if(onScreen(heroR))heroFrame(small,heroR,stage);
- if(onScreen(looksR))looksFrame(looksR);
+ if(lookBook&&onScreen(looksR))looksFrame(looksR);
  if(onScreen(writeR))writeFrame(writeR);
 }
 function heroFrame(small,heroR,stage){
  // 1. hero: turn to face us, open the board, turn the first leaf, then move in on the guest's page
- const p=reduced?0:progress(heroR);
+ const p=motionPreference.matches?0:progress(heroR);
  const settle=ease(clamp(p/.14)),open=ease(clamp((p-.1)/.28)),turn=ease(clamp((p-.42)/.24)),dive=ease(clamp((p-.7)/.26));
+ if(open>0&&!heroBook.part("inner").firstChild)heroBook.part("inner").innerHTML=samplePage;
  const s=mix(mix(closedS,openS,open),1,dive);
  const toCenter=innerWidth/2-(stage.left+stage.width/2);
  const tx=-.5*heroBW*s*open*(1-dive)+toCenter*dive;
  const ry=mix(-34,-4,settle)+4*open, rx=mix(-12,0,settle)+9*open*(1-dive);
  const B=heroBook.el;
- put(B,"--s",s.toFixed(4));put(B,"--tx",tx.toFixed(1)+"px");put(B,"--ty",(small?mix(0,-12,dive):0)+"px");
+ const rise=small?((innerHeight+64)/2-stage.top-stage.height/2)*open:0;
+ put(B,"--s",s.toFixed(4));put(B,"--tx",tx.toFixed(1)+"px");put(B,"--ty",rise.toFixed(1)+"px");
  put(B,"--ry",ry.toFixed(2)+"deg");put(B,"--rx",rx.toFixed(2)+"deg");
  put(B,"--open",(180*open).toFixed(2)+"deg");put(B,"--turn",(180*turn).toFixed(2)+"deg");
  const drop=Math.pow(Math.sin(open*Math.PI/2),2),lift=Math.pow(Math.sin(turn*Math.PI/2),2);
@@ -126,16 +161,18 @@ function heroFrame(small,heroR,stage){
  put(B,"--lz","calc(var(--b) * -1 + .6px - (var(--T) - var(--b) * 2 - .6px) * "+lift.toFixed(4)+")");
  const spineHidden=open>.55?"hidden":"";if(heroBook.spine.style.visibility!==spineHidden)heroBook.spine.style.visibility=spineHidden;
  put(B,"--leaf-light",Math.sin(turn*Math.PI).toFixed(3));
+ curlPage(turn);
  const bh=heroBW/.74;
  put(heroFloor,"--fw",(heroBW*s*(1.05+open*.95)).toFixed(1)+"px");
  put(heroFloor,"--fx",(tx+heroBW*s*.5*open*(1-dive)).toFixed(1)+"px");
- put(heroFloor,"--fy",(bh*s*.5-heroBW*s*.08).toFixed(1)+"px");
+ put(heroFloor,"--fy",(bh*s*.5-heroBW*s*.08+rise).toFixed(1)+"px");
  put(heroFloor,"--fo",(1-dive*.6).toFixed(2));
  put(hero,"--fade",clamp(p/.12).toFixed(3));
 }
 function looksFrame(looksR){
  // 2. looks: hold, spin to show the spine, swap the cloth, land; the next scene fades in over the last
- const q=reduced?0:progress(looksR),n=looks.length,pos=Math.min(n-.001,q*n),i=Math.floor(pos),f=pos-i;
+ const reduced=motionPreference.matches,n=looks.length;
+ const q=reduced?(Number(staticLook.value)+.5)/n:progress(looksR),pos=Math.min(n-.001,q*n),i=Math.floor(pos),f=pos-i;
  let spin=0;
  if(f>.74&&i<n-1)spin=90*ease((f-.74)/.26);
  else if(f<.26&&i>0)spin=-90*(1-ease(f/.26));
@@ -153,32 +190,33 @@ function looksFrame(looksR){
 }
 // ---- 3. a guest writes their page: each part appears as you scroll ----
 const write=$("#write"),wdPage=$("#wd-page"),wdSteps=[...$("#wd-steps").children],tools=[...document.querySelectorAll(".phone-tools i")];
-wdPage.innerHTML=
- placed("text font-free",50,22,-2,"ألف مبروك يا أُسيد!\nفخورين فيك وبتعبك،\nوالجاي أحلى",1,"color:#5a2433")+
- placed("sticker",22,49,-10,stickerArt("cap"),1.1)+
- placed("sticker",80,50,8,stickerArt("rose3d"),.62)+
- placed("ink",32,70,-4,'<svg viewBox="0 0 400 180" fill="none" stroke="#27234b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M40 120c20-50 45-80 60-70 14 9-16 62-4 66 14 4 30-58 48-52 16 6-8 50 6 52 18 2 22-40 40-38 16 2 4 34 22 34 22 0 40-30 70-30"/><path d="M70 150c80-12 170-14 260-24"/></svg>',1.3)+
- placed("gift",71,77,3,'<span class="money-stack"><span class="money-pile notes">'+note("20000",-18,-7)+note("10000",18,6)+'</span></span>',1.35)+
- '<span class="pagenum">محمد  —  ٣</span>';
-const wdParts=[...wdPage.querySelectorAll(".placed")],wdAt=[.06,.27,.33,.5,.76];
+let wdParts;
+const wdAt=[.06,.27,.33,.5,.76];
 let wdStep=-1;
 function writeFrame(writeR){
- const w=reduced?1:progress(writeR);
+ if(!wdParts){wdPage.innerHTML=samplePage;wdParts=[...wdPage.querySelectorAll('.placed')];}
+ const reduced=motionPreference.matches,w=reduced?1:progress(writeR);
  wdParts.forEach((el,k)=>el.classList.toggle("on",w>=wdAt[k]));
  put(wdParts[3],"--draw",reduced?"1":clamp((w-.5)/.18).toFixed(3));
  const step=w<.25?0:w<.48?1:w<.74?2:3;
  if(step!==wdStep){wdStep=step;wdSteps.forEach((li,k)=>li.setAttribute("aria-current",k===step));tools.forEach((t,k)=>t.classList.toggle("on",k===[0,1,2,3][step]));}
 }
 // ---- 5. a shelf of saved books ----
-const shelfBooks=looks.slice(0,4).map((l,i)=>{
+let shelfBooks=[];
+function buildShelf(){shelfBooks=looks.slice(0,4).map((l,i)=>{
  const slot=document.createElement("div");slot.className="shelf-slot";slot.innerHTML='<div class="book3d"></div>';$("#shelf").append(slot);
  const b=buildBook(slot.firstChild);dress(b,{...l,graduateName:["أُسيد الشبول","سارة أحمد","محمد علي","ليان خالد"][i]});
  b.el.style.setProperty("--ry",[-26,-18,-22,-14][i]+"deg");b.el.style.setProperty("--rx","-8deg");
  return b;
-});
+});shelfLayout();}
+const shelfObserver=new IntersectionObserver(entries=>{
+ if(entries.some(e=>e.isIntersecting)){shelfObserver.disconnect();buildShelf();}
+},{rootMargin:"400px"});
+shelfObserver.observe($("#shelf"));
 function shelfLayout(){
+ if(!shelfBooks.length)return;
  const w=$("#shelf").clientWidth||600,bw=Math.round(Math.max(64,Math.min(120,(w-60)/4/1.18)));
- shelfBooks.forEach(b=>{b.el.style.setProperty("--bw",bw+"px");shapeSpine(b);});
+ shelfBooks.forEach(b=>{b.el.style.setProperty("--bw",bw+"px");shapeSpine(b,bw);});
 }
 // ---- reveal bands as they enter ----
 const seen=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");seen.unobserve(e.target);}}),{threshold:.18});
@@ -187,6 +225,7 @@ document.querySelectorAll(".reveal").forEach(el=>seen.observe(el));
 let ticking=false;
 function request(){if(!ticking){ticking=true;requestAnimationFrame(frame);}}
 addEventListener("scroll",request,{passive:true});
+motionPreference.addEventListener("change",layout);
 addEventListener("resize",()=>{layout();shelfLayout();});stacked.addEventListener("change",layout);
 showLook(0);
 document.fonts.ready.then(()=>{layout();shelfLayout();});layout();shelfLayout();

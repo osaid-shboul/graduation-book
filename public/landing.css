@@ -217,6 +217,21 @@ body.landing main.lp{display:block}
 @media(max-height:560px) and (orientation:landscape){.hero-copy-lp p{display:none}.lp-hero .sticky{padding-top:70px}}
 @media(prefers-reduced-motion:reduce){.scroll-cue:after{animation:none}}
 .book3d .hardbook:after{display:none}
+#hero-book:empty{width:clamp(150px,24vw,340px);height:auto;aspect-ratio:.74;border-radius:3px 8px 8px 3px;background:#34212b url("/assets/graduate.webp") center/cover;box-shadow:5px 3px 0 #312531,0 15px 24px #19070d66;transform:rotateX(-12deg) rotateY(-34deg)}
+@media(max-width:900px){#hero-book:empty{width:min(56vw,25svh,300px)}}
+.book3d .hero-curl{left:100%;top:var(--sq);bottom:var(--sq);z-index:auto;transform:translateZ(var(--lz))}
+.hero-curl .strip-face{transform-style:flat}
+#static-look{display:none}
+@media(prefers-reduced-motion:reduce){
+ .landing .scrolly{height:auto}
+ .landing .scrolly .sticky{position:relative;min-height:100svh;height:auto}
+ .landing .lp-hero .stage,.landing .looks-stage{min-height:48svh}
+ .landing .scroll-cue,.landing .look-dots{display:none}
+ .landing #static-look{display:block;width:100%;font:inherit;padding:.4rem .6rem;color:#3a2629;border:1px solid #baa795;border-radius:.5rem;background:#fffaf2}
+ .landing .look-steps li:not([aria-current=true]){display:none}
+ .landing .wd-steps li{display:block;opacity:1}
+ .landing .phone{height:min(58svh,520px)}
+}
 .book3d .tb-head,.book3d .tb-tail,.book3d .tb-fore,.book3d .tb-gut,.book3d .cloth-edge{will-change:transform}
 /* Phones: a blurred see-through bar has to be re-blurred every frame while the page scrolls under it.
    Near-solid bars look the same at a glance and cost nothing. */

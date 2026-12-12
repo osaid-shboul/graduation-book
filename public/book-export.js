@@ -35,7 +35,8 @@ export async function downloadCopy(data,onProgress=()=>{}){
  onProgress("بجمع الدفتر بملف واحد…");
  // 3) the page itself and the bundled reader
  const page=await (await fetch("/book.html")).text();
- const head=page.match(/<head>([\s\S]*?)<\/head>/)[1].replace(/<link rel="(?:stylesheet|preload|modulepreload)"[^>]*>/g,"").replace(/<script[^>]*><\/script>/g,"");
+ const icon=document.querySelector('link[rel="icon"]').href;
+ const head=page.match(/<head>([\s\S]*?)<\/head>/)[1].replace(/<link rel="(?:stylesheet|preload|modulepreload)"[^>]*>/g,"").replace(/<script[^>]*><\/script>/g,"").replace(/<link rel="icon"[^>]*>/,'<link rel="icon" href="'+await embed(icon)+'">');
  const body=page.match(/<body[^>]*>([\s\S]*)<\/body>/)[1];
  const reader=(await (await fetch("/archive-viewer.js")).text()).replace(/<\/script/gi,"<\\/script");
  const json=s=>JSON.stringify(s).replace(/</g,"\\u003c");

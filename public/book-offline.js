@@ -30,14 +30,18 @@ export async function keepOffline(data,onStatus){
   const worker=reg.active||reg.installing||reg.waiting;
   await navigator.serviceWorker.ready;
   const need=neededAssets(data);
-  const urls=new Set([location.href,scopedURL("archive/"+data.id,currentBook).href,...need.urls]);
+  const urls=new Set([location.href,document.querySelector('link[rel="icon"]').href,scopedURL("archive/"+data.id,currentBook).href,...need.urls]);
   for(const e of performance.getEntriesByType("resource"))if(e.name.startsWith(location.origin)&&!e.name.includes("/api/book/state"))urls.add(e.name);
   for(const u of styleURLs())if(keepsStyleURL(u,need))urls.add(new URL(u,location.origin).href);
   const channel=new MessageChannel();
   const done=new Promise(r=>{channel.port1.onmessage=e=>r(e.data);});
-  (navigator.serviceWorker.controller||reg.active||worker).postMessage({type:"keep",urls:[...urls]},[channel.port2]);
+  const addresses=new Set([...urls].map(u=>new URL(u,location.href).href));
+  (navigator.serviceWorker.controller||reg.active||worker).postMessage({type:"keep",urls:[...addresses]},[channel.port2]);
   const result=await done;
-  try{localStorage.setItem("grad-archive-kept:"+data.id,String(Date.now()));}catch{}
+  channel.port1.close();
+  if(result?.stored>0&&result.stored===result.total){
+   try{localStorage.setItem("grad-archive-complete:"+data.id,String(Date.now()));}catch{}
+  }
   onStatus?.(result);
  }catch{onStatus?.(null);}
 }

@@ -57,7 +57,7 @@ for (const [file, info] of Object.entries(outputs)) {
 }
 
 // 4) Fonts every reader sees straight away (the book's body text and the graduate's name), fetched with the page.
-const fontPreload = ["/assets/fonts/amiri-arabic.woff2", "/assets/fonts/gulzar-arabic.woff2"]
+const fontPreload = ["/assets/fonts/amiri-arabic.woff2"]
   .filter(p => assetVersion.has(p))
   .map(p => '<link rel="preload" as="font" type="font/woff2" href="' + p + "?v=" + assetVersion.get(p) + '" crossorigin>').join("");
 

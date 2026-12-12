@@ -46,7 +46,17 @@ export function theme(s=defaults){applyScene(document.body,s);document.body.styl
 export const currentBook=new URLSearchParams(location.search).get("book")??"book";
 export function visitorURL(key){const url=new URL("/book.html",location.origin);if(key!=="book")url.searchParams.set("book",key);return url.href;}
 export function scopedURL(path,book){const url=new URL("/api/book/"+path,location.origin);url.searchParams.set("book",book);return url;}
-export async function api(path,data,blob=false,book=currentBook,ownerKey=null){const headers=ownerKey===null?{}:{"X-Book-Owner":ownerKey};const res=await fetch(scopedURL(path,book),data===undefined?{cache:"no-store",headers}:{method:"POST",headers:{...headers,"Content-Type":blob?"image/jpeg":"application/json"},body:blob?data:JSON.stringify(data)});let value;try{value=await res.json();}catch{throw Error("تعذّر الاتصال بالدفتر.");}if(!res.ok)throw Error(value.error||"تعذّر الحفظ.");return value;}
+export async function api(path,data,blob=false,book=currentBook,ownerKey=null){
+ const headers=ownerKey===null?{}:{"X-Book-Owner":ownerKey};
+ const options=data===undefined?{cache:"no-store",headers}:{method:"POST",headers:{...headers,"Content-Type":blob?"image/jpeg":"application/json"},body:blob?data:JSON.stringify(data)};
+ let res,value;
+ try{
+  res=await fetch(scopedURL(path,book),options);
+  value=await res.json();
+ }catch{throw Error("تعذّر الاتصال بالدفتر. تأكّد من الإنترنت وجرّب مرة ثانية.");}
+ if(!res.ok)throw Error(value.error||"تعذّر الحفظ.");
+ return value;
+}
 let timer;
 export function toast(message){$("#toast").textContent=message;clearTimeout(timer);timer=setTimeout(()=>$("#toast").textContent="",4500);}
 export function dialog(title,html,wide=false){const node=$("#panel");node.classList.toggle("wide",wide);$("#panel-title").textContent=title;$("#panel-body").innerHTML=html+'<p class="msg" role="alert"></p>';if(!node.open)node.showModal();return $("#panel-body");}
