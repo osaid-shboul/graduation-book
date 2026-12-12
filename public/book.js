@@ -123,12 +123,19 @@ function drawPaper(el,p,n,edit=false){
  const num=document.createElement("span");num.className="pagenum";num.textContent=[p.name,numberAR(n)].filter(Boolean).join("  —  ");el.append(num);
 }
 function transformLabel(item){$("#transform-value").textContent=numberAR(Math.round(item.size*100))+"٪ · "+numberAR(item.angle)+"°";}
-const handles=elementHandles($("#leaf"),transformLabel,persist);
+// The page being written stays on its own side of the spread, as it will be once saved:
+// even positions are right-hand pages (#facing), odd ones left-hand pages (#leaf).
+const editSide=()=>editing&&at%2===0?"facing":"leaf";
+const editPaper=()=>$("#"+editSide());
+const sideHandles={leaf:elementHandles($("#leaf"),transformLabel,persist),facing:elementHandles($("#facing"),transformLabel,persist)};
+const handles={position:()=>sideHandles[editSide()].position()};
 function selection(id){
  selected=id;$("#pick-item").value=id||"";const item=editing?.items.find(i=>i.id===id);$("#item-tools").hidden=!item;$("#change").hidden=item?.type!=="text";$("#remove").hidden=item?.type==="gift";
  if(item)transformLabel(item);
- $("#leaf").querySelectorAll(".placed").forEach(e=>e.classList.toggle("selected",e.dataset.id===id));
- handles.select(item,$("#leaf .placed.selected"));
+ const paper=editPaper();
+ paper.querySelectorAll(".placed").forEach(e=>e.classList.toggle("selected",e.dataset.id===id));
+ sideHandles[editSide()==="leaf"?"facing":"leaf"].select(null,null);
+ sideHandles[editSide()].select(item,paper.querySelector(".placed.selected"));
 }
 function titlePage(el){
  const s=state.settings,name=(s.graduateName||"").trim();
@@ -175,7 +182,12 @@ function paint(){
   const sheets=(w,dir)=>{const step=ph?1.2:1.6,k=Math.max(1,Math.round(w/step)),out=[];for(let i=1;i<=k;i++){const x=(dir*w*i/k).toFixed(2),y=(w*.3*i/k).toFixed(2);out.push(x+"px "+y+"px 0 0 "+(i%2?"#e7d9bb":"#f6eedb"));}out.push((dir*(w+.6)).toFixed(2)+"px "+(w*.3+.6).toFixed(2)+"px 1px 0 #6d533a55");return out.join(",");};
   $("#leaf").style.boxShadow=sheets(lt,-1);$("#facing").style.boxShadow=sheets(rt,1);}
  bars();
- if(editing){
+ if(editing&&editSide()==="facing"){
+   // what follows on the left; never the invite, since this page is the one it invited
+   const next=seq[at+1];
+   drawPaper($("#facing"),editing,at-1,true);
+   drawEntry($("#leaf"),next&&next.kind!=="invite"?next:null,at+1);
+ }else if(editing){
    drawEntry($("#facing"),seq[at-1],at-1);
    drawPaper($("#leaf"),editing,at-1,true);
  }else{
@@ -231,15 +243,15 @@ function choosePage(){
  }).join(""));
  $("#panel-body").querySelectorAll("[data-draft]").forEach(b=>b.onclick=()=>{close();begin(pages[Number(b.dataset.draft)]);});
 }
+function writeIndex(pageId){const position=indexOfPage(pageId);return position>=0?position:Math.max(2,sequence().findIndex(e=>e.kind==="invite"));}
 function begin(source,opts){
  if(ownerReader||source&&!source.mine)return;
- if(phone())return zoom.set("leaf",()=>beginCore(source),opts);
+ if(phone())return zoom.set(writeIndex(source?.id)%2===0?"facing":"leaf",()=>beginCore(source),opts);
  beginCore(source);
 }
 function beginCore(source){
  editing=source?structuredClone(myPages().find(p=>p.id===source.id)||source):{id:id(),name:"",items:[],mine:true,revision:0,published:false,gift:null};
- const position=indexOfPage(editing.id),seq=sequence();
- at=position>=0?position:Math.max(2,seq.findIndex(e=>e.kind==="invite"));
+ at=writeIndex(editing.id);
  editing.items=withGift(editing);selected=editing.items.at(-1)?.id??null;reading=true;$("#author").value=editing.name;paint();
 }
 // "Write a memory" from the cover: the book opens and riffles through the pages people already wrote
@@ -309,6 +321,8 @@ async function jump(dir,newPage=false){
  const base=editing&&spreadMode()&&at%2===0?at+1:at;
  const target=newPage?seq.findIndex(e=>e.kind==="invite"):base+dir*step;
  if(newPage?target<0:(target<firstIndex()||target>lastIndex()))return false;
+ // The invite is already open on this spread: write right there, with no page to turn first.
+ if(newPage&&!editing&&(target===at||target===at-1)){returnDraftId=null;begin();return true;}
  if(newPage&&phone()){parkEditor();returnDraftId=null;begin();return true;}
  turning=true;
  $("#reader").inert=true;
@@ -406,10 +420,14 @@ document.querySelectorAll("[data-action]").forEach(b=>b.onclick=run(async()=>{sw
 $("#pick-item").onchange=e=>selection(e.target.value||null);
 for(const [selector,fn] of Object.entries({"#smaller":i=>i.size=Math.max(.5,i.size-.15),"#larger":i=>i.size=Math.min(2.5,i.size+.15),"#rotate-back":i=>i.angle=i.angle<=-165?180:i.angle-15,"#rotate":i=>i.angle=i.angle>=165?-180:i.angle+15,"#remove":i=>{editing.items=editing.items.filter(x=>x.id!==i.id);selected=null;}}))$(selector).onclick=()=>{const i=editing?.items.find(x=>x.id===selected);if(!i)return;fn(i);persist();paint();};
 $("#change").onclick=()=>{const i=editing?.items.find(x=>x.id===selected);if(i)textBox(i.x,i.y,i);};
-const leaf=$("#leaf");
-leaf.onpointerdown=e=>{if(e.target.closest(".corner-handle")||e.button!==0||drag||turning)return;const r=leaf.getBoundingClientRect(),node=e.target.closest(".placed");let i=null;if(editing){i=editing.items.find(it=>it.id===node?.dataset.id);selection(i?.id||null);}drag={pointer:e.pointerId,i,node,r,startX:e.clientX,startY:e.clientY,x:i?.x,y:i?.y,moved:false};leaf.setPointerCapture(e.pointerId);};
-leaf.onpointermove=e=>{if(!drag||drag.pointer!==e.pointerId)return;const {i,r,node}=drag,dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>5)drag.moved=true;if(i&&drag.moved){i.x=Math.max(6,Math.min(94,drag.x+100*dx/r.width));i.y=Math.max(7,Math.min(93,drag.y+100*dy/r.height));node.style.left=i.x+"%";node.style.top=i.y+"%";handles.position();}};
-leaf.onpointerup=e=>{
+const leaf=$("#leaf"),facing=$("#facing");
+// Writing works on whichever page is being written (editPaper); the other page ignores taps meanwhile.
+const writingOn=el=>!!editing&&el===editPaper();
+function paperDown(el,e){if(e.target.closest(".corner-handle")||e.button!==0||drag||turning)return;const r=el.getBoundingClientRect(),node=e.target.closest(".placed");let i=null;if(editing){i=editing.items.find(it=>it.id===node?.dataset.id);selection(i?.id||null);}drag={pointer:e.pointerId,i,node,r,startX:e.clientX,startY:e.clientY,x:i?.x,y:i?.y,moved:false};el.setPointerCapture(e.pointerId);}
+leaf.onpointerdown=e=>{if(editing&&!writingOn(leaf))return;paperDown(leaf,e);};
+const paperMove=e=>{if(!drag||drag.pointer!==e.pointerId)return;const {i,r,node}=drag,dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>5)drag.moved=true;if(i&&drag.moved){i.x=Math.max(6,Math.min(94,drag.x+100*dx/r.width));i.y=Math.max(7,Math.min(93,drag.y+100*dy/r.height));node.style.left=i.x+"%";node.style.top=i.y+"%";handles.position();}};
+leaf.onpointermove=paperMove;
+function paperUp(el,e){
  if(!drag||drag.pointer!==e.pointerId)return;
  const d=drag;drag=null;
  if(editing&&d.i){persist();return;}
@@ -418,18 +436,20 @@ leaf.onpointerup=e=>{
  if(d.moved)return;
  const x=(e.clientX-d.r.left)/d.r.width;
  if(editing)textBox(Math.max(12,Math.min(88,x*100)),Math.max(10,Math.min(90,(e.clientY-d.r.top)*100/d.r.height)));
- else if(leaf.classList.contains("has-invite"))openInvite();
+ else if(el.classList.contains("has-invite"))openInvite();
  else if(phone()&&zoom.side()!=="leaf")zoom.set("leaf");
  else if(x<.22)step(1);
  else if(x>.78)step(-1);
-};
+}
+leaf.onpointerup=e=>paperUp(leaf,e);
 leaf.onpointercancel=()=>{drag=null;};
-leaf.onkeydown=e=>{const n=e.target.closest(".placed");if(!n||!editing)return;const item=editing.items.find(x=>x.id===n.dataset.id);selection(n.dataset.id);const shifts={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]};if(shifts[e.key]){e.preventDefault();item.x=Math.max(5,Math.min(95,item.x+shifts[e.key][0]));item.y=Math.max(5,Math.min(95,item.y+shifts[e.key][1]));persist();paint();leaf.querySelector('[data-id="'+item.id+'"]').focus();}};
+leaf.onkeydown=facing.onkeydown=e=>{const n=e.target.closest(".placed");if(!n||!editing)return;const item=editing.items.find(x=>x.id===n.dataset.id);selection(n.dataset.id);const shifts={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]};if(shifts[e.key]){e.preventDefault();item.x=Math.max(5,Math.min(95,item.x+shifts[e.key][0]));item.y=Math.max(5,Math.min(95,item.y+shifts[e.key][1]));persist();paint();editPaper().querySelector('[data-id="'+item.id+'"]')?.focus();}};
 document.addEventListener("keydown",e=>{if(!reading||e.defaultPrevented||e.target.closest("input,textarea,select,[contenteditable=true]")||$("#panel").open||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowLeft"?1:-1);}if(e.key==="Escape"&&zoom.side()&&!editing)zoom.set(null);});
 let facingStart;
-$("#facing").onpointerdown=e=>{if(!editing&&!turning){facingStart=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}};
-$("#facing").onpointerup=e=>{if(facingStart==null)return;const delta=e.clientX-facingStart;facingStart=null;const r=e.currentTarget.getBoundingClientRect();if(Math.abs(delta)>35)step(delta>0?1:-1);else if(e.currentTarget.classList.contains("has-invite"))openInvite();else if(phone()&&zoom.side()!=="facing")zoom.set("facing");else if(e.clientX>r.right-r.width*.25)step(-1);else if(phone()&&e.clientX<r.left+r.width*.22)step(1);};
-$("#facing").onpointercancel=()=>{facingStart=null;};
+facing.onpointerdown=e=>{if(writingOn(facing))return paperDown(facing,e);if(!editing&&!turning){facingStart=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}};
+facing.onpointermove=paperMove;
+facing.onpointerup=e=>{if(drag)return paperUp(facing,e);if(facingStart==null)return;const delta=e.clientX-facingStart;facingStart=null;const r=e.currentTarget.getBoundingClientRect();if(Math.abs(delta)>35)step(delta>0?1:-1);else if(e.currentTarget.classList.contains("has-invite"))openInvite();else if(phone()&&zoom.side()!=="facing")zoom.set("facing");else if(e.clientX>r.right-r.width*.25)step(-1);else if(phone()&&e.clientX<r.left+r.width*.22)step(1);};
+facing.onpointercancel=()=>{facingStart=null;drag=null;};
 let checkingGift=false;
 async function refreshPendingGift(){
  if(checkingGift||document.hidden||!ready||turning||$("#reader").inert)return;
