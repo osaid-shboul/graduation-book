@@ -39,6 +39,30 @@ const VARIANTS = path.join(DATA_DIR, "variants");
 mkdirSync(VARIANTS, {recursive: true});
 const DB = openDb(path.join(DATA_DIR, "book.sqlite"));
 migrate(DB, path.join(root, "drizzle"));
+// One-time scrub: replace any legacy plaintext owner_key values with SHA-256 hashes (or clear if already claimed).
+{
+  const legacyRows = DB.raw.prepare("SELECT id, owner_key, owner_user FROM settings WHERE owner_key IS NOT NULL").all();
+  if (legacyRows.length) {
+    const clearClaimed = DB.raw.prepare("UPDATE settings SET owner_key=NULL, owner_key_hash=NULL WHERE id=?");
+    const hashKey = DB.raw.prepare("UPDATE settings SET owner_key_hash=?, owner_key=NULL WHERE id=?");
+    DB.raw.exec("BEGIN");
+    try {
+      for (const row of legacyRows) {
+        if (row.owner_user || !row.owner_key) {
+          clearClaimed.run(row.id);
+        } else {
+          const hash = createHash("sha256").update(String(row.owner_key), "utf8").digest("hex");
+          hashKey.run(hash, row.id);
+        }
+      }
+      DB.raw.exec("COMMIT");
+    } catch (err) {
+      DB.raw.exec("ROLLBACK");
+      throw err;
+    }
+  }
+  DB.raw.prepare("UPDATE settings SET owner_key_hash=NULL WHERE owner_user IS NOT NULL AND owner_key_hash IS NOT NULL").run();
+}
 const BUCKET = openBucket(path.join(DATA_DIR, "files"));
 
 const env = {
@@ -54,7 +78,10 @@ const env = {
 
 // ---- Node request/response <-> Web Request/Response (what lib/book-api.mjs speaks) ----
 const MAX_BODY = 3 * 1024 * 1024;
-const SKIP_HEADERS = new Set(["host", "connection", "transfer-encoding", "content-length", "keep-alive", "upgrade"]);
+const SKIP_HEADERS = new Set([
+  "host", "connection", "transfer-encoding", "content-length", "keep-alive", "upgrade",
+  "oai-authenticated-user-id", "oai-authenticated-user-email",
+]);
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -70,7 +97,7 @@ async function toRequest(req) {
   const url = new URL(req.url, PUBLIC_URL);
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) {
-    if (!SKIP_HEADERS.has(k) && v !== undefined) headers.set(k, Array.isArray(v) ? v.join(", ") : v);
+    if (!SKIP_HEADERS.has(k.toLowerCase()) && v !== undefined) headers.set(k, Array.isArray(v) ? v.join(", ") : v);
   }
   let body;
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -92,6 +119,9 @@ const compress = (buf, enc, fast) => enc === "br"
 async function sendWeb(res, webRes, method, req) {
   const headers = {};
   webRes.headers.forEach((v, k) => { if (k !== "set-cookie") headers[k] = v; });
+  if (!headers["x-content-type-options"]) headers["x-content-type-options"] = "nosniff";
+  if (!headers["referrer-policy"]) headers["referrer-policy"] = "no-referrer";
+  if (!headers["x-frame-options"]) headers["x-frame-options"] = "SAMEORIGIN";
   const cookies = webRes.headers.getSetCookie?.() || [];
   if (cookies.length) headers["set-cookie"] = cookies;
   // JSON answers (the book's pages) shrink to a fraction when compressed; photos are already compressed.
@@ -181,14 +211,22 @@ function cacheControl(pathname, search, ext) {
   return "public, max-age=604800, stale-while-revalidate=2592000";
 }
 
-// The shared link is book.html?book=<name>. Its biggest picture, the owner's cover photo, is only known after
+function parseShortRoute(pathname, prefix) {
+  const m = pathname.match(new RegExp("^/" + prefix + "/([^/]+)/?$"));
+  if (!m) return null;
+  let slug;
+  try { slug = decodeURIComponent(m[1]); } catch { return null; }
+  return /^[\p{L}\p{N}-]{1,60}$/u.test(slug) ? slug : null;
+}
+
+// The shared link is /b/<name> (or legacy book.html?book=<name>). Its biggest picture, the owner's cover photo, is only known after
 // the script has run and fetched the book, so the phone sat idle meanwhile. Naming it in the page lets the
 // download start together with the stylesheet.
-async function serveBookPage(req, res, url) {
+async function serveBookPage(req, res, url, bookSlug = null) {
   const file = path.join(publicDir, "book.html");
   let html;
   try { html = readFileSync(file, "utf8"); } catch { return false; }
-  const book = url.searchParams.get("book") || "book";
+  const book = bookSlug || url.searchParams.get("book") || "book";
   let photo = "";
   try {
     const row = await DB.prepare("SELECT content FROM settings WHERE slug=? AND deleted_at IS NULL").bind(book).first();
@@ -201,13 +239,25 @@ async function serveBookPage(req, res, url) {
   const buf = Buffer.from(html);
   const enc = pickEncoding(req);
   const etag = 'W/"' + createHash("sha1").update(buf).digest("base64url").slice(0, 16) + (enc ? "-" + enc : "") + '"';
-  const headers = {"content-type": MIME[".html"], "cache-control": "no-cache", etag, vary: "Accept-Encoding", "x-content-type-options": "nosniff"};
+  const headers = {
+    "content-type": MIME[".html"],
+    "cache-control": "no-cache",
+    etag,
+    vary: "Accept-Encoding",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "x-frame-options": "SAMEORIGIN",
+  };
   if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers).end(); return true; }
   const body = enc ? compress(buf, enc, true) : buf;
   if (enc) headers["content-encoding"] = enc;
   headers["content-length"] = body.length;
   res.writeHead(200, headers).end(req.method === "HEAD" ? undefined : body);
   return true;
+}
+
+function serveOwnerPage(req, res, url) {
+  return serveStatic(req, res, "/owner.html", url.search.slice(1));
 }
 
 function serveStatic(req, res, pathname, search = "") {
@@ -228,6 +278,10 @@ function serveStatic(req, res, pathname, search = "") {
     "cache-control": cacheControl(pathname, search, ext),
     etag, "x-content-type-options": "nosniff",
   };
+  if (ext === ".html") {
+    headers["referrer-policy"] = "no-referrer";
+    headers["x-frame-options"] = "SAMEORIGIN";
+  }
   if (COMPRESSIBLE.has(ext)) headers.vary = "Accept-Encoding";
   if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers).end(); return true; }
   if (enc) {
@@ -277,8 +331,14 @@ const server = http.createServer(async (req, res) => {
       await sendWeb(res, await handleBook(await toRequest(req), env, false), req.method, req);
       return;
     }
-    if ((req.method === "GET" || req.method === "HEAD") && pathname === "/book.html" && await serveBookPage(req, res, url)) return;
-    if ((req.method === "GET" || req.method === "HEAD") && serveStatic(req, res, pathname, url.search.slice(1))) return;
+    if (req.method === "GET" || req.method === "HEAD") {
+      if (pathname === "/book.html" && await serveBookPage(req, res, url)) return;
+      const shortBook = parseShortRoute(pathname, "b");
+      if (shortBook && await serveBookPage(req, res, url, shortBook)) return;
+      const shortOwner = parseShortRoute(pathname, "o");
+      if (shortOwner && serveOwnerPage(req, res, url)) return;
+      if (serveStatic(req, res, pathname, url.search.slice(1))) return;
+    }
     res.writeHead(404, {"content-type": "text/plain; charset=utf-8"}).end("Not found");
   } catch (err) {
     const status = err.status || 500;

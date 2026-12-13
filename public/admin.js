@@ -43,7 +43,7 @@ async function refresh(){
       deleted.append(row);continue;
     }
     const s=book.settings, url=visitorURL(book.slug);
-    const slugLabel=new URL(url).searchParams.get("book")||"book";
+    const slugLabel=book.slug||"book";
     const pagesText=book.pageCount===0?"لسّا ما في صفحات":book.pageCount===1?"صفحة واحدة":book.pageCount===2?"صفحتان":numberAR(book.pageCount)+" "+(book.pageCount>=3&&book.pageCount<=10?"صفحات":"صفحة");
     const card=document.createElement("article");
     card.className="book-card";
@@ -81,7 +81,8 @@ async function refresh(){
     card.querySelector("[data-download]").onclick=run(()=>{closeCardMenus();return downloadBook(book.slug);});
     card.querySelector("[data-copies]").onclick=run(()=>{closeCardMenus();return copiesPanel(book.slug);});
     card.querySelector("[data-copy]").onclick=run(async()=>{
-      const result=await api("links",{},false,book.slug);showLinks(book.slug,result.ownerKey,s);
+      const result=await api("links",{action:"status"},false,book.slug);
+      showLinks(book.slug,{...result,manageOwnerLink:true},s);
     });
     card.querySelector("[data-delete]").onclick=()=>{
       closeCardMenus();
@@ -103,7 +104,7 @@ $("#create").onclick=()=>{
   const form=$("#new-book"),button=form.querySelector("button");
   form.onsubmit=run(async e=>{
     e.preventDefault();if(button.disabled)return;button.disabled=true;
-    try{const fields=Object.fromEntries(new FormData(form));const created=await api("books",fields);await refresh();showLinks(created.slug,created.ownerKey,{coverTitle:fields.name});}
+    try{const fields=Object.fromEntries(new FormData(form));const created=await api("books",{...fields,forCustomer:true});await refresh();showLinks(created.slug,{ownerKey:created.ownerKey,hasOwnerLink:!!created.ownerKey,claimed:false,manageOwnerLink:true},{coverTitle:fields.name});}
     finally{button.disabled=false;}
   });
   form.elements.name.focus();

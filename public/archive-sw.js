@@ -25,7 +25,7 @@ self.addEventListener("message",event=>{
 });
 
 const immutable=url=>url.pathname.startsWith("/api/book/archive/")||url.pathname.startsWith("/api/book/image/cover/");
-const savedPage=url=>url.pathname==="/book.html"&&url.searchParams.has("archive");
+const savedPage=url=>(url.pathname==="/book.html"||url.pathname.startsWith("/b/"))&&url.searchParams.has("archive");
 const staticFile=url=>/\.(js|css|woff2|webp|png|svg|jpg)$/.test(url.pathname)&&!url.pathname.endsWith("archive-sw.js");
 
 // On the server, every update gives the page's scripts and styles new names under /build/. Store those first and

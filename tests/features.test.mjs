@@ -55,10 +55,12 @@ async function createTestEnv(settingsJson = {}) {
   db.raw.prepare("INSERT INTO auth_sessions(token_hash,user_id,created,expires) VALUES(?,?,?,?)")
     .run(await sha256(otherAuthToken), otherUserId, now, now + 86400000);
 
-  db.raw.prepare("INSERT INTO settings(slug,content,revision,owner_key,owner_user) VALUES ('book',?,1,'owner-secret',?)")
+  db.raw.prepare("INSERT INTO settings(slug,content,revision,owner_user) VALUES ('book',?,1,?)")
     .run(JSON.stringify(settingsJson), ownerId);
-  db.raw.prepare("INSERT INTO settings(slug,content,revision,owner_key,owner_user) VALUES ('other','{}',1,'other-secret',?)")
+  db.raw.prepare("INSERT INTO settings(slug,content,revision,owner_user) VALUES ('other','{}',1,?)")
     .run(otherUserId);
+  db.raw.prepare("INSERT INTO settings(slug,content,revision,owner_key_hash,owner_user) VALUES ('unclaimed','{}',1,?,NULL)")
+    .run(await sha256("unclaimed-secret"));
 
   const env = {DB: db, BUCKET: bucket};
   const req = (path, {session = "a", authToken = null, ownerKey = null, localAdmin = false, method, body, book = "book"} = {}) => {
@@ -116,9 +118,11 @@ test("GET /api/book/state reports canManage accurately and pages/admin/archives 
     assert.equal(otherUserState.canManage, false);
     assert.equal(otherUserState.admin, false);
 
-    const ownerLinkState = await (await req("state", {ownerKey: "owner-secret"})).json();
+    const ownerLinkState = await (await req("state", {book: "unclaimed", ownerKey: "unclaimed-secret"})).json();
     assert.equal(ownerLinkState.canManage, false);
     assert.equal(ownerLinkState.admin, false);
+    // Once a book is attached to a Google owner, bearer ownerKey is refused
+    assert.equal((await req("state", {ownerKey: "owner-secret"})).status, 403);
 
     const adminState = await (await req("state", {localAdmin: true})).json();
     assert.equal(adminState.canManage, true);
@@ -130,12 +134,12 @@ test("GET /api/book/state reports canManage accurately and pages/admin/archives 
     assert.ok(adminPage);
     assert.equal(Object.hasOwn(adminPage, "reaction"), false);
 
-    const currentArchive = await (await req("archives/current", {ownerKey: "owner-secret"})).json();
+    const currentArchive = await (await req("archives/current", {authToken: ownerAuthToken})).json();
     const currentArchivePage = currentArchive.pages.find(p => p.id === page1);
     assert.ok(currentArchivePage);
     assert.equal(Object.hasOwn(currentArchivePage, "reaction"), false);
 
-    const savedMeta = await (await req("archives", {ownerKey: "owner-secret", method: "POST"})).json();
+    const savedMeta = await (await req("archives", {authToken: ownerAuthToken, method: "POST"})).json();
     const savedCopy = await (await req("archive/" + savedMeta.id)).json();
     const savedCopyPage = savedCopy.pages.find(p => p.id === page1);
     assert.ok(savedCopyPage);
@@ -173,12 +177,12 @@ test("giftEnvelope defaults to true and persists false/true toggles in POST /api
     assert.equal(disableRes.status, 200);
     const afterDisable = await (await req("state")).json();
     assert.equal(afterDisable.settings.giftEnvelope, false);
-    const archiveDisabled = await (await req("archives/current", {ownerKey: "owner-secret"})).json();
+    const archiveDisabled = await (await req("archives/current", {authToken: ownerAuthToken})).json();
     assert.equal(archiveDisabled.settings.giftEnvelope, false);
 
     // Omitting giftEnvelope preserves existing false value
     const preserveRes = await req("settings", {
-      ownerKey: "owner-secret",
+      authToken: ownerAuthToken,
       body: {...basePayload, revision: 2}
     });
     assert.equal(preserveRes.status, 200);

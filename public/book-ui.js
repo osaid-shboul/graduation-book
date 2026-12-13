@@ -149,12 +149,17 @@ export function applyScene(el,s){
  el.dataset.scene=s.scene||"plain";el.style.setProperty("--bg",s.background);
  el.style.setProperty("--scene-gradient",sceneGradient(s.background));
 }
-export function theme(s=defaults){applyScene(document.body,s);document.body.style.setProperty("--cloth",s.cloth);const rgb=s.background.match(/\w\w/g).map(h=>parseInt(h,16));const dark=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<132;document.body.classList.toggle("dark-bg",s.scene==="royal"||s.scene==="gradNight" || (dark && (!s.scene || s.scene==="plain")));$("#title").textContent=s.title;$("#intro").textContent=s.intro;$("#footer-title").textContent=s.coverTitle;document.title=s.coverTitle;cover($("#open-cover .hardbook"),s);
+export function theme(s=defaults){applyScene(document.body,s);document.body.style.setProperty("--cloth",s.cloth);const rgb=s.background.match(/\w\w/g).map(h=>parseInt(h,16));const dark=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<132;document.body.classList.toggle("dark-bg",s.scene==="royal"||s.scene==="gradNight"||s.scene==="emeraldGold" || (dark && (!s.scene || s.scene==="plain")));$("#title").textContent=s.title;$("#intro").textContent=s.intro;$("#footer-title").textContent=s.coverTitle;document.title=s.coverTitle;cover($("#open-cover .hardbook"),s);
  const name=(s.graduateName||"").trim(),place=s.namePlace||"coverBottom";
  for(const [id,where] of [["#graduate-name","landing"],["#name-plate","plate"]]){const n=$(id);if(!n)continue;n.textContent=name;n.hidden=!name||place!==where;n.className=n.className.replace(/\bname-font-\S+/g,"").trim()+" name-font-"+(s.nameFont||"nastaliq");}
 }
-export const currentBook=new URLSearchParams(location.search).get("book")??"book";
-export function visitorURL(key){const url=new URL("/book.html",location.origin);if(key!=="book")url.searchParams.set("book",key);return url.href;}
+export const currentBook=(()=>{
+ const m=location.pathname.match(/^\/[bo]\/([^/]+)\/?$/);
+ if(m){try{return decodeURIComponent(m[1])||"book";}catch{return m[1];}}
+ return new URLSearchParams(location.search).get("book")??"book";
+})();
+export function visitorURL(key){return new URL("/b/"+encodeURIComponent(key||"book"),location.origin).href;}
+export function ownerURL(key,secret=""){return new URL("/o/"+encodeURIComponent(key||"book"),location.origin).href+(secret?"#"+secret:"");}
 export function scopedURL(path,book){const url=new URL("/api/book/"+path,location.origin);url.searchParams.set("book",book);return url;}
 export async function api(path,data,blob=false,book=currentBook,ownerKey=null){
  const headers=ownerKey===null?{}:{"X-Book-Owner":ownerKey};

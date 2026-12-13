@@ -1,7 +1,7 @@
 // Google Identity Services gives us an ID token; the server checks it and opens a session.
 const $=s=>document.querySelector(s);
 const status=t=>{$("#status").textContent=t;};
-const next=(()=>{const n=new URLSearchParams(location.search).get("next")||"";return /^\/[a-z0-9-]+\.html(?:[?#][^\s]*)?$/i.test(n)?n:"/my.html";})();
+const next=(()=>{const n=new URLSearchParams(location.search).get("next")||"";return /^\/(?:[a-z0-9-]+\.html|[bo]\/[^/\s?#]+)(?:\?[^\s#]*)?$/i.test(n)?n:"/my.html";})();
 async function post(path,data){
  const r=await fetch("/api/book/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
  const v=await r.json().catch(()=>({}));if(!r.ok)throw Error(v.error||"تعذّر تسجيل الدخول.");return v;

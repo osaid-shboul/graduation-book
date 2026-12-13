@@ -7,7 +7,7 @@ export const airtableSync = sqliteTable("airtable_sync", {
 });
 
 export const settings = sqliteTable("settings", {
-  id: integer("id").primaryKey(), deletedAt: integer("deleted_at"), ownerKey: text("owner_key"), ownerUser: text("owner_user"), slug: text("slug").notNull().default("book").unique(), content: text("content").notNull(), revision: integer("revision").notNull()
+  id: integer("id").primaryKey(), deletedAt: integer("deleted_at"), ownerKey: text("owner_key"), ownerKeyHash: text("owner_key_hash"), ownerUser: text("owner_user"), slug: text("slug").notNull().default("book").unique(), content: text("content").notNull(), revision: integer("revision").notNull()
 });
 export const pages = sqliteTable("pages", {
   id: text("id").primaryKey(), owner: text("owner").notNull(), name: text("name").notNull(),

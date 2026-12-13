@@ -76,6 +76,7 @@ function hslToHex(h,s,l){
 
 export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
  const api=(path,data,blob=false)=>request(path,data,blob,book.slug,ownerKey);
+ const canManageGifts=book.canManageGifts!==false&&!ownerKey;
  let draft={...book.settings}, pendingPhoto=null,photoURL="",photoName="";
  const topTabs=ownerKey===null
   ?[["look","شكل الدفتر"],["memories","ذكرياتي"],["pages","الصفحات"],["gifts","وصولات النقوط"]]
@@ -170,10 +171,13 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
     +card("لون جملة الترحيب","",tones()),
    words:card("الصفحة الرئيسية","",'<label>العنوان<input data-field="title" maxlength="64" value="'+esc(draft.title)+'"></label><label>فقرة الترحيب<textarea data-field="intro" rows="3" maxlength="350">'+esc(draft.intro)+'</textarea></label>')
     +card("الإهداء داخل الدفتر","إذا تركته فاضي، بتطلع فقرة الترحيب مكانه.",'<textarea data-field="dedication" rows="3" maxlength="350" aria-label="نص الإهداء">'+esc(draft.dedication||"")+'</textarea>'),
-   gifts:card("النقوط","",'<label class="gift-switch"><input type="checkbox" id="gift-enabled" role="switch" '+(draft.giftsEnabled!==false?"checked":"")+'>استقبال النقوط عبر كليك</label><p class="look-hint">لما تطفّي النقوط، بقدر الضيف يزيّن صفحته بمبلغ أو صور العملات.</p><div id="alias-label" '+(draft.giftsEnabled===false?"hidden":"")+'><label>اسم كليك لاستقبال النقوط<input data-field="alias" maxlength="70" value="'+esc(draft.alias)+'" placeholder="اسمك المستعار على كليك"></label>'
-    +'<div class="receipt-name-box"><label for="receipt-names"><span class="receipt-name-title"><span>اسمك مثل ما بيطلع على وصل كليك</span><span class="receipt-req-badge">مهم للتحقق</span></span><textarea id="receipt-names" rows="3" maxlength="250" placeholder="كل اسم بسطر، مثلاً:&#10;OSAID ALSHBOUL&#10;أسيد الشبول">'+esc((draft.receiptNames||[]).join("\n"))+'</textarea></label>'
-    +'<p class="receipt-name-note"><strong>مهم جدًا:</strong> أي وصل كليك اسم المستفيد فيه ما بطابق الاسم أو اسم كليك المدخل هون رح ينرفض تلقائيًا وما رح يظهر بالدفتر ولا بقائمة الوصولات أصلاً. اكتب اسمك بالعربي والإنجليزي إذا البنك بطلعه بالطريقتين (كل اسم بسطر، وما بتظهر للزوّار).</p></div>'
-    +'<label class="gift-switch"><input type="checkbox" id="auto-approve" role="switch" '+(draft.autoApprove!==false?"checked":"")+'>اعتمد النقوط تلقائيًا لما الوصل واضح</label><p class="look-hint">بعد مطابقة اسمك على الوصل، بينعتمد النقوط لحاله إذا المبلغ ورقم العملية واضحين؛ وإذا مش واضحين بيوصلك للمراجعة.</p></div>'
+   gifts:card("النقوط","",
+    (canManageGifts
+     ?'<label class="gift-switch"><input type="checkbox" id="gift-enabled" role="switch" '+(draft.giftsEnabled!==false?"checked":"")+'>استقبال النقوط عبر كليك</label><p class="look-hint">لما تطفّي النقوط، بقدر الضيف يزيّن صفحته بمبلغ أو صور العملات.</p><div id="alias-label" '+(draft.giftsEnabled===false?"hidden":"")+'><label>اسم كليك لاستقبال النقوط<input data-field="alias" maxlength="70" value="'+esc(draft.alias)+'" placeholder="اسمك المستعار على كليك"></label>'
+      +'<div class="receipt-name-box"><label for="receipt-names"><span class="receipt-name-title"><span>اسمك مثل ما بيطلع على وصل كليك</span><span class="receipt-req-badge">مهم للتحقق</span></span><textarea id="receipt-names" rows="3" maxlength="250" placeholder="كل اسم بسطر، مثلاً:&#10;OSAID ALSHBOUL&#10;أسيد الشبول">'+esc((draft.receiptNames||[]).join("\n"))+'</textarea></label>'
+      +'<p class="receipt-name-note"><strong>مهم جدًا:</strong> أي وصل كليك اسم المستفيد فيه ما بطابق الاسم أو اسم كليك المدخل هون رح ينرفض تلقائيًا وما رح يظهر بالدفتر ولا بقائمة الوصولات أصلاً. اكتب اسمك بالعربي والإنجليزي إذا البنك بطلعه بالطريقتين (كل اسم بسطر، وما بتظهر للزوّار).</p></div>'
+      +'<label class="gift-switch"><input type="checkbox" id="auto-approve" role="switch" '+(draft.autoApprove!==false?"checked":"")+'>اعتمد النقوط تلقائيًا لما الوصل واضح</label><p class="look-hint">بعد مطابقة اسمك على الوصل، بينعتمد النقوط لحاله إذا المبلغ ورقم العملية واضحين؛ وإذا مش واضحين بيوصلك للمراجعة.</p></div>'
+     :'<div class="cliq-lock-card" role="note"><div class="cliq-lock-head"><span class="cliq-lock-icon" aria-hidden="true">🔒</span><strong>إعدادات كليك والنقوط محمية</strong></div><p>إعدادات كليك والنقوط محمية بحساب Google فقط — عشان ما يقدر أي حدا يغيّر حساب التحويل لو تسرّب الرابط. سجّل دخولك بحساب Google من صفحة الدفتر عشان تعدّل النقوط بأمان.</p></div>')
     +'<label class="gift-switch"><input type="checkbox" id="gift-envelope" role="switch" '+(draft.giftEnvelope!==false?"checked":"")+'>إظهار النقوط داخل ظرف تخرّج ينفتح باللمس</label><p class="look-hint">بتظهر هدية النقوط كظرف مختوم ينفتح بالضغط عليه لتظهر العملات بتأثير لطيف.</p>')
   };
 
@@ -309,9 +313,11 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
 
   $("#tab").querySelectorAll("[data-field]").forEach(b=>b.oninput=()=>{draft[b.dataset.field]=b.type==="range"?Number(b.value):b.value;updatePreview();});
   $("#tab").querySelectorAll("[data-sample] input[type=radio]").forEach(b=>b.onchange=()=>{draft[b.dataset.field]=b.value;updatePreview();});
-  $("#gift-enabled").onchange=e=>{draft.giftsEnabled=e.target.checked;$("#alias-label").hidden=!e.target.checked;};
-  $("#receipt-names").oninput=e=>{draft.receiptNames=e.target.value.split("\n").map(v=>v.trim()).filter(Boolean).slice(0,4);};
-  $("#auto-approve").onchange=e=>{draft.autoApprove=e.target.checked;};
+  if(canManageGifts){
+   $("#gift-enabled").onchange=e=>{draft.giftsEnabled=e.target.checked;$("#alias-label").hidden=!e.target.checked;};
+   $("#receipt-names").oninput=e=>{draft.receiptNames=e.target.value.split("\n").map(v=>v.trim()).filter(Boolean).slice(0,4);};
+   $("#auto-approve").onchange=e=>{draft.autoApprove=e.target.checked;};
+  }
   $("#gift-envelope").onchange=e=>{draft.giftEnvelope=e.target.checked;};
   $("#tab").querySelectorAll("[data-tone]").forEach(b=>b.onclick=()=>{draft.sceneTones={...draft.sceneTones,[draft.scene]:Number(b.dataset.tone)};look();});
   $("#photo").onchange=run(async e=>{const file=e.target.files[0];if(!file)return;pendingPhoto=await jpeg(file);photoName=file.name;$("#photo-name").textContent=photoName;if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(pendingPhoto);draft.photo=photoURL;updatePreview();});
@@ -321,7 +327,14 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
  async function saveSettings(){
   if(!draft.title.trim()||!draft.coverTitle.trim())throw Error("أدخل عنوان الرئيسية واسم الدفتر.");
   if(pendingPhoto){draft.photo=(await api("cover",pendingPhoto,true)).url;pendingPhoto=null;}
-  await api("settings",draft);await refresh();close();toast("انحفظ تصميم الدفتر.");
+  const payload={...draft};
+  if(!canManageGifts){
+   delete payload.alias;
+   delete payload.receiptNames;
+   delete payload.giftsEnabled;
+   delete payload.autoApprove;
+  }
+  await api("settings",payload);await refresh();close();toast("انحفظ تصميم الدفتر.");
  }
 
  let currentMemory=0;

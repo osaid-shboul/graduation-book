@@ -13,6 +13,7 @@ import {isSoundEnabled,toggleSound,syncSoundButton,playPageTurn,playCoverMove,pl
 const state={settings:{...defaults},pages:[],admin:false,canManage:false};
 const openedEnvelopes=new Set();
 const ownerKey=new URLSearchParams(location.hash.slice(1)).get("owner");
+if(ownerKey!==null){try{history.replaceState(null,"",location.pathname+location.search);}catch{}}
 // A saved copy (book.html?archive=<id>, or a downloaded file carrying window.__BOOK_ARCHIVE__) is read-only:
 // same book, same motion, no writing tools, and it never asks the live server for changes.
 const archiveId=new URLSearchParams(location.search).get("archive");
@@ -31,7 +32,8 @@ async function readArchive(){
 }
 const readState=()=>archived?readArchive():api("state",undefined,false,currentBook,ownerKey);
 window.addEventListener("hashchange",()=>{
- if(new URLSearchParams(location.hash.slice(1)).get("owner")!==ownerKey)location.reload();
+ const nextOwner=new URLSearchParams(location.hash.slice(1)).get("owner");
+ if(nextOwner!==null&&nextOwner!==ownerKey)location.reload();
 });
 let returnDraftId=null;
 let editing=null,selected=null,at=0,reading=false,turning=false,drag=null,ready=false;

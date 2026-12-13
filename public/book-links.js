@@ -1,5 +1,5 @@
 import { defaults } from "./book-config.js";
-import { $, dialog, esc, run, scopedURL, toast, visitorURL } from "./book-ui.js";
+import { $, api, dialog, esc, ownerURL, run, scopedURL, toast, visitorURL } from "./book-ui.js";
 import { CARD_STYLES, createCardRenderer } from "./book-links-cards.js";
 
 const STYLE_STORAGE_KEY = "grad-qr-style";
@@ -196,7 +196,7 @@ function buildUrlToggleMarkup(checked) {
   );
 }
 
-export function showLinks(slug, ownerKey, settings = null) {
+export function showLinks(slug, ownerKeyOrInfo, settings = null) {
   activeCleanup?.();
 
   const cfg = { ...defaults, ...(settings && typeof settings === "object" ? settings : {}) };
@@ -209,28 +209,26 @@ export function showLinks(slug, ownerKey, settings = null) {
     ? `اترك ذكراك في ${bookTitle} — ${gradName}`
     : `اترك ذكراك في ${bookTitle}`;
 
-  let ownerHref = "";
-  let ownerSection = "";
-  if (ownerKey) {
-    const owner = new URL("/owner.html", location.origin);
-    owner.searchParams.set("book", slug);
-    owner.hash = ownerKey;
-    ownerHref = owner.href;
-    ownerSection =
-      '<details class="links-owner-box">' +
+  const ownerState = !ownerKeyOrInfo
+    ? null
+    : typeof ownerKeyOrInfo === "string"
+      ? { ownerKey: ownerKeyOrInfo, hasOwnerLink: true, claimed: false, manageOwnerLink: false }
+      : {
+          ownerKey: ownerKeyOrInfo.ownerKey || null,
+          hasOwnerLink: !!ownerKeyOrInfo.hasOwnerLink,
+          claimed: !!ownerKeyOrInfo.claimed,
+          manageOwnerLink: !!ownerKeyOrInfo.manageOwnerLink
+        };
+
+  const ownerSection = ownerState
+    ? '<details class="links-owner-box"' + (!ownerState.claimed && ownerState.ownerKey ? " open" : "") + '>' +
         '<summary>' +
           '<span class="links-owner-summary"><span aria-hidden="true">🔒</span><span>رابط صاحب الدفتر الخاص</span></span>' +
           '<span class="links-owner-caret" aria-hidden="true">▾</span>' +
         '</summary>' +
-        '<div class="links-owner-body">' +
-          '<p class="links-owner-note">خاص بك فقط — لا تشاركه مع الضيوف</p>' +
-          '<div class="links-link-pill is-owner">' +
-            '<span class="links-url-text" dir="ltr" data-url="owner" title="' + esc(ownerHref) + '">' + esc(ownerHref) + '</span>' +
-            '<button type="button" class="links-copy-inline" data-copy="owner" aria-label="نسخ رابط صاحب الدفتر الخاص">' + ICON_COPY + '<span>نسخ</span></button>' +
-          '</div>' +
-        '</div>' +
-      '</details>';
-  }
+        '<div class="links-owner-body" id="links-owner-body"></div>' +
+      '</details>'
+    : "";
 
   let selectedStyle = resolveInitialStyle(cfg);
   let showUrl = true;
@@ -362,22 +360,134 @@ export function showLinks(slug, ownerKey, settings = null) {
     copyTimers.set(btn, tid);
   }
 
-  root.querySelectorAll("[data-copy]").forEach(btn => {
+  function bindCopyButton(btn, getText, getUrlNode) {
+    if (!btn) return;
     btn.onclick = run(async () => {
-      const targetKey = btn.dataset.copy;
-      const text = targetKey === "owner" ? ownerHref : visitor;
+      const text = getText();
+      if (!text) return;
       const ok = await copyText(text);
       if (ok) {
         flashCopied(btn);
       } else {
-        selectNodeText(root.querySelector('[data-url="' + targetKey + '"]'));
+        selectNodeText(getUrlNode());
         toast("الرابط محدّد وجاهز للنسخ.");
       }
     });
-  });
+  }
+
+  let ownerBusy = false;
+  function renderOwnerBox() {
+    const ownerBody = root.querySelector("#links-owner-body");
+    if (!ownerBody || !ownerState || disposed) return;
+    const ownerHref = ownerState.ownerKey ? ownerURL(slug, ownerState.ownerKey) : "";
+
+    if (ownerState.claimed) {
+      ownerBody.innerHTML =
+        '<p class="links-owner-safe">✓ هذا الدفتر مربوط بحساب صاحبه على Google — الرابط المؤقت متوقّف تلقائياً للأمان.</p>';
+      return;
+    }
+
+    if (ownerState.ownerKey) {
+      ownerBody.innerHTML =
+        '<p class="links-owner-note">انسخ الرابط الآن وأرسله لصاحب الدفتر — لن يُعرض مرة أخرى بعد إغلاق النافذة لحماية الدفتر.</p>' +
+        '<div class="links-link-pill is-owner">' +
+          '<span class="links-url-text" dir="ltr" data-url="owner" title="' + esc(ownerHref) + '">' + esc(ownerHref) + '</span>' +
+          '<button type="button" class="links-copy-inline" data-copy="owner" aria-label="نسخ رابط صاحب الدفتر الخاص">' + ICON_COPY + '<span>نسخ</span></button>' +
+        '</div>' +
+        (ownerState.manageOwnerLink
+          ? '<div class="links-owner-actions">' +
+              '<button type="button" class="soft" data-owner-rotate>توليد رابط جديد</button>' +
+              '<button type="button" class="plain danger" data-owner-revoke>إلغاء الرابط</button>' +
+            '</div>'
+          : "");
+    } else if (ownerState.hasOwnerLink) {
+      ownerBody.innerHTML =
+        '<p class="links-owner-note">يوجد رابط مؤقت نشط لصاحب الدفتر (مخفي للأمان ولا يمكن استرجاعه). إذا تسرّب أو ضاع، يمكنك توليد رابط جديد يُلغي القديم فوراً.</p>' +
+        (ownerState.manageOwnerLink
+          ? '<div class="links-owner-actions">' +
+              '<button type="button" class="soft" data-owner-rotate>توليد رابط جديد (يلغي القديم)</button>' +
+              '<button type="button" class="plain danger" data-owner-revoke>إلغاء الرابط</button>' +
+            '</div>'
+          : "");
+    } else {
+      ownerBody.innerHTML =
+        '<p class="links-owner-note">لا يوجد رابط مؤقت نشط حالياً لهذا الدفتر.</p>' +
+        (ownerState.manageOwnerLink
+          ? '<div class="links-owner-actions">' +
+              '<button type="button" class="soft" data-owner-rotate>توليد رابط مؤقت لصاحب الدفتر</button>' +
+            '</div>'
+          : "");
+    }
+
+    bindCopyButton(
+      ownerBody.querySelector('[data-copy="owner"]'),
+      () => ownerHref,
+      () => ownerBody.querySelector('[data-url="owner"]')
+    );
+
+    const setOwnerButtonsDisabled = disabled => {
+      ownerBody.querySelectorAll("[data-owner-rotate], [data-owner-revoke]").forEach(b => {
+        b.disabled = disabled;
+      });
+    };
+
+    const rotateBtn = ownerBody.querySelector("[data-owner-rotate]");
+    if (rotateBtn) {
+      rotateBtn.onclick = run(async () => {
+        if (ownerBusy) return;
+        ownerBusy = true;
+        setOwnerButtonsDisabled(true);
+        const msg = body.querySelector(".msg");
+        if (msg) msg.textContent = "";
+        try {
+          const res = await api("links", { action: "rotate" }, false, slug);
+          if (disposed || !ownerBody.isConnected) return;
+          ownerState.ownerKey = res.ownerKey || null;
+          ownerState.hasOwnerLink = !!res.hasOwnerLink;
+          ownerState.claimed = !!res.claimed;
+          renderOwnerBox();
+          const box = ownerBody.closest("details");
+          if (box && ownerState.ownerKey) box.open = true;
+          toast(
+            ownerState.claimed
+              ? "هذا الدفتر مربوط بحساب صاحبه على Google — الرابط المؤقت متوقّف تلقائياً للأمان."
+              : "تم توليد رابط جديد وإلغاء أي رابط سابق."
+          );
+        } finally {
+          ownerBusy = false;
+          if (!disposed && ownerBody.isConnected) setOwnerButtonsDisabled(false);
+        }
+      });
+    }
+
+    const revokeBtn = ownerBody.querySelector("[data-owner-revoke]");
+    if (revokeBtn) {
+      revokeBtn.onclick = run(async () => {
+        if (ownerBusy) return;
+        ownerBusy = true;
+        setOwnerButtonsDisabled(true);
+        const msg = body.querySelector(".msg");
+        if (msg) msg.textContent = "";
+        try {
+          const res = await api("links", { action: "revoke" }, false, slug);
+          if (disposed || !ownerBody.isConnected) return;
+          ownerState.ownerKey = null;
+          ownerState.hasOwnerLink = false;
+          ownerState.claimed = !!res.claimed;
+          renderOwnerBox();
+          toast("تم إلغاء رابط صاحب الدفتر فوراً.");
+        } finally {
+          ownerBusy = false;
+          if (!disposed && ownerBody.isConnected) setOwnerButtonsDisabled(false);
+        }
+      });
+    }
+  }
 
   const visitorCopyBtn = root.querySelector('[data-copy="visitor"]');
   const visitorUrlEl = root.querySelector('[data-url="visitor"]');
+  bindCopyButton(visitorCopyBtn, () => visitor, () => visitorUrlEl);
+  if (ownerState) renderOwnerBox();
 
   root.querySelector("#links-share-url").onclick = run(async () => {
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {

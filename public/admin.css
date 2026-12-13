@@ -136,6 +136,10 @@
 .receipt-req-badge{font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--accent);color:#fff6e6}
 .receipt-name-box textarea{margin-top:6px;border-color:#c8a880;background:#fffefb}
 .receipt-name-note{margin:8px 0 0;font-size:.82rem;line-height:1.65;color:#5b2e26}
+.cliq-lock-card{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:#faf2e5;border:1.5px solid #d5b482;border-inline-start:4px solid var(--accent);color:#4f2b31;display:grid;gap:6px}
+.cliq-lock-head{display:flex;align-items:center;gap:7px;font-size:.92rem;color:var(--accent)}
+.cliq-lock-icon{font-size:1.05rem;line-height:1}
+.cliq-lock-card p{margin:0;font-size:.84rem;line-height:1.65;color:#5a3739}
 
 /* Guided sticky action bar */
 .sticky-actions{position:sticky;bottom:-22px;z-index:5;margin:16px -22px -22px;padding:12px 22px;background:#fffaf1f2;border-top:1px solid #e5d8c5;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -247,7 +251,14 @@ html[data-perf="low"] dialog::backdrop{background:#26161ab8}
 .links-owner-box[open] .links-owner-caret{transform:rotate(180deg)}
 .links-owner-body{padding:0 12px 12px;display:grid;gap:8px;border-top:1px dashed #dfcfb7}
 .links-owner-note{margin:9px 0 0;font-size:.79rem;line-height:1.5;color:#7a323b;font-weight:600}
+.links-owner-safe{margin:9px 0 0;padding:10px 12px;border-radius:10px;background:#e8f5e6;border:1px solid #a8d2a5;color:#1e5626;font-size:.82rem;line-height:1.55;font-weight:600}
 .links-link-pill.is-owner{background:#fffefb;border-color:#d9c5aa}
+.links-owner-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:2px}
+.links-owner-actions button{min-height:38px;padding:6px 13px;border-radius:9px;font-size:.82rem;font-weight:700;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.links-owner-actions .soft{background:#fffdf8;border-color:#d1bfa4;color:#4e2731}
+.links-owner-actions .soft:hover{background:#f4e6d2;border-color:#b89468;color:var(--accent)}
+.links-owner-actions .plain.danger{color:#8e2533;padding:6px 11px;border:1px solid transparent}
+.links-owner-actions .plain.danger:hover{background:#fbecee;border-color:#e5b9c0;color:#7a1826}
 
 .links-preview-stage{position:relative;display:grid;place-items:center;margin:0 auto;padding:10px;border-radius:16px;background:linear-gradient(155deg,#f7efe2,#efe2cd);border:1px solid #dac8ad;box-shadow:inset 0 1px 0 #ffffffa6,0 8px 22px #3b1e2514;width:100%;overflow:hidden}
 .links-preview-stage.is-a5{min-height:min(260px,35svh)}
@@ -305,11 +316,11 @@ html[data-perf="low"] dialog::backdrop{background:#26161ab8}
  .links-preview-stage.is-story .links-preview-img{height:min(220px,32svh)}
 }
 @media(prefers-reduced-motion:reduce){
- .book-card,.card-stage .hardbook,.card-more summary,.card-menu a,.card-menu button,.card-actions .soft,.gift-ledger-actions button,.thanked-btn,.thanked-btn .thanked-check,.links-tabs button,.links-copy-inline,.links-svg-dl,.links-owner-caret,.links-preview-img,.links-preview-loader,.links-style-pills button,.links-url-toggle{transition:none}
+ .book-card,.card-stage .hardbook,.card-more summary,.card-menu a,.card-menu button,.card-actions .soft,.gift-ledger-actions button,.thanked-btn,.thanked-btn .thanked-check,.links-tabs button,.links-copy-inline,.links-svg-dl,.links-owner-caret,.links-owner-actions button,.links-preview-img,.links-preview-loader,.links-style-pills button,.links-url-toggle{transition:none}
  .card-stage:hover .hardbook{transform:none}
  .links-spinner{animation:none}
 }
-html[data-perf="low"] :is(.book-card,.card-stage .hardbook,.card-more summary,.card-menu a,.card-menu button,.card-actions .soft,.gift-ledger-actions button,.thanked-btn,.thanked-btn .thanked-check,#panel .tabs.admin-tabs button,.look-nav button,.look-step-fill,.links-tabs button,.links-copy-inline,.links-svg-dl,.links-owner-caret,.links-preview-img,.links-preview-loader,.links-style-pills button,.links-url-toggle){transition:none}
+html[data-perf="low"] :is(.book-card,.card-stage .hardbook,.card-more summary,.card-menu a,.card-menu button,.card-actions .soft,.gift-ledger-actions button,.thanked-btn,.thanked-btn .thanked-check,#panel .tabs.admin-tabs button,.look-nav button,.look-step-fill,.links-tabs button,.links-copy-inline,.links-svg-dl,.links-owner-caret,.links-owner-actions button,.links-preview-img,.links-preview-loader,.links-style-pills button,.links-url-toggle){transition:none}
 html[data-perf="low"] .card-stage:hover .hardbook{transform:none}
 html[data-perf="low"] .links-spinner{animation:none}
 html[data-perf="low"] :is(.book-card,.card-menu,.links-tabs,.links-tabs button.active,.links-tabs button[aria-selected="true"],.links-link-pill,.links-qr-card,.links-preview-stage,.links-preview-img,.links-loader-pill,.links-style-pills button[aria-pressed="true"]){box-shadow:none}
