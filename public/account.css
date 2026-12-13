@@ -33,7 +33,7 @@
 
 /* Gifts: what the receipt says, at a glance */
 .gift-summary{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#f6ecdc;color:#4b3534}
-.gift-row{padding:14px 0;border-bottom:1px solid #e5d8c6}
+.gift-row{padding:14px 0;border-bottom:1px solid #e5d8c6;content-visibility:auto;contain-intrinsic-size:auto 96px}
 .gift-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .gift-status{font-size:.8rem;padding:2px 10px;border-radius:99px;background:#eee4d6;color:#5b4540}
 .gift-status.approved{background:#dcefd9;color:#245b2a}.gift-status.pending{background:#f6e3c2;color:#6b3f12}.gift-status.rejected{background:#f3d9d6;color:#7a2a22}
@@ -47,3 +47,24 @@
 .receipt-read:empty{display:none}.receipt-read{margin:10px 0}.receipt-read .reading{color:#6d5a4f}
 .receipt-privacy{display:block;color:#7d685b;font-size:.78rem;line-height:1.6;margin:4px 0 0}
 .gift-tip{margin:0 0 8px}.gift-tip-go{min-height:38px;padding:6px 16px;margin:0 0 14px}
+.gift-empty{margin:6px 0 10px;color:#6d5a4f}
+
+/* CliQ recipient name verification notice in gifts tab */
+.cliq-name-card{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#faf2e4;border:1px solid #d7c0a0;display:grid;gap:8px}
+.cliq-name-card.is-missing{background:#fdf2e6;border:1.5px solid #d18c47;border-inline-start:4px solid #b55320}
+.cliq-name-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cliq-name-card-head strong{font-size:.92rem;color:var(--accent)}
+.cliq-name-card.is-missing .cliq-name-card-head strong{color:#7c3012}
+.cliq-name-card p{margin:0;font-size:.83rem;line-height:1.6;color:#5a423b}
+.cliq-name-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cliq-name-chips bdi{padding:3px 10px;border-radius:999px;background:#fffdf8;border:1px solid #d5bfa2;font-size:.82rem;font-weight:600;color:#43282d}
+.cliq-name-chips bdi.is-alias{background:#f3e4cf;border-color:#c6a57c}
+.cliq-name-card .gift-tip-go{margin:0;min-height:36px;padding:6px 14px;font-size:.84rem}
+
+/* Disable expensive backdrop-filter on mobile, low-perf devices, and reduced transparency */
+@media(max-width:720px),(prefers-reduced-transparency:reduce){
+ .login-card{backdrop-filter:none;-webkit-backdrop-filter:none;background:#2a0d14f2}
+ dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:#26161ab8}
+}
+html[data-perf="low"] .login-card{backdrop-filter:none;-webkit-backdrop-filter:none;background:#2a0d14f2}
+html[data-perf="low"] dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:#26161ab8}

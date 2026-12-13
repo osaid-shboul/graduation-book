@@ -32,7 +32,8 @@ const versionCss = css => css.replace(/url\(\s*(["']?)(\/assets\/[^"')?#]+)\1\s*
 
 // 2) The pages, their stylesheets (in order) and their entry script.
 const pages = readdirSync(PUBLIC).filter(f => f.endsWith(".html"));
-const linkRe = /<link rel="stylesheet" href="([^"]+)"( media="[^"]+")?>/g;
+const linkRe = /<link\b[^>]*\brel="stylesheet"[^>]*>/g;
+const preloadTagRe = /<link\b[^>]*\brel="preload"[^>]*>/g;
 const scriptRe = /<script type="module" src="([^"]+)"><\/script>/;
 const abs = href => "/" + href.replace(/^\.?\//, "");
 const entries = {};
@@ -57,9 +58,19 @@ for (const [file, info] of Object.entries(outputs)) {
 }
 
 // 4) Fonts every reader sees straight away (the book's body text and the graduate's name), fetched with the page.
-const fontPreload = ["/assets/fonts/amiri-arabic.woff2"]
+const fontPreloads = ["/assets/fonts/amiri-arabic.woff2"]
   .filter(p => assetVersion.has(p))
-  .map(p => '<link rel="preload" as="font" type="font/woff2" href="' + p + "?v=" + assetVersion.get(p) + '" crossorigin>').join("");
+  .map(p => ({
+    path: p,
+    tag: '<link rel="preload" as="font" type="font/woff2" href="' + p + "?v=" + assetVersion.get(p) + '" crossorigin>',
+  }));
+const hasPreload = (doc, assetPath) => {
+  for (const [tag] of doc.matchAll(preloadTagRe)) {
+    const href = tag.match(/\bhref="([^"?#]+)/)?.[1];
+    if (href === assetPath) return true;
+  }
+  return false;
+};
 
 // 5) Rewrite each page: one stylesheet, one script, and early fetches for what the first screen needs.
 const cssCache = new Map();
@@ -68,7 +79,13 @@ for (const page of pages) {
   let html = readFileSync(file, "utf8");
   const sheets = [...html.matchAll(linkRe)];
   if (sheets.length) {
-    const css = sheets.map(m => versionCss(readFileSync(path.join(PUBLIC, abs(m[1])), "utf8"))).join("\n");
+    const css = sheets.map(m => {
+      const href = m[0].match(/\bhref="([^"]+)"/)?.[1];
+      if (!href) return "";
+      const media = m[0].match(/\bmedia="([^"]+)"/)?.[1]?.trim();
+      const body = versionCss(readFileSync(path.join(PUBLIC, abs(href)), "utf8"));
+      return media && media.toLowerCase() !== "all" ? `@media ${media}{\n${body}\n}` : body;
+    }).join("\n");
     let out = cssCache.get(css);
     if (!out) {
       const min = (await transform(css, {loader: "css", minify: true, charset: "utf8", logLevel: "warning"})).code;
@@ -79,13 +96,23 @@ for (const page of pages) {
     let first = true;
     html = html.replace(linkRe, () => { if (!first) return ""; first = false; return '<link rel="stylesheet" href="' + out + '">'; });
   }
+  // Keep any existing font preload tags aligned with version-stamped CSS @font-face URLs.
+  html = html.replace(preloadTagRe, tag =>
+    /\bas="font"/.test(tag)
+      ? tag.replace(/\bhref="(\/assets\/[^"?#]+)"/, (all, p) => assetVersion.has(p) ? 'href="' + p + "?v=" + assetVersion.get(p) + '"' : all)
+      : tag
+  );
   const m = html.match(scriptRe);
   if (m) {
     const e = entryOut[path.basename(abs(m[1]), ".js")];
     html = html.replace(scriptRe, '<script type="module" src="' + e.file + '"></script>');
-    const early = e.preload.map(p => '<link rel="modulepreload" href="' + p + '">').join("") +
-      (page === "book.html" || page === "landing.html" ? fontPreload : "") +
-      (page === "landing.html" ? '<link rel="preload" as="image" href="/assets/graduate.webp" fetchpriority="high">' : "");
+    const earlyFont = page === "book.html" || page === "landing.html"
+      ? fontPreloads.filter(f => !hasPreload(html, f.path)).map(f => f.tag).join("")
+      : "";
+    const earlyHero = page === "landing.html" && !hasPreload(html, "/assets/graduate.webp")
+      ? '<link rel="preload" as="image" href="/assets/graduate.webp" fetchpriority="high">'
+      : "";
+    const early = e.preload.map(p => '<link rel="modulepreload" href="' + p + '">').join("") + earlyFont + earlyHero;
     html = html.replace("</head>", early + "</head>");
   }
   writeFileSync(file, html);

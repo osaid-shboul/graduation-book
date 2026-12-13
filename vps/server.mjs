@@ -175,7 +175,7 @@ function cacheControl(pathname, search, ext) {
   // build/ files carry their content hash in the name, and ?v= stamps change with the content: keep for a year.
   if (pathname.startsWith("/build/") || /(^|&)v=/.test(search)) return "public, max-age=31536000, immutable";
   // the OCR engine for receipts changes only with a new library version
-  if (pathname.startsWith("/vendor/")) return "public, max-age=604800, stale-while-revalidate=2592000";
+  if (pathname.startsWith("/vendor/")) return "public, max-age=31536000, immutable";
   if (REVALIDATE.has(ext)) return "no-cache";
   // pictures, fonts, the OCR engine: a week, then quietly refreshed in the background
   return "public, max-age=604800, stale-while-revalidate=2592000";

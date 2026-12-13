@@ -1,7 +1,8 @@
 // Phone reading: browse an open spread, tap a page to lift it into a single full-width page.
 // Every change is a FLIP: measure the spread, switch layout, then animate from the old box to the new one,
 // so text and drawings stay sharp (no scaled screenshots) and the motion can be interrupted.
-const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+import {isLowPerf,isReducedMotion,createFrameMonitor} from "./perf.js";
+
 const ease="cubic-bezier(.2,.86,.24,1)";
 
 export function createZoom({stage,spread,onChange=()=>{}}){
@@ -20,15 +21,19 @@ export function createZoom({stage,spread,onChange=()=>{}}){
   onChange(side());
   const after=spread.getBoundingClientRect(),stageAfter=stage.getBoundingClientRect();
   if(next&&!wasZoomed)hintOnce(instant?1500:900);
-  if(instant||reduced()||!after.width||!before.width)return;
+  if(instant||isReducedMotion()||!after.width||!before.width)return;
   const dx=before.left-after.left,dy=before.top-after.top,k=before.width/after.width;
   if(Math.abs(dx)<.5&&Math.abs(dy)<.5&&Math.abs(k-1)<.002)return;
+  const low=isLowPerf();
   const pan=wasZoomed&&!!next&&Math.abs(k-1)<.002;
-  const duration=fixed||(pan?460:Math.round(560+Math.min(160,Math.abs(1-k)*120)));
+  const baseDur=fixed||(pan?460:Math.round(560+Math.min(160,Math.abs(1-k)*120)));
+  const duration=low?Math.min(220,baseDur):baseDur;
   running=[
-   spread.animate([{transform:"translate("+dx+"px,"+dy+"px) scale("+k+")"},{transform:"none"}],{duration,easing}),
-   stage.animate([{height:stageBefore.height+"px",width:stageBefore.width+"px"},{height:stageAfter.height+"px",width:stageAfter.width+"px"}],{duration,easing})
+   spread.animate([{transform:"translate3d("+dx+"px,"+dy+"px,0) scale("+k+")"},{transform:"none"}],{duration,easing})
   ];
+  if(!low&&(Math.abs(stageBefore.height-stageAfter.height)>1||Math.abs(stageBefore.width-stageAfter.width)>1)){
+   running.push(stage.animate([{height:stageBefore.height+"px",width:stageBefore.width+"px"},{height:stageAfter.height+"px",width:stageAfter.width+"px"}],{duration,easing}));
+  }
   await Promise.all(running.map(a=>a.finished)).catch(()=>{});
  }
  // The open book follows the finger while zoomed; letting go either settles back or (past the
@@ -46,7 +51,7 @@ export function createZoom({stage,spread,onChange=()=>{}}){
  // The first time someone lifts a page, the book nudges toward the page that peeks in, once.
  function hintOnce(delay){
   let seen=false;try{seen=localStorage.getItem("grad-swipe-hint")==="1";localStorage.setItem("grad-swipe-hint","1");}catch{}
-  if(seen||reduced())return;
+  if(seen||isReducedMotion()||isLowPerf())return;
   setTimeout(()=>{
    if(!side()||drag?.live)return;
    const t=getComputedStyle(spread).translate,base=t==="none"?0:parseFloat(t)||0,dir=side()==="leaf"?-1:1;
@@ -65,7 +70,6 @@ export function createZoom({stage,spread,onChange=()=>{}}){
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.live){if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;drag.live=true;stop();body.classList.add("page-dragging");}
   let x=drag.base+dx;
-  const over=x>drag.max?x-drag.max:x<drag.min?x-drag.min:0;
   if(x>drag.max)x=drag.max+(x-drag.max)*.35;            // past either end it resists, like a page held by the spine
   if(x<drag.min)x=drag.min+(x-drag.min)*.35;
   spread.style.translate=x+"px 0";
@@ -97,11 +101,23 @@ function copyOf(page,r){
 export async function turnPage(dir,page,update,duration=720){
  const r=page.getBoundingClientRect();
  page.closest(".spread")?.style.removeProperty("translate");document.body.classList.remove("page-dragging");
- if(reduced()||!r.width){update();return;}
+ if(isReducedMotion()||!r.width){update();return;}
  const layer=document.createElement("div");layer.className="zturn";layer.inert=true;layer.setAttribute("aria-hidden","true");
  const current=copyOf(page,r);
+ if(isLowPerf()){
+  layer.append(current);document.body.append(layer);
+  update();
+  try{
+   const anim=current.animate(
+    [{transform:"translate3d(0,0,0)",opacity:1},{transform:"translate3d("+(dir>0?"18%":"-18%")+",0,0)",opacity:0}],
+    {duration:220,easing:"cubic-bezier(.22,.8,.28,1)"}
+   );
+   await anim.finished.catch(()=>{});
+  }finally{layer.remove();}
+  return;
+ }
  const shadow=document.createElement("div");shadow.className="zturn-shadow";
- Object.assign(shadow.style,{top:r.top+"px",height:r.height+"px",left:r.left+"px",width:r.width+"px"});
+ Object.assign(shadow.style,{top:r.top+"px",height:r.height+"px",left:r.left+"px",width:r.width+"px",transformOrigin:"100% 50%"});
  layer.append(current);document.body.append(layer);
  let moving=current;
  const next=update();
@@ -111,20 +127,20 @@ export async function turnPage(dir,page,update,duration=720){
  }else layer.insertBefore(shadow,current);
  const light=document.createElement("span");light.className="zturn-light";moving.append(light);
  moving.style.transformOrigin="100% 50%";
- const persp=r.width*3.4,start=performance.now();
+ const persp=r.width*3.4,start=performance.now(),monitor=createFrameMonitor();
  try{
   await new Promise(done=>{
    function frame(now){
+    monitor.tick(now);
     const t=Math.min(1,(now-start)/duration),e=easeInOut(t);
     const a=(dir>0?e:1-e)*91;                       // 0 = flat on the page, 90 = edge-on at the spine
     const lift=Math.sin(a*Math.PI/180);
-    moving.style.transform="perspective("+persp+"px) rotateY("+a+"deg)";
-    moving.style.boxShadow=(-14*lift)+"px 0 "+(26*lift)+"px rgba(40,22,12,"+(0.22*lift)+")";
-    light.style.opacity=String(lift);
+    moving.style.transform="perspective("+persp+"px) rotateY("+a.toFixed(2)+"deg)";
+    light.style.opacity=lift.toFixed(3);
     const cover=Math.cos(a*Math.PI/180);           // how much of the page the turning leaf still covers
-    shadow.style.width=(r.width*Math.min(1,cover+0.18*lift))+"px";
-    shadow.style.left=(r.left+r.width*(1-Math.min(1,cover+0.18*lift)))+"px";
-    shadow.style.opacity=String(0.85*lift);
+    const sx=Math.min(1,cover+0.18*lift);
+    shadow.style.transform="scaleX("+sx.toFixed(4)+")";
+    shadow.style.opacity=(0.85*lift).toFixed(3);
     if(t<1&&!document.hidden)requestAnimationFrame(frame);else done();
    }
    requestAnimationFrame(frame);

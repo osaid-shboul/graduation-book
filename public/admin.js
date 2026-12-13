@@ -1,3 +1,4 @@
+import "./perf.js";
 import {$,api,close,cover,applyScene,dialog,esc,icons,run,toast,visitorURL} from "./book-ui.js";
 import {showLinks} from "./book-links.js";
 import {adminPanel} from "./book-admin.js";
@@ -37,7 +38,7 @@ async function refresh(){
     card.querySelector("[data-download]").onclick=run(()=>downloadBook(book.slug));
     card.querySelector("[data-copies]").onclick=run(()=>copiesPanel(book.slug));
     card.querySelector("[data-copy]").onclick=run(async()=>{
-      const result=await api("links",{},false,book.slug);showLinks(book.slug,result.ownerKey);
+      const result=await api("links",{},false,book.slug);showLinks(book.slug,result.ownerKey,s);
     });
     card.querySelector("[data-delete]").onclick=()=>{
       dialog("حذف دفتر «"+s.coverTitle+"»",'<p>رح يتوقّف رابط الزوّار ورابط صاحب الدفتر. بتقدر تسترجعه مع صفحاته من الدفاتر المحذوفة.</p><bdi>'+esc(book.slug)+'</bdi><div class="dialog-actions"><button id="keep-book" class="soft">تراجع</button><button id="confirm-delete-book" class="primary">احذف الدفتر</button></div>');
@@ -58,7 +59,7 @@ $("#create").onclick=()=>{
   const form=$("#new-book"),button=form.querySelector("button");
   form.onsubmit=run(async e=>{
     e.preventDefault();if(button.disabled)return;button.disabled=true;
-    try{const fields=Object.fromEntries(new FormData(form));const created=await api("books",fields);await refresh();showLinks(created.slug,created.ownerKey);}
+    try{const fields=Object.fromEntries(new FormData(form));const created=await api("books",fields);await refresh();showLinks(created.slug,created.ownerKey,{coverTitle:fields.name});}
     finally{button.disabled=false;}
   });
   form.elements.name.focus();

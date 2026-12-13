@@ -1,7 +1,7 @@
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+import {isLowPerf,isReducedMotion,createFrameMonitor} from "./perf.js";
+
 const ease = t => t * t * (3 - 2 * t);
 const limit = v => Math.max(0, Math.min(1, v));
-let lightMotion=navigator.hardwareConcurrency<=4;
 
 function layer(className) {
   const node = document.createElement("div");
@@ -20,10 +20,9 @@ function snapshot(node) {
 function frames(duration, render) {
   return new Promise(resolve => {
     const start = performance.now();
-    let previous=start,lateFrames=0;
+    const monitor = createFrameMonitor();
     function tick(now) {
-      if(now-previous>40&&++lateFrames>=3)lightMotion=true;
-      previous=now;
+      monitor.tick(now);
       const t = limit((now - start) / duration);
       render(t);
       if (t < 1 && !document.hidden) requestAnimationFrame(tick);
@@ -38,13 +37,25 @@ export function captureLanding() {
   return {rect, cover: snapshot(book.querySelector(".hardbook")), copy: snapshot(copy), copyRect: copy.getBoundingClientRect()};
 }
 export async function moveCover(landing, closing = false) {
-  if (reduced()) return;
+  if (isReducedMotion()) return;
   const spread = document.querySelector("#spread"), leaf = document.querySelector("#leaf");
+  if (isLowPerf()) {
+    if (!spread?.animate) return;
+    const anim = spread.animate(
+      closing
+        ? [{opacity: 1, transform: "scale(1)"}, {opacity: 0, transform: "scale(.96)"}]
+        : [{opacity: 0, transform: "scale(.96)"}, {opacity: 1, transform: "scale(1)"}],
+      {duration: closing ? 180 : 240, easing: "cubic-bezier(.2,.8,.2,1)"}
+    );
+    await anim.finished.catch(() => {});
+    return;
+  }
   const page = leaf.getBoundingClientRect(), from = landing.rect, sp=getComputedStyle(spread);
   const padT=parseFloat(sp.paddingTop)||0, padB=parseFloat(sp.paddingBottom)||0, padL=parseFloat(sp.paddingLeft)||0, padR=parseFloat(sp.paddingRight)||0;
   const target = {left:page.left-padL, top:page.top-padT, width:page.width+padL, height:page.height+padT+padB};
   const stage = layer("travelling-book bound-volume"), bed = layer("travel-bed"), board = layer("swing-board");
   const outside = layer("board-front"), inside = layer("board-back");
+  const bedShade = layer("bed-shade"), insideShade = layer("board-shade");
   const innerPaper = snapshot(document.querySelector("#facing"));
   innerPaper.classList.add("motion-paper"); innerPaper.classList.remove("has-invite","editable");
   const resting = snapshot(leaf); resting.classList.add("motion-paper"); resting.classList.remove("has-invite","editable");
@@ -53,7 +64,7 @@ export async function moveCover(landing, closing = false) {
   const place=(paper,l,r)=>{paper.style.cssText+=";inset:auto;width:auto;height:auto;top:"+padT+"px;bottom:"+padB+"px;left:"+l+"px;right:"+r+"px";};
   place(resting,padL,0); place(innerPaper,0,padR);
   resting.style.borderRadius="2px 0 0 2px"; innerPaper.style.borderRadius="0 2px 2px 0";
-  outside.append(landing.cover); inside.append(innerPaper); board.append(outside,inside);bed.append(resting); stage.append(layer("binding-depth"),layer("book-ribbon"),bed,board);
+  outside.append(landing.cover); inside.append(innerPaper,insideShade); board.append(outside,inside);bed.append(resting,bedShade); stage.append(layer("binding-depth"),layer("book-ribbon"),bed,board);
   for (const v of ["--lt","--rt"]) stage.style.setProperty(v, spread.style.getPropertyValue(v)||"0px");
   Object.assign(stage.style,{width:target.width+"px",height:target.height+"px",left:target.left+"px",top:target.top+"px"});
   const text = landing.copy, textRect = landing.copyRect;
@@ -77,11 +88,11 @@ export async function moveCover(landing, closing = false) {
       const remaining=1-travel;
       // follow the open spread if the page moves under us (scrollbar, scroll), so it lands exactly on it
       const sxNow=from.left+from.width/2-left-target.width/2, syNow=from.top+from.height/2-top-target.height/2;
-      stage.style.transform="translate("+sxNow*remaining+"px,"+syNow*remaining+"px) scale("+(1+(sx-1)*remaining)+","+(1+(sy-1)*remaining)+")";
+      stage.style.transform="translate3d("+(sxNow*remaining).toFixed(2)+"px,"+(syNow*remaining).toFixed(2)+"px,0) scale("+(1+(sx-1)*remaining).toFixed(4)+","+(1+(sy-1)*remaining).toFixed(4)+")";
       stage.style.setProperty("--project",String(Math.max(0,1-travel*1.04)));
-      board.style.transform="rotateY("+(179.97*swing)+"deg)";board.style.left=((padL-padR)*swing)+"px";
-      inside.style.filter="brightness("+(.87+.13*swing)+")";
-      bed.style.setProperty("--shade",String(.33*Math.sin(Math.PI*swing)));
+      board.style.transform="translate3d("+((padL-padR)*swing).toFixed(2)+"px,0,0) rotateY("+(179.97*swing).toFixed(2)+"deg)";
+      insideShade.style.opacity=(.16*(1-swing)).toFixed(3);
+      bedShade.style.opacity=(.33*Math.sin(Math.PI*swing)).toFixed(3);
       spread.style.opacity=String(ease(limit((t-.84)/.1)));
       stage.style.opacity=String(1-ease(limit((t-.94)/.06)));
       text.style.opacity=String(1-ease(limit(t/.32)));
@@ -100,7 +111,8 @@ export async function moveCover(landing, closing = false) {
 export function buildLeaf(front, back, w, h, maxStrips) {
   // Bound the number of copied elements when turning a page full of drawings or stickers.
   const faceElements=front.getElementsByTagName("*").length+back.getElementsByTagName("*").length;
-  const count=Math.max(3,Math.min(lightMotion?5:maxStrips,maxStrips,Math.floor(500/Math.max(1,faceElements))));
+  const light=isLowPerf()||(typeof navigator!=="undefined"&&navigator.hardwareConcurrency<=4);
+  const count=Math.max(3,Math.min(light?5:maxStrips,maxStrips,Math.floor(500/Math.max(1,faceElements))));
   front=snapshot(front);back=snapshot(back);
   const mesh = layer("page-mesh"), width = w / count, strips = [], shades = [];
   for (let i = 0; i < count; i++) {
@@ -130,7 +142,24 @@ export function buildLeaf(front, back, w, h, maxStrips) {
 
 export async function turnLeaf(direction, update, duration=840) {
   const spread=document.querySelector("#spread"), left=document.querySelector("#leaf"), right=document.querySelector("#facing");
-  if(reduced()){update();return;}
+  if(isReducedMotion()){update();return;}
+  if(isLowPerf()){
+    const forward=direction>0, departing=forward?left:right;
+    const copy=snapshot(departing);copy.className="paper motion-paper";
+    const wrap=layer("quick-turn-layer");
+    Object.assign(wrap.style,{left:departing.offsetLeft+"px",top:departing.offsetTop+"px",width:departing.offsetWidth+"px",height:departing.offsetHeight+"px"});
+    wrap.append(copy);
+    update();
+    spread.append(wrap);
+    try{
+      const anim=wrap.animate(
+        [{transform:"translate3d(0,0,0)",opacity:1},{transform:"translate3d("+(forward?"18%":"-18%")+",0,0)",opacity:0}],
+        {duration:230,easing:"cubic-bezier(.22,.8,.28,1)"}
+      );
+      await anim.finished.catch(()=>{});
+    }finally{wrap.remove();}
+    return;
+  }
   const frontBefore=snapshot(left), backBefore=snapshot(right);
   update();
   const forward=direction>0, w=left.offsetWidth, h=left.offsetHeight;
@@ -159,7 +188,7 @@ export async function turnLeaf(direction, update, duration=840) {
 // on the right, kept there until the first leaf lands on it. Each leaf is {front, back} paper elements.
 export async function riffleLeaves(leaves, cover, {gaps, durations, shouldStop = () => false}) {
   const spread=document.querySelector("#spread"), left=document.querySelector("#leaf"), right=document.querySelector("#facing");
-  if(reduced()||!leaves.length)return;
+  if(isReducedMotion()||isLowPerf()||!leaves.length)return;
   const w=left.offsetWidth, h=left.offsetHeight, top=left.offsetTop, hinge=left.offsetLeft+w;
   const fixed=layer("stationary-paper");cover.className="paper motion-paper";
   Object.assign(fixed.style,{left:right.offsetLeft+"px",top:top+"px",width:right.offsetWidth+"px",height:h+"px"});
@@ -176,10 +205,11 @@ export async function riffleLeaves(leaves, cover, {gaps, durations, shouldStop =
   make(0);make(1);
   const starts=[];let at=0;for(let i=0;i<leaves.length;i++){starts.push(at);at+=gaps[Math.min(i,gaps.length-1)];}
   const total=starts.at(-1)+durations[Math.min(leaves.length-1,durations.length-1)];
-  const begin=performance.now();
+  const begin=performance.now(), monitor=createFrameMonitor();
   try{
     await new Promise(resolve=>{
       function tick(now){
+        monitor.tick(now);
         const elapsed=now-begin;let maxArch=0,minX=0;
         // at most one new leaf per frame, a little before the leaf above it lifts
         for(let k=0;k+1<leaves.length;k++)if(!built.has(k+1)&&elapsed>=starts[k]-140){make(k+1);break;}

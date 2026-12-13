@@ -17,8 +17,118 @@ export function cover(el,s){
 // Visual font chooser: each option is written in its own font so nobody needs to know font names.
 export function fontPicker(field,selected,sample,legend,compact=false,group=field){
  return '<fieldset class="font-picker'+(compact?' compact':'')+'"><legend>'+esc(legend)+'</legend><div class="font-options">'+Object.entries(fonts).map(([key,name])=>
-  '<label class="font-option" title="'+esc(name)+'"><input type="radio" name="'+group+'" data-field="'+field+'" value="'+key+'" '+(key===selected?"checked":"")+'><span class="font-example" data-font="'+key+'" dir="auto">'+esc(sample)+'</span><span class="font-name">'+name+'</span></label>'
+  '<label class="font-option" title="'+esc(name)+'"><input class="sr-only" type="radio" name="'+esc(group)+'" data-field="'+esc(field)+'" value="'+key+'" '+(key===selected?"checked":"")+'><span class="font-example" data-font="'+key+'" dir="auto">'+esc(sample)+'</span><span class="font-meta"><span class="font-name">'+name+'</span><span class="font-check" aria-hidden="true">✓</span></span></label>'
  ).join("")+'</div></fieldset>';
+}
+// Curated high-contrast inks tested on warm cream paper, paired with an inline custom HSL slider.
+export const inkPalette=[
+ ["عنّابي","#502739"],["كحلي","#1b2740"],["زمردي","#184a36"],["بنّي حبر","#3b2414"],["فحمي","#222026"],
+ ["برقوقي","#53294d"],["بترولي","#1b4d5c"],["ذهبي داكن","#7a531d"],["قرمزي","#8b1e32"],["أردوازي","#3c4b5c"]
+];
+function hslToHex(h,s,l){
+ h=((h%360)+360)%360;s/=100;l/=100;
+ const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);
+ const f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,"0");
+ return "#"+f(0)+f(8)+f(4);
+}
+function hexToHsl(hex){
+ const m=/^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex||"");
+ if(!m)return {h:334,s:34,l:23};
+ const r=parseInt(m[1],16)/255,g=parseInt(m[2],16)/255,b=parseInt(m[3],16)/255;
+ const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
+ let h=0,s=0;
+ if(d){
+  s=d/(1-Math.abs(2*l-1));
+  h=(max===r?((g-b)/d+(g<b?6:0)):max===g?((b-r)/d+2):((r-g)/d+4))*60;
+ }
+ return {h:Math.round(h)%360,s:Math.round(s*100),l:Math.round(l*100)};
+}
+export function inkColorPicker(id,selected="#502739"){
+ const clean=/^#[a-f\d]{6}$/i.test(selected||"")?selected.toLowerCase():"#502739";
+ const preset=inkPalette.find(([,hex])=>hex===clean);
+ const hsl=hexToHsl(clean),l=Math.max(12,Math.min(58,hsl.l));
+ const safeId=esc(id);
+ return '<fieldset class="ink-picker" data-ink-picker="'+safeId+'"><legend>لون الحبر</legend>'+
+  '<input type="hidden" id="'+safeId+'" value="'+clean+'">'+
+  '<div class="ink-swatches" role="radiogroup" aria-label="اختار لون الحبر">'+
+   inkPalette.map(([name,hex])=>'<button type="button" class="ink-swatch" role="radio" aria-checked="'+(hex===clean)+'" data-ink="'+hex+'" title="'+esc(name)+'" aria-label="'+esc(name)+'" style="--swatch:'+hex+'"><span class="ink-dot" aria-hidden="true">✓</span></button>').join("")+
+  '</div>'+
+  '<div class="ink-custom-row">'+
+   '<button type="button" class="ink-custom-toggle" aria-expanded="false" data-active="'+(!preset)+'"><span class="ink-custom-wheel" aria-hidden="true" style="--custom-ink:'+clean+'"></span><span>لون مخصّص</span><span class="ink-custom-caret" aria-hidden="true">▾</span></button>'+
+   '<span class="ink-selected-chip" aria-live="polite"><i class="ink-selected-dot" style="background:'+clean+'"></i><span class="ink-selected-label">'+(preset?esc(preset[0]):"لون مخصّص")+'</span></span>'+
+  '</div>'+
+  '<div class="ink-custom-panel" hidden style="--ink-hue:'+hsl.h+';--ink-live:'+clean+'">'+
+   '<div class="ink-slider-group"><label class="ink-slider-label" for="'+safeId+'-hue"><span>درجة اللون</span></label><input class="ink-range ink-hue" id="'+safeId+'-hue" type="range" dir="ltr" min="0" max="360" step="1" value="'+hsl.h+'"></div>'+
+   '<div class="ink-slider-group"><label class="ink-slider-label" for="'+safeId+'-light"><span>غمق اللون</span></label><input class="ink-range ink-light" id="'+safeId+'-light" type="range" dir="ltr" min="12" max="58" step="1" value="'+l+'"></div>'+
+  '</div>'+
+ '</fieldset>';
+}
+export function initInkColorPicker(root=document){
+ root.querySelectorAll(".ink-picker:not([data-ready])").forEach(picker=>{
+  picker.dataset.ready="1";
+  const input=picker.querySelector('input[type="hidden"]');
+  const swatches=[...picker.querySelectorAll(".ink-swatch")];
+  const toggle=picker.querySelector(".ink-custom-toggle");
+  const wheel=picker.querySelector(".ink-custom-wheel");
+  const panel=picker.querySelector(".ink-custom-panel");
+  const dot=picker.querySelector(".ink-selected-dot");
+  const label=picker.querySelector(".ink-selected-label");
+  const hue=picker.querySelector(".ink-hue");
+  const light=picker.querySelector(".ink-light");
+  if(!input||!panel||!hue||!light)return;
+  const paintSliderVars=(h,hex)=>{
+   panel.style.setProperty("--ink-hue",String(h));
+   panel.style.setProperty("--ink-live",hex);
+   wheel.style.setProperty("--custom-ink",hex);
+   dot.style.background=hex;
+  };
+  const emit=()=>{input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));};
+  const selectPreset=btn=>{
+   const hex=btn.dataset.ink;
+   input.value=hex;
+   swatches.forEach(s=>s.setAttribute("aria-checked",String(s===btn)));
+   toggle.dataset.active="false";
+   label.textContent=btn.title||"لون الحبر";
+   const hsl=hexToHsl(hex);
+   hue.value=String(hsl.h);
+   light.value=String(Math.max(12,Math.min(58,hsl.l)));
+   paintSliderVars(hsl.h,hex);
+   emit();
+  };
+  swatches.forEach((btn,idx)=>{
+   btn.onclick=()=>selectPreset(btn);
+   btn.onkeydown=e=>{
+    const step=e.key==="ArrowLeft"||e.key==="ArrowDown"?1:e.key==="ArrowRight"||e.key==="ArrowUp"?-1:0;
+    if(!step)return;
+    e.preventDefault();
+    const next=swatches[(idx+step+swatches.length)%swatches.length];
+    next.focus();
+    selectPreset(next);
+   };
+  });
+  toggle.onclick=()=>{
+   const open=panel.hidden;
+   panel.hidden=!open;
+   toggle.setAttribute("aria-expanded",String(open));
+   if(open){
+    const hsl=hexToHsl(input.value);
+    hue.value=String(hsl.h);
+    light.value=String(Math.max(12,Math.min(58,hsl.l)));
+    paintSliderVars(hsl.h,input.value);
+   }
+  };
+  const applyCustom=()=>{
+   const h=Number(hue.value),l=Number(light.value);
+   const hex=hslToHex(h,68,l);
+   input.value=hex;
+   swatches.forEach(s=>s.setAttribute("aria-checked","false"));
+   toggle.dataset.active="true";
+   label.textContent="لون مخصّص";
+   paintSliderVars(h,hex);
+   emit();
+  };
+  hue.oninput=light.oninput=applyCustom;
+ });
 }
 // Soft "mesh" gradients: a lit corner, a tinted pool and a deep shade over the base colour.
 const meshes={
@@ -60,7 +170,7 @@ export async function api(path,data,blob=false,book=currentBook,ownerKey=null){
 }
 let timer;
 export function toast(message){$("#toast").textContent=message;clearTimeout(timer);timer=setTimeout(()=>$("#toast").textContent="",4500);}
-export function dialog(title,html,wide=false){const node=$("#panel");node.classList.toggle("wide",wide);$("#panel-title").textContent=title;$("#panel-body").innerHTML=html+'<p class="msg" role="alert"></p>';if(!node.open)node.showModal();return $("#panel-body");}
+export function dialog(title,html,wide=false){const node=$("#panel");node.classList.toggle("wide",wide);$("#panel-title").textContent=title;$("#panel-body").innerHTML=html+'<p class="msg" role="alert"></p>';initInkColorPicker($("#panel-body"));if(!node.open)node.showModal();return $("#panel-body");}
 export const close=()=>$("#panel").close();
 export function imageChooser(id,label,fileName=""){
   const icon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>';

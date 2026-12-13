@@ -57,6 +57,4 @@
 .memory-preview{position:sticky;top:0;display:grid;gap:6px;justify-items:center}
 .memory-preview .paper{width:min(100%,300px);border-radius:4px;box-shadow:0 6px 18px #3a24152b}
 .memory-preview small{color:#7b6556;font-size:.78rem}
-.font-picker.compact .font-options{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
-.font-picker.compact .font-example{font-size:1.15rem}
 @media(max-width:720px){.memory-editor{grid-template-columns:minmax(0,1fr)}.memory-preview{position:static;grid-row:1}.memory-preview .paper{width:min(70vw,240px)}}

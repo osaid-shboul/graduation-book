@@ -1,6 +1,6 @@
 export const defaults = {
   title: "فرحتي بخط إيدكم", intro: "خلّيلي كلمة من القلب، أو ذكرى من أيام الجامعة نضحك عليها كل ما نفتح الدفتر.",
-  coverTitle: "دفتر تخرّجي", graduateName: "", namePlace:"coverBottom", nameFont:"nastaliq", nameSize:6, foil:"gold", dedication:"", memories:[], memoriesEnabled:true, coverCaption:"", giftsEnabled:true, sceneTones:{}, coverFont:"naskh", coverSize:8, alias: "", design: "full", scene: "plain", background: "#f6efe3", cloth: "#692736", photo: "/assets/graduate.webp"
+  coverTitle: "دفتر تخرّجي", graduateName: "", namePlace:"coverBottom", nameFont:"nastaliq", nameSize:6, foil:"gold", dedication:"", memories:[], memoriesEnabled:true, coverCaption:"", giftsEnabled:true, giftEnvelope:true, sceneTones:{}, coverFont:"naskh", coverSize:8, alias: "", design: "full", scene: "plain", background: "#f6efe3", cloth: "#692736", photo: "/assets/graduate.webp"
 };
 // Photos are kept once at full size. For showing them, ask for a copy sized for screens: the server makes it the
 // first time and keeps it (an unknown "w" is simply ignored where no resizer runs, so the full photo comes back).
@@ -59,3 +59,16 @@ export function scenePalette(s){
 export const sceneImages={jordan:["jordan-scene.webp"],palestine:["palestine-scene.webp"],jordanCoffee:["shemagh-coffee.webp"],palestineOlive:["kufiya-olive.webp"],royal:["royal-velvet.webp"],champagne:["champagne-silk.webp"],jordanFlag:["jordan-flag.webp","jordan-flag-m.webp"],palestineFlag:["palestine-flag.webp","palestine-flag-m.webp"],twoFlags:["two-flags.webp","two-flags-m.webp"],tatreezBand:["tatreez-band.webp","tatreez-band-m.webp"],marbleGold:["marble-gold.webp"],petra:["petra-stone.webp"],oliveWood:["olive-wood.webp"],gradNight:["grad-night.webp"]};
 export const designImages={velvet:["royal-velvet.webp"],silk:["champagne-silk.webp"],tatreez:["tatreez-linen.webp"],jordan:["jordan-weave.webp"],jordanBand:["jordan-weave.webp"],palestine:["palestine-weave.webp"],palestineMat:["palestine-weave.webp"]};
 export const fontFiles={naskh:"amiri",modern:"cairo",classic:"el-messiri",free:"aref-ruqaa",kufi:"reem-kufi",bold:"lalezar",playful:"marhey",royal:"rakkas",nastaliq:"gulzar",vibes:"vibes"};
+export const reactions = {
+  heart: { symbol: "♥", label: "حب وشكر" },
+  crown: { symbol: "♛", label: "فخر واعتزاز" },
+  star:  { symbol: "✦", label: "ذكرى مميّزة" },
+  dua:   { symbol: "✿", label: "دعوة من القلب" }
+};
+export const starterPrompts = [
+  "ألف مبروك التخرّج! فخورين فيك وبتعبك، والجاي أجمل بإذن الله 🎓",
+  "أكثر موقف بضحكني من أيام الجامعة لما… ",
+  "دعوة من القلب: الله يفتحها بوجهك ويوفقك بكل خطوة جاية 🤍",
+  "تذكّر هاليوم دايماً… بعد ٥ سنين رح نشوفك بأعلى المراتب!",
+  "رفقة الجامعة معك كانت أحلى أيام العمر ✨"
+];

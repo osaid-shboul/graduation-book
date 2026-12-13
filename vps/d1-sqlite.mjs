@@ -32,7 +32,7 @@ export function openDb(file) {
     prepare: sql => make(sql, []),
     async exec(sql) { raw.exec(sql); },
     async batch(statements) {
-      raw.exec("BEGIN");
+      raw.exec("BEGIN IMMEDIATE");
       try {
         const out = [];
         for (const s of statements) out.push(await s.run());

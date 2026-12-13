@@ -6,6 +6,8 @@
 <title>دفتر تخرّجي</title>
 <meta name="claude:search" content="صفحة رئيسية تعريفية لموقع دفتر التخرّج الإلكتروني. دفتر ثلاثي الأبعاد بينفتح مع السكرول وبيدخل على صفحته الأولى، وبعدين غلافه وخلفيته بيتبدّلوا مع النزول ليعرض الأشكال المتاحة. بتشبه صفحات المنتجات اللي بتحكي قصة مع السكرول.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=book2">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/amiri-arabic.woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/graduate.webp" fetchpriority="high">
 <link rel="stylesheet" href="book.css"><link rel="stylesheet" href="binding.css"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="covers.css"><link rel="stylesheet" href="memories.css"><link rel="stylesheet" href="landing.css">
 </head>
 <body class="landing">
@@ -37,7 +39,7 @@
     <ol class="look-steps" id="look-steps"></ol>
    </div>
    <div class="stage looks-stage" aria-hidden="true"><div class="floor" id="look-floor"></div><div class="book3d" id="look-book"></div></div>
-   <div class="look-dots" id="look-dots" aria-hidden="true"></div>
+   <nav class="look-dots" id="look-dots" aria-label="التنقل بين أشكال الدفتر"></nav>
   </div>
  </section>
 
@@ -48,10 +50,10 @@
     <p class="lp-kicker">من تلفون كل ضيف</p>
     <h2>كل واحد بيكتب صفحته</h2>
     <ol class="wd-steps" id="wd-steps">
-     <li><strong>كلمة من القلب</strong><span>بيختار الخط واللون وبيكتب اللي بدّه إياه.</span></li>
-     <li><strong>ستيكرات</strong><span>قبعة تخرّج، وردة، قلوب… بيحطها وين ما بدّه.</span></li>
-     <li><strong>توقيعه بإيده</strong><span>بيوقّع بإصبعه على الشاشة، زي القلم.</span></li>
-     <li><strong>ونقوطه</strong><span>بيحوّل عكليك، وبتطلع العملات على صفحته.</span></li>
+     <li class="on"><button type="button" aria-current="step"><strong>كلمة من القلب</strong><span>بيختار الخط واللون وبيكتب اللي بدّه إياه.</span></button></li>
+     <li><button type="button"><strong>ستيكرات</strong><span>قبعة تخرّج، وردة، قلوب… بيحطها وين ما بدّه.</span></button></li>
+     <li><button type="button"><strong>توقيعه بإيده</strong><span>بيوقّع بإصبعه على الشاشة، زي القلم.</span></button></li>
+     <li><button type="button"><strong>ونقوطه</strong><span>بيحوّل عكليك، وبتطلع العملات على صفحته.</span></button></li>
     </ol>
    </div>
    <div class="phone" aria-hidden="true"><div class="phone-screen"><div class="phone-bar"><span>صفحة جديدة</span><b>احفظ</b></div><div class="paper wd-page" id="wd-page"></div><div class="phone-tools"><i>نص</i><i>ستيكر</i><i>توقيع</i><i>نقوط</i></div></div></div>

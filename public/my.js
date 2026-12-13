@@ -1,3 +1,4 @@
+import "./perf.js";
 import {$,api,close,cover,applyScene,dialog,esc,icons,run,toast,visitorURL} from "./book-ui.js";
 import {showLinks} from "./book-links.js";
 import {adminPanel} from "./book-admin.js";
@@ -34,7 +35,7 @@ async function refresh(){
   card.querySelector("[data-custom]").onclick=()=>open("look");
   card.querySelector("[data-gifts]")?.addEventListener("click",()=>open("gifts"));
   card.querySelector("[data-copies]").onclick=run(()=>copiesPanel(book.slug));
-  card.querySelector("[data-share]").onclick=()=>showLinks(book.slug,null);
+  card.querySelector("[data-share]").onclick=()=>showLinks(book.slug,null,s);
   card.querySelector("[data-delete]").onclick=()=>{
    dialog("حذف «"+s.coverTitle+"»",'<p>رابط الزوّار رح يوقف. بتقدر تسترجع الدفتر مع صفحاته من «الدفاتر المحذوفة».</p><div class="dialog-actions"><button id="keep-book" class="soft">تراجع</button><button id="confirm-delete-book" class="primary">احذف الدفتر</button></div>');
    $("#keep-book").onclick=close;$("#keep-book").focus();
@@ -50,7 +51,7 @@ function createBook(){
  form.onsubmit=run(async e=>{
   e.preventDefault();if(button.disabled)return;button.disabled=true;
   try{const created=await api("books",Object.fromEntries(new FormData(form)));await refresh();close();toast("انعمل الدفتر. خصّصه وشارك رابطه.");
-   const me=await api("me"),book=me.books.find(b=>b.slug===created.slug);if(book)adminPanel({slug:book.slug,settings:book.settings},refresh,null,"look");}
+   const me=await api("me"),book=me.books.find(b=>b.slug===created.slug);if(book)adminPanel({slug:book.slug,settings:book.settings},refresh,null,"look",{isNew:true});}
   finally{button.disabled=false;}
  });
  form.elements.name.focus();

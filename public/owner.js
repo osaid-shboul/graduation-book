@@ -1,3 +1,4 @@
+import "./perf.js";
 import {$,api,close,cover,applyScene,currentBook,icons,visitorURL,run} from "./book-ui.js";
 import {adminPanel} from "./book-admin.js";
 import {showLinks} from "./book-links.js";
@@ -10,7 +11,7 @@ async function refresh(){
  const stage=$("#owner-stage");applyScene(stage,s);cover(stage.querySelector(".hardbook"),s);
  $("#custom").onclick=()=>adminPanel(book,refresh,key);
  $("#download-book").onclick=run(()=>downloadBook(currentBook,key));
- $("#share").onclick=()=>showLinks(currentBook,null);
+ $("#share").onclick=()=>showLinks(currentBook,null,s);
  $("#copies").onclick=()=>copiesPanel(currentBook,key).catch(e=>alert(e.message));
  $("#visit").href=visitorURL(currentBook)+"#owner="+encodeURIComponent(key);
  $("#visit").textContent="اقرأ إهداءات الدفتر";
