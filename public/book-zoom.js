@@ -26,8 +26,7 @@ export function createZoom({stage,spread,onChange=()=>{}}){
   if(Math.abs(dx)<.5&&Math.abs(dy)<.5&&Math.abs(k-1)<.002)return;
   const low=isLowPerf();
   const pan=wasZoomed&&!!next&&Math.abs(k-1)<.002;
-  const baseDur=fixed||(pan?460:Math.round(560+Math.min(160,Math.abs(1-k)*120)));
-  const duration=low?Math.min(220,baseDur):baseDur;
+  const duration=fixed||(pan?460:Math.round(560+Math.min(160,Math.abs(1-k)*120)));
   running=[
    spread.animate([{transform:"translate3d("+dx+"px,"+dy+"px,0) scale("+k+")"},{transform:"none"}],{duration,easing})
   ];
@@ -104,18 +103,6 @@ export async function turnPage(dir,page,update,duration=720){
  if(isReducedMotion()||!r.width){update();return;}
  const layer=document.createElement("div");layer.className="zturn";layer.inert=true;layer.setAttribute("aria-hidden","true");
  const current=copyOf(page,r);
- if(isLowPerf()){
-  layer.append(current);document.body.append(layer);
-  update();
-  try{
-   const anim=current.animate(
-    [{transform:"translate3d(0,0,0)",opacity:1},{transform:"translate3d("+(dir>0?"18%":"-18%")+",0,0)",opacity:0}],
-    {duration:220,easing:"cubic-bezier(.22,.8,.28,1)"}
-   );
-   await anim.finished.catch(()=>{});
-  }finally{layer.remove();}
-  return;
- }
  const shadow=document.createElement("div");shadow.className="zturn-shadow";
  Object.assign(shadow.style,{top:r.top+"px",height:r.height+"px",left:r.left+"px",width:r.width+"px",transformOrigin:"100% 50%"});
  layer.append(current);document.body.append(layer);

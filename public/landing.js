@@ -1,7 +1,7 @@
 import {cover} from "./book-ui.js";
 import {stickerArt} from "./book-stickers.js";
 import {buildLeaf} from "./book-motion.js";
-import {isSlowNetwork,isLowPerf,isReducedMotion,createFrameMonitor} from "./perf.js";
+import {isSlowNetwork,isLowPerf,isReducedMotion} from "./perf.js";
 {
 const clamp=v=>Math.max(0,Math.min(1,v));
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -148,17 +148,12 @@ let heroBW=400,closedS=.7,openS=.6,lookBW=300;
 let curl=null,curlProgress=-1;
 const leaf=heroBook.el.querySelector(".lf");
 function curlPage(turn){
- if(isLowPerf()){
-  if(curl){curl.mesh.remove();curl=null;}
-  curlProgress=-1;
-  if(leaf.style.visibility!=="")leaf.style.visibility="";
-  return;
- }
  if(turn===curlProgress)return;
  curlProgress=turn;
  const midway=turn>0&&turn<1;
  if(midway&&!curl){
-  curl=buildLeaf(heroBook.part("leaf-front"),heroBook.part("leaf-back"),leaf.offsetWidth,leaf.offsetHeight,stacked.matches?6:12);
+  const strips=isLowPerf()?5:stacked.matches?6:12;
+  curl=buildLeaf(heroBook.part("leaf-front"),heroBook.part("leaf-back"),leaf.offsetWidth,leaf.offsetHeight,strips);
   curl.mesh.classList.add("hero-curl");
   heroBook.el.append(curl.mesh);
  }
@@ -184,25 +179,10 @@ const onScreen=r=>r.bottom>-40&&r.top<innerHeight+40;
 const written=new WeakMap();
 function put(el,name,value){let m=written.get(el);if(!m)written.set(el,m=new Map());if(m.get(name)!==value){m.set(name,value);el.style.setProperty(name,value);}}
 
-let lowPerfApplied=isLowPerf(),lastFrameTime=0;
-function applyLowPerf(){
- lowPerfApplied=true;
- if(curl){curl.mesh.remove();curl=null;curlProgress=-1;}
- if(leaf.style.visibility!=="")leaf.style.visibility="";
- hero.classList.remove("in-view");looksSec.classList.remove("in-view");
- shapeSpine(heroBook,heroBW);
- if(lookBook)shapeSpine(lookBook,lookBW);
- if(shelfBooks.length)shelfLayout();
-}
-const frameMonitor=createFrameMonitor(applyLowPerf);
+let lowPerfApplied=isLowPerf();
 let heroIn=false,looksIn=false;
-function frame(now=performance.now()){
+function frame(){
  ticking=false;
- if(!lowPerfApplied&&!isReducedMotion()){
-  if(lastFrameTime&&now-lastFrameTime>500)frameMonitor.reset();
-  frameMonitor.tick(now);
-  lastFrameTime=now;
- }
  const small=stacked.matches;
  // read every position first, then write: reading after a write would force an extra layout each frame
  const heroR=hero.getBoundingClientRect(),looksR=looksSec.getBoundingClientRect(),writeR=write.getBoundingClientRect(),stage=heroBook.el.parentElement.getBoundingClientRect();

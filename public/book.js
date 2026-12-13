@@ -158,7 +158,7 @@ function renderItem(item,page,edit=false,opts={}){
    btn.dataset.opened="1";
    openedEnvelopes.add(envKey);
    playEnvelopeOpen();
-   const instant=isReducedMotion()||isLowPerf();
+   const instant=isReducedMotion();
    const swap=()=>{
     if(!e.isConnected)return;
     e.classList.remove("has-envelope");
@@ -377,11 +377,11 @@ function riffleTarget(){const seq=sequence();return Math.max(2,seq.findIndex(e=>
 function paperFor(entry,index){const el=document.createElement("div");el.className="paper";el.dataset.kind=entry?.kind||"";try{if(entry)drawEntry(el,entry,index);}catch{}return el;}
 async function riffle(){
  const seq=sequence(),target=riffleTarget(),T=target%2?target:target+1;
- if(T<=at||isLowPerf())return begin();
+ if(T<=at||isReducedMotion())return begin();
  let seen=false;try{seen=localStorage.getItem("grad-riffle-seen")==="1";localStorage.setItem("grad-riffle-seen","1");}catch{}
  // One leaf per spread turned. With many pages, keep the first few and the last few.
  let spreads=[];for(let s=at;s<T;s+=2)spreads.push(s);
- const keep=seen?4:6;
+ const keep=seen||isLowPerf()?4:6;
  if(spreads.length>keep)spreads=[...spreads.slice(0,Math.ceil(keep/2)),...spreads.slice(-Math.floor(keep/2))];
  const leaves=spreads.map((s,k)=>{const next=k<spreads.length-1?spreads[k+1]:T;return {front:paperFor(seq[s],s),back:paperFor(seq[next-1],next-1)};});
  const cover=$("#facing").cloneNode(true);cover.removeAttribute("id");
@@ -399,7 +399,7 @@ async function enter(edit=false){
  turning=true;
  try{
   await atLeastReady();const landing=captureLanding();reading=true;at=firstIndex();
-  if(edit&&riffleTarget()>firstIndex()+1&&!isLowPerf()){
+  if(edit&&riffleTarget()>firstIndex()+1&&!isReducedMotion()){
    paint();window.scrollTo(0,0);playCoverMove();await moveCover(landing);await riffle();return;
   }
   // On a phone the book opens straight to one big page, with the facing page peeking in (book-zoom.js).
@@ -777,11 +777,24 @@ function openIndexDialog(){
   const targetSpread=idx%2?idx:idx+1;
   const targetSide=idx%2?"leaf":"facing";
   document.body.classList.add("turned");
-  const changed=at!==targetSpread||(zoom.side()&&zoom.side()!==targetSide);
-  at=targetSpread;
-  if(zoom.side())zoom.set(targetSide,()=>paint());
-  else paint();
-  if(changed)playPageTurn();
+  const spreadChanged=at!==targetSpread;
+  const sideChanged=!!zoom.side()&&zoom.side()!==targetSide;
+  if(!spreadChanged&&!sideChanged)return;
+  playPageTurn();
+  if(!spreadChanged){
+   zoom.set(targetSide);
+   return;
+  }
+  const dir=targetSpread>at?1:-1;
+  if(turning){at=targetSpread;if(zoom.side())zoom.set(targetSide,()=>paint());else paint();return;}
+  turning=true;$("#reader").inert=true;
+  const done=()=>{turning=false;$("#reader").inert=false;};
+  if(zoom.side()){
+   const slide=new Promise(r=>setTimeout(r,220)).then(()=>zoom.set(targetSide,null,{duration:560}));
+   Promise.all([turnLeaf(dir,()=>{at=targetSpread;paint();},820),slide]).finally(done);
+  }else{
+   turnLeaf(dir,()=>{at=targetSpread;paint();},820).finally(done);
+  }
  }
  function renderList(){
   const q=normalizeAr(searchInput.value.trim());

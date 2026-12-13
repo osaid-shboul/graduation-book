@@ -402,5 +402,4 @@ html[data-perf="low"] body[data-scene]{background-attachment:scroll}
 @keyframes env-spark-4{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + 30px),calc(-50% + 20px)) scale(1)}}
 .placed.gift-revealed .money-stack{animation:gift-pop .44s cubic-bezier(.22,1.12,.36,1)}
 @keyframes gift-pop{0%{opacity:0;transform:scale(.82) translateY(8px)}100%{opacity:1;transform:scale(1) translateY(0)}}
-html[data-perf="low"] .gift-envelope,html[data-perf="low"] .gift-envelope *,html[data-perf="low"] .placed.gift-revealed .money-stack{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){.gift-envelope,.gift-envelope *,.placed.gift-revealed .money-stack{animation:none!important;transition:none!important}}

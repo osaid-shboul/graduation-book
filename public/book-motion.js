@@ -19,16 +19,17 @@ function snapshot(node) {
 }
 function frames(duration, render) {
   return new Promise(resolve => {
-    const start = performance.now();
+    let start = 0;
     const monitor = createFrameMonitor();
     function tick(now) {
+      if (!start) start = now;
       monitor.tick(now);
       const t = limit((now - start) / duration);
       render(t);
       if (t < 1 && !document.hidden) requestAnimationFrame(tick);
       else resolve();
     }
-    tick(start);
+    requestAnimationFrame(tick);
   });
 }
 export function captureLanding() {
@@ -39,17 +40,6 @@ export function captureLanding() {
 export async function moveCover(landing, closing = false) {
   if (isReducedMotion()) return;
   const spread = document.querySelector("#spread"), leaf = document.querySelector("#leaf");
-  if (isLowPerf()) {
-    if (!spread?.animate) return;
-    const anim = spread.animate(
-      closing
-        ? [{opacity: 1, transform: "scale(1)"}, {opacity: 0, transform: "scale(.96)"}]
-        : [{opacity: 0, transform: "scale(.96)"}, {opacity: 1, transform: "scale(1)"}],
-      {duration: closing ? 180 : 240, easing: "cubic-bezier(.2,.8,.2,1)"}
-    );
-    await anim.finished.catch(() => {});
-    return;
-  }
   const page = leaf.getBoundingClientRect(), from = landing.rect, sp=getComputedStyle(spread);
   const padT=parseFloat(sp.paddingTop)||0, padB=parseFloat(sp.paddingBottom)||0, padL=parseFloat(sp.paddingLeft)||0, padR=parseFloat(sp.paddingRight)||0;
   const target = {left:page.left-padL, top:page.top-padT, width:page.width+padL, height:page.height+padT+padB};
@@ -143,23 +133,6 @@ export function buildLeaf(front, back, w, h, maxStrips) {
 export async function turnLeaf(direction, update, duration=840) {
   const spread=document.querySelector("#spread"), left=document.querySelector("#leaf"), right=document.querySelector("#facing");
   if(isReducedMotion()){update();return;}
-  if(isLowPerf()){
-    const forward=direction>0, departing=forward?left:right;
-    const copy=snapshot(departing);copy.className="paper motion-paper";
-    const wrap=layer("quick-turn-layer");
-    Object.assign(wrap.style,{left:departing.offsetLeft+"px",top:departing.offsetTop+"px",width:departing.offsetWidth+"px",height:departing.offsetHeight+"px"});
-    wrap.append(copy);
-    update();
-    spread.append(wrap);
-    try{
-      const anim=wrap.animate(
-        [{transform:"translate3d(0,0,0)",opacity:1},{transform:"translate3d("+(forward?"18%":"-18%")+",0,0)",opacity:0}],
-        {duration:230,easing:"cubic-bezier(.22,.8,.28,1)"}
-      );
-      await anim.finished.catch(()=>{});
-    }finally{wrap.remove();}
-    return;
-  }
   const frontBefore=snapshot(left), backBefore=snapshot(right);
   update();
   const forward=direction>0, w=left.offsetWidth, h=left.offsetHeight;
@@ -188,7 +161,7 @@ export async function turnLeaf(direction, update, duration=840) {
 // on the right, kept there until the first leaf lands on it. Each leaf is {front, back} paper elements.
 export async function riffleLeaves(leaves, cover, {gaps, durations, shouldStop = () => false}) {
   const spread=document.querySelector("#spread"), left=document.querySelector("#leaf"), right=document.querySelector("#facing");
-  if(isReducedMotion()||isLowPerf()||!leaves.length)return;
+  if(isReducedMotion()||!leaves.length)return;
   const w=left.offsetWidth, h=left.offsetHeight, top=left.offsetTop, hinge=left.offsetLeft+w;
   const fixed=layer("stationary-paper");cover.className="paper motion-paper";
   Object.assign(fixed.style,{left:right.offsetLeft+"px",top:top+"px",width:right.offsetWidth+"px",height:h+"px"});
@@ -197,7 +170,7 @@ export async function riffleLeaves(leaves, cover, {gaps, durations, shouldStop =
   const waiting=layer("stationary-paper");const first=snapshot(leaves[0].front);first.className="paper motion-paper";
   Object.assign(waiting.style,{left:left.offsetLeft+"px",top:top+"px",width:w+"px",height:h+"px"});waiting.append(first);
   const shadow=layer("leaf-shadow");Object.assign(shadow.style,{left:hinge+"px",width:w+"px",opacity:"0"});spread.append(fixed,waiting,shadow);
-  const count=matchMedia("(max-width:720px)").matches?6:11;
+  const count=isLowPerf()?4:matchMedia("(max-width:720px)").matches?6:11;
   // A leaf is built just before the leaf above it lifts (it lies flat underneath until then), and removed once
   // the next leaf has landed on it, so the phone never holds every copied page at once.
   const flying=[],built=new Set();
