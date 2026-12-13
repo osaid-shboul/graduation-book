@@ -19,6 +19,7 @@ function snapshot(node) {
 }
 function frames(duration, render) {
   return new Promise(resolve => {
+    render(0);
     let start = 0;
     const monitor = createFrameMonitor();
     function tick(now) {
@@ -39,58 +40,71 @@ export function captureLanding() {
 }
 export async function moveCover(landing, closing = false) {
   if (isReducedMotion()) return;
-  const spread = document.querySelector("#spread"), leaf = document.querySelector("#leaf");
-  const page = leaf.getBoundingClientRect(), from = landing.rect, sp=getComputedStyle(spread);
-  const padT=parseFloat(sp.paddingTop)||0, padB=parseFloat(sp.paddingBottom)||0, padL=parseFloat(sp.paddingLeft)||0, padR=parseFloat(sp.paddingRight)||0;
-  const target = {left:page.left-padL, top:page.top-padT, width:page.width+padL, height:page.height+padT+padB};
+  const spread = document.querySelector("#spread"), leaf = document.querySelector("#leaf"), facing = document.querySelector("#facing");
+  const spreadRect = spread.getBoundingClientRect(), leafRect = leaf.getBoundingClientRect(), facingRect = facing.getBoundingClientRect();
+  const from = landing.rect, sp = getComputedStyle(spread);
+  const padT = parseFloat(sp.paddingTop) || 0, padB = parseFloat(sp.paddingBottom) || 0;
+  const padL = parseFloat(sp.paddingLeft) || 0, padR = parseFloat(sp.paddingRight) || 0;
+  const leftW = Math.max(1, leafRect.right - spreadRect.left);
+  const rightW = Math.max(1, spreadRect.right - facingRect.left);
+  const target = {left: spreadRect.left, top: spreadRect.top, width: leftW, height: spreadRect.height};
   const stage = layer("travelling-book bound-volume"), bed = layer("travel-bed"), board = layer("swing-board");
   const outside = layer("board-front"), inside = layer("board-back");
   const bedShade = layer("bed-shade"), insideShade = layer("board-shade");
-  const innerPaper = snapshot(document.querySelector("#facing"));
+  const innerPaper = snapshot(facing);
   innerPaper.classList.add("motion-paper"); innerPaper.classList.remove("has-invite","editable");
   const resting = snapshot(leaf); resting.classList.add("motion-paper"); resting.classList.remove("has-invite","editable");
-  // The moving book is the cover board, the same size as one half of the open spread's cloth, so the
-  // pages sit inside the boards from the first frame (no loose page that only joins the cover at the end).
-  const place=(paper,l,r)=>{paper.style.cssText+=";inset:auto;width:auto;height:auto;top:"+padT+"px;bottom:"+padB+"px;left:"+l+"px;right:"+r+"px";};
-  place(resting,padL,0); place(innerPaper,0,padR);
-  resting.style.borderRadius="2px 0 0 2px"; innerPaper.style.borderRadius="0 2px 2px 0";
-  outside.append(landing.cover); inside.append(innerPaper,insideShade); board.append(outside,inside);bed.append(resting,bedShade); stage.append(layer("binding-depth"),layer("book-ribbon"),bed,board);
-  for (const v of ["--lt","--rt"]) stage.style.setProperty(v, spread.style.getPropertyValue(v)||"0px");
-  Object.assign(stage.style,{width:target.width+"px",height:target.height+"px",left:target.left+"px",top:target.top+"px"});
+  // Match exact outer corner radius and page insets of #spread so the handoff is pixel-identical.
+  const radL = sp.borderTopLeftRadius || "9px", radR = sp.borderTopRightRadius || "9px";
+  bed.style.borderRadius = radL + " 0 0 " + radL;
+  inside.style.borderRadius = "0 " + radR + " " + radR + " 0";
+  // Position .board-back so when .swing-board rotates 180deg around its right hinge (the spine),
+  // .board-back's left edge locks to the exact spine (0px gap) and its right edge matches spreadRect.right.
+  Object.assign(inside.style, {left: (leftW - rightW) + "px", right: "auto", width: rightW + "px"});
+  const place = (paper, l, r) => {paper.style.cssText += ";inset:auto;width:auto;height:auto;top:" + padT + "px;bottom:" + padB + "px;left:" + l + "px;right:" + r + "px";};
+  place(resting, padL, 0); place(innerPaper, 0, padR);
+  resting.style.borderRadius = "2px 0 0 2px"; innerPaper.style.borderRadius = "0 2px 2px 0";
+  outside.append(landing.cover); inside.append(innerPaper, insideShade); board.append(outside, inside); bed.append(resting, bedShade); stage.append(layer("binding-depth"), layer("book-ribbon"), bed, board);
+  for (const v of ["--lt","--rt"]) stage.style.setProperty(v, spread.style.getPropertyValue(v) || "0px");
+  Object.assign(stage.style, {width: target.width + "px", height: target.height + "px", left: target.left + "px", top: target.top + "px"});
   const text = landing.copy, textRect = landing.copyRect;
   text.classList.add("travelling-copy");
-  Object.assign(text.style,{left:textRect.left+"px",top:textRect.top+"px",width:textRect.width+"px",margin:0});
-  document.body.append(stage,text); document.body.classList.add("in-book-motion");
-  const reader=document.querySelector("#reader");
-  let left=target.left,top=target.top;
+  Object.assign(text.style, {left: textRect.left + "px", top: textRect.top + "px", width: textRect.width + "px", margin: 0});
+  document.body.append(stage, text); document.body.classList.add("in-book-motion");
+  const reader = document.querySelector("#reader");
+  let left = target.left, top = target.top;
   // Re-measure only if the viewport actually moves during the transition.
-  const reposition=()=>{
-    const live=leaf.getBoundingClientRect();
-    left=live.left-padL;top=live.top-padT;
-    stage.style.left=left+"px";stage.style.top=top+"px";
+  const reposition = () => {
+    const live = spread.getBoundingClientRect();
+    left = live.left; top = live.top;
+    stage.style.left = left + "px"; stage.style.top = top + "px";
   };
-  window.addEventListener("scroll",reposition,{passive:true});
-  window.addEventListener("resize",reposition);
-  const sx=from.width/target.width, sy=from.height/target.height;
+  window.addEventListener("scroll", reposition, {passive: true});
+  window.addEventListener("resize", reposition);
+  const sx = from.width / target.width, sy = from.height / target.height;
   try {
-    await frames(1180, raw => {
-      const t = closing ? 1-raw : raw, travel = ease(limit(t/.82)), swing=ease(limit((t-.06)/.76));
-      const remaining=1-travel;
+    await frames(1120, raw => {
+      const t = closing ? 1 - raw : raw, travel = ease(limit(t / .82)), swing = ease(limit((t - .06) / .76));
+      const remaining = 1 - travel;
       // follow the open spread if the page moves under us (scrollbar, scroll), so it lands exactly on it
-      const sxNow=from.left+from.width/2-left-target.width/2, syNow=from.top+from.height/2-top-target.height/2;
-      stage.style.transform="translate3d("+(sxNow*remaining).toFixed(2)+"px,"+(syNow*remaining).toFixed(2)+"px,0) scale("+(1+(sx-1)*remaining).toFixed(4)+","+(1+(sy-1)*remaining).toFixed(4)+")";
-      stage.style.setProperty("--project",String(Math.max(0,1-travel*1.04)));
-      board.style.transform="translate3d("+((padL-padR)*swing).toFixed(2)+"px,0,0) rotateY("+(179.97*swing).toFixed(2)+"deg)";
-      insideShade.style.opacity=(.16*(1-swing)).toFixed(3);
-      bedShade.style.opacity=(.33*Math.sin(Math.PI*swing)).toFixed(3);
-      spread.style.opacity=String(ease(limit((t-.84)/.1)));
-      stage.style.opacity=String(1-ease(limit((t-.94)/.06)));
-      text.style.opacity=String(1-ease(limit(t/.32)));
-      reader.style.setProperty("--controls",String(ease(limit((t-.66)/.34))));
+      const sxNow = from.left + from.width / 2 - left - target.width / 2, syNow = from.top + from.height / 2 - top - target.height / 2;
+      stage.style.transform = remaining < 0.0005
+        ? "none"
+        : "translate3d(" + (sxNow * remaining).toFixed(2) + "px," + (syNow * remaining).toFixed(2) + "px,0) scale(" + (1 + (sx - 1) * remaining).toFixed(4) + "," + (1 + (sy - 1) * remaining).toFixed(4) + ")";
+      stage.style.setProperty("--project", String(Math.max(0, 1 - travel * 1.04)));
+      // Pure rotation around the locked spine hinge (right center) -> zero center gap at every angle.
+      board.style.transform = "rotateY(" + (180 * swing).toFixed(2) + "deg)";
+      stage.style.perspective = swing >= 0.999 ? "none" : "";
+      insideShade.style.opacity = (.16 * (1 - swing)).toFixed(3);
+      bedShade.style.opacity = (.33 * Math.sin(Math.PI * swing)).toFixed(3);
+      spread.style.opacity = String(ease(limit((t - .84) / .1)));
+      stage.style.opacity = String(1 - ease(limit((t - .94) / .06)));
+      text.style.opacity = String(1 - ease(limit(t / .32)));
+      reader.style.setProperty("--controls", String(ease(limit((t - .66) / .34))));
     });
   } finally {
-    window.removeEventListener("scroll",reposition);window.removeEventListener("resize",reposition);
-    stage.remove();text.remove();spread.style.opacity="";document.body.classList.remove("in-book-motion");
+    window.removeEventListener("scroll", reposition); window.removeEventListener("resize", reposition);
+    stage.remove(); text.remove(); spread.style.opacity = ""; document.body.classList.remove("in-book-motion");
     document.querySelector("#reader").style.removeProperty("--controls");
   }
 }

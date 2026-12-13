@@ -24,7 +24,7 @@ dialog{border:1px solid #d9c9b3;background:#fffaf1;color:var(--ink);border-radiu
 /* the page never changes width when a scrollbar comes and goes (the book used to shift sideways after opening) */
 html{scrollbar-gutter:stable}
 /* desktop: the open book fits the window height, so opening it never adds a page scrollbar */
-@media(min-width:721px){#reader{max-width:min(980px,max(520px,calc((100svh - 332px) * 1.645)))}}
+@media(min-width:721px){#reader{max-width:min(980px,max(560px,calc((100svh - 332px) * 1.645)))}.reader-top{flex-wrap:nowrap;gap:8px}.reader-top .reader-actions{flex-wrap:nowrap;gap:6px}#page-label{flex:1 1 auto;min-width:0;text-align:center;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#close-book,.zoom-out,.reader-pill{min-height:38px;padding:6px 12px;font-size:.85rem}.sound-toggle{width:38px;height:38px;padding:0}.reader-top #my-pages,.reader-top #add{min-height:38px;padding:6px 13px;font-size:.85rem;white-space:nowrap}}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
