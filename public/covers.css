@@ -1,7 +1,5 @@
 /* ===== Materials: finer book cloth, pebbled leather and fibrous paper ===== */
 .hardbook{background-image:linear-gradient(110deg,#fff2,transparent 23%,#0001 80%),url("/assets/materials/cloth-linen.webp");background-blend-mode:normal,soft-light;background-size:auto,100% auto}
-.hardbook.linenMount{background:linear-gradient(90deg,#0000 92%,#18101736 94%,#fff1 96%,#0000),radial-gradient(110% 80% at 25% 15%,#ffffff1c,transparent 60%),url("/assets/materials/cloth-linen.webp") 0 0/100% auto,var(--cloth);background-blend-mode:normal,normal,soft-light,normal}
-.hardbook.jordanBand{background-image:linear-gradient(90deg,#fff1,transparent 44%,#1a07142b),url("/assets/materials/cloth-linen.webp");background-size:auto,100% auto;background-blend-mode:normal,soft-light}
 .paper{background-color:#fbf4e4;background-image:linear-gradient(270deg,#bda17a40,transparent 9%),url("/assets/materials/paper-fibre.webp");background-blend-mode:normal,soft-light;background-size:auto,260px}
 .facing{background-image:linear-gradient(90deg,#a98f6c50,transparent 13%),url("/assets/materials/paper-fibre.webp");background-size:auto,260px}
 @media(min-width:721px){.spread .leaf{background-image:linear-gradient(270deg,#74593d5c,transparent 8%,#fff3 20%,transparent 55%),url("/assets/materials/paper-fibre.webp");background-size:auto,auto,auto,auto,260px}.spread .facing{background-image:linear-gradient(90deg,#6e543b66,transparent 11%,#fff4 23%,transparent 60%),url("/assets/materials/paper-fibre.webp");background-size:auto,auto,auto,auto,260px}}
@@ -12,81 +10,179 @@ body[data-scene="plain"],.mini-stage[data-scene="plain"]{background-color:var(--
 body[data-scene="plain"]{background-attachment:fixed}
 .swatch{box-shadow:inset 0 0 0 1px #ffffff55,0 1px 2px #2b1c1c30}
 
-/* ===== Foil stamping (gold / silver / rose / ivory) ===== */
-.hardbook,[data-foil]{--f1:#8a6420;--f2:#f3dc98;--f3:#c79a45}
-[data-foil="silver"]{--f1:#6f737b;--f2:#f6f7f9;--f3:#a9adb5}
-[data-foil="rose"]{--f1:#93564a;--f2:#f8d5c6;--f3:#c08875}
-[data-foil="ivory"]{--f1:#c4b597;--f2:#fffbf2;--f3:#e3d6bb}
-.hardbook:not(.printBoard):not(.tatreez):not(.silk) :is(.cover-title,.cover-name){background:linear-gradient(100deg,var(--f1) 0%,var(--f2) 27%,var(--f3) 45%,var(--f2) 63%,var(--f1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .3cqw .25cqw #0008)}
-.cover-emblem{display:none;position:absolute;z-index:3;aspect-ratio:4/3;background:linear-gradient(110deg,var(--f1),var(--f2) 35%,var(--f3) 55%,var(--f2) 70%,var(--f1));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M32 3 1 17l31 13.6L58 19v13.5h3.4V17.2z'/%3E%3Cpath d='M13 25.5V36c0 5.2 8.5 9.5 19 9.5s19-4.3 19-9.5V25.5L32 34z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M32 3 1 17l31 13.6L58 19v13.5h3.4V17.2z'/%3E%3Cpath d='M13 25.5V36c0 5.2 8.5 9.5 19 9.5s19-4.3 19-9.5V25.5L32 34z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 .3cqw .2cqw #0007)}
+/* ===== Photorealistic Foil Stamping (5-stop anisotropic gold / silver / rose / ivory) ===== */
+.hardbook,[data-foil]{--f1:#7c5616;--f2:#e7c675;--f3:#fff1be;--f4:#b98932}
+[data-foil="silver"]{--f1:#626770;--f2:#d6dae0;--f3:#ffffff;--f4:#9499a3}
+[data-foil="rose"]{--f1:#7e4439;--f2:#eab9a6;--f3:#ffe8dc;--f4:#b97561}
+[data-foil="ivory"]{--f1:#b5a486;--f2:#f4ead6;--f3:#fffdf7;--f4:#d8c8ab}
 
-/* ===== Graduate name on the cover ===== */
-.cover-name{position:absolute;z-index:3;left:8%;right:10%;text-align:center;font-size:var(--name-size,6cqw);line-height:1.45;overflow-wrap:anywhere;color:#f3e2b4;pointer-events:none}
-.hardbook[data-name-place="coverBottom"] .cover-name{bottom:5.5%}
-.hardbook[data-name-place="coverTop"] .cover-name{top:5%}
-.hardbook.stripe .cover-name{left:48%;right:9%}
-.hardbook.palestineMat[data-name-place="coverBottom"] .cover-name{bottom:7%}
-.hardbook.linenMount[data-name-place="coverBottom"] .cover-name{bottom:9%}
-.hardbook.linenMount[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:20%}
-.hardbook.printBoard .cover-name{color:#4a3529;text-align:start;left:6%;right:12%}
-.hardbook.printBoard[data-name-place="coverBottom"] .cover-name{bottom:4%}
-.hardbook.printBoard[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:15%}
-.hardbook.printBoard[data-name-place="coverTop"] .cover-name{color:#fff7e4;filter:drop-shadow(0 .3cqw .4cqw #000b)}
-.hardbook.tatreez .cover-name{color:#513d32}.hardbook.tatreez[data-name-place="coverBottom"] .cover-name{bottom:24%}
-.hardbook.silk .cover-name{color:#573b28;text-shadow:0 1px 0 #fffff0}
-.hardbook.jordanBand .cover-name{right:26%;left:5%}.hardbook.jordanBand[data-name-place="coverBottom"] .cover-name{bottom:7%}
-.hardbook:is(.velvet,.silk,.palestineMat)[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:19%}
-.hardbook:is(.frame,.arch,.jordan,.palestine,.stripe)[data-name-place="coverTop"] .cover-title{top:auto;bottom:6%}
-.hardbook:is(.frame,.arch)[data-name-place="coverTop"] .cover-photo{top:22%;bottom:22%}
+/* Burnished high-contrast foil tokens for light archival linen & matte ivory boards */
+.hardbook:is(.quarterBound,.printBoard,.tatreez){--f1:#6c4912;--f2:#c2943b;--f3:#e4be6b;--f4:#875e1b}
+.hardbook:is(.quarterBound,.printBoard,.tatreez)[data-foil="silver"]{--f1:#3f454f;--f2:#838a96;--f3:#adb4bf;--f4:#535a66}
+.hardbook:is(.quarterBound,.printBoard,.tatreez)[data-foil="rose"]{--f1:#71362d;--f2:#b97563;--f3:#da9c8b;--f4:#87463a}
+.hardbook:is(.quarterBound,.printBoard,.tatreez)[data-foil="ivory"]{--f1:color-mix(in srgb,var(--cloth) 76%,#160c0e);--f2:color-mix(in srgb,var(--cloth) 58%,#362226);--f3:color-mix(in srgb,var(--cloth) 48%,#52393d);--f4:color-mix(in srgb,var(--cloth) 74%,#1a0e10)}
 
-/* ===== صورة كاملة: full-bleed photo, soft-touch finish, foil title ===== */
+.hardbook :is(.cover-title,.cover-name){background-image:linear-gradient(108deg,var(--f1) 0%,var(--f2) 22%,var(--f3) 36%,var(--f4) 52%,var(--f2) 68%,var(--f3) 78%,var(--f1) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none;padding-block:.22em;margin-block:-.22em;filter:drop-shadow(0 .24cqw .14cqw rgba(10,4,6,.68))}
+.hardbook:is(.quarterBound,.printBoard,.tatreez) :is(.cover-title,.cover-name){filter:drop-shadow(0 1px 0 rgba(255,252,244,.65))}
+.hardbook:is(.full,.fullFrame) :is(.cover-title,.cover-name){filter:drop-shadow(0 .28cqw .32cqw rgba(0,0,0,.82)) drop-shadow(0 0 1.8cqw rgba(0,0,0,.55))}
+
+.cover-emblem{display:none;position:absolute;z-index:3;aspect-ratio:4/3;background:linear-gradient(112deg,var(--f1),var(--f2) 28%,var(--f3) 44%,var(--f4) 60%,var(--f2) 78%,var(--f1));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M32 3 1 17l31 13.6L58 19v13.5h3.4V17.2z'/%3E%3Cpath d='M13 25.5V36c0 5.2 8.5 9.5 19 9.5s19-4.3 19-9.5V25.5L32 34z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M32 3 1 17l31 13.6L58 19v13.5h3.4V17.2z'/%3E%3Cpath d='M13 25.5V36c0 5.2 8.5 9.5 19 9.5s19-4.3 19-9.5V25.5L32 34z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 .24cqw .16cqw rgba(10,4,6,.62))}
+
+/* ===== Clean Reset & Unified RTL French Groove for Rebuilt Heirloom Covers ===== */
+.hardbook:where(:not(.full):not(.fullFrame)){background-color:var(--cloth);background-image:radial-gradient(108% 76% at 22% 16%,rgba(255,250,242,.18) 0%,transparent 58%),linear-gradient(142deg,rgba(255,252,245,.07) 0%,transparent 42%,rgba(12,5,8,.24) 100%),url("/assets/materials/cloth-linen.webp");background-size:100% 100%,100% 100%,62% auto;background-blend-mode:normal,normal,soft-light;box-shadow:inset 0 0 0 1px rgba(255,250,240,.14),0 2px 3px rgba(24,10,12,.45)}
+.hardbook:where(:not(.full):not(.fullFrame))::before{content:none}
+.hardbook:where(:not(.full):not(.fullFrame)) .cover-photo{border:0;outline:0;box-shadow:none;border-radius:1cqw;background-position:center 28%;overflow:hidden;z-index:2}
+.hardbook:where(:not(.full):not(.fullFrame)) .cover-photo::before,.hardbook:where(:not(.full):not(.fullFrame)) .cover-photo::after{display:none;content:none;clip-path:none;transform:none;width:auto;height:auto;aspect-ratio:auto}
+.hardbook:where(:not(.full):not(.fullFrame)) span.foil{display:none;inset:auto;border:0;outline:0;background:none;box-shadow:none;pointer-events:none;z-index:2}
+.hardbook:where(:not(.full):not(.fullFrame)) .cover-title{inset:auto 13% auto 7%;text-align:center;line-height:1.25;font-weight:700;z-index:3}
+.hardbook:where(:not(.full):not(.fullFrame)) .cover-name{inset:auto 13% auto 7%;text-align:center;line-height:1.4;font-weight:700;z-index:3}
+
+/* Unified RTL French groove (pressed hinge crease at ~8.6% from right spine) + 4-edge board bevel */
+.bound-volume .hardbook:where(:not(.full):not(.fullFrame))::after{display:block;content:"";position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:5;pointer-events:none;background:linear-gradient(90deg,transparent 0% 89.2%,rgba(16,8,12,.08) 90.0%,rgba(12,5,10,.44) 91.4%,rgba(12,5,10,.36) 92.1%,rgba(255,250,242,.30) 93.0%,rgba(255,250,242,.08) 94.4%,rgba(16,8,12,.04) 96.4%,rgba(10,4,8,.38) 100%);box-shadow:inset 0 1px 0 rgba(255,252,244,.34),inset 1px 0 0 rgba(255,252,244,.22),inset 0 -1.5px 1px rgba(14,6,8,.42),inset -1px 0 1px rgba(14,6,8,.30)}
+.bound-volume:before{box-shadow:-1px 2px 2px rgba(22,10,14,.32)}
+.binding-depth:after{box-shadow:inset 0 3px 4px -1px rgba(32,18,12,.42),inset -5px 0 6px -3px #5a463252,inset 4px 0 4px -3px #5a46323d}
+
+/* ===== Graduate name defaults ===== */
+.cover-name{position:absolute;z-index:3;left:8%;right:12%;text-align:center;font-size:var(--name-size,6cqw);line-height:1.45;overflow-wrap:anywhere;pointer-events:none}
+.hardbook[data-name-place="coverBottom"] .cover-name{bottom:6.5%}
+.hardbook[data-name-place="coverTop"] .cover-name{top:5.5%}
+
+/* ===== 1. صورة كاملة (KEPT + micro-polished) ===== */
 .hardbook.full{background:#140f12}
 .hardbook.full .cover-photo{inset:0;outline:0;border:0;box-shadow:none;background-position:center 30%}
 .hardbook.full .cover-photo:before{display:none}
-.hardbook.full .cover-photo:after,.hardbook.full:not(:has(.cover-title)):has(.cover-name) .cover-photo:after{display:block;content:"";position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;clip-path:none;transform:none;
- background:linear-gradient(to top,color-mix(in srgb,var(--cloth) 62%,#09050a) 0%,color-mix(in srgb,var(--cloth) 40%,#0000) 24%,#0000 50%),linear-gradient(to bottom,#00000047,#0000 22%),radial-gradient(130% 95% at 50% 40%,#0000 55%,#0000004d)}
+.hardbook.full .cover-photo:after,.hardbook.full:not(:has(.cover-title)):has(.cover-name) .cover-photo:after{display:block;content:"";position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;clip-path:none;transform:none;background:linear-gradient(to top,color-mix(in srgb,var(--cloth) 62%,#09050a) 0%,color-mix(in srgb,var(--cloth) 40%,#0000) 24%,#0000 50%),linear-gradient(to bottom,#00000047,#0000 22%),radial-gradient(130% 95% at 50% 40%,#0000 55%,#0000004d)}
 .hardbook.full[data-name-place="coverTop"] .cover-photo:after{background:linear-gradient(to bottom,color-mix(in srgb,var(--cloth) 55%,#09050a) 0%,#0000 30%),linear-gradient(to top,color-mix(in srgb,var(--cloth) 60%,#09050a) 0%,#0000 38%),radial-gradient(130% 95% at 50% 45%,#0000 55%,#0000004d)}
-.hardbook:is(.full,.fullFrame,.leather,.linenFoil) span.foil{display:block!important}
-.hardbook.full .foil{inset:0;border:0;outline:0;box-shadow:inset 0 0 0 .5cqw #ffffff10,inset 0 0 7cqw #0000004d;background:url("/assets/materials/paper-fibre.webp") 0 0/140px;mix-blend-mode:soft-light;opacity:.7;z-index:2;pointer-events:none}
+.hardbook:is(.full,.fullFrame,.linenMount,.leather,.linenFoil) span.foil{display:block!important}
+.hardbook.full .foil{inset:0;border:0;outline:0;box-shadow:inset 0 0 0 .5cqw #ffffff14,inset 0 0 7cqw #0000004d;background:url("/assets/materials/paper-fibre.webp") 0 0/140px;mix-blend-mode:soft-light;opacity:.48;z-index:2;pointer-events:none}
 .hardbook.full .cover-title{top:auto;bottom:13%;left:7%;right:9%;line-height:1.2}
 .hardbook.full[data-name-place="coverBottom"] .cover-title{bottom:19%}
-.hardbook.full .cover-title:after,.hardbook.fullFrame .cover-title:after{content:"";display:block;width:26%;height:.35cqw;margin:2.2cqw auto 0;background:linear-gradient(90deg,#0000,var(--f2),#0000)}
+.hardbook.full .cover-title:after,.hardbook.fullFrame .cover-title:after{content:"";display:block;width:26%;height:.35cqw;margin:2.2cqw auto 0;background:linear-gradient(90deg,#0000,var(--f3),#0000)}
 .hardbook.full[data-name-place="coverBottom"] .cover-name{bottom:6%}
 
-/* ===== صورة كاملة بإطار: same photo, a foil hairline frame inset like a mount ===== */
+/* ===== 2. صورة كاملة بإطار (KEPT + clears RTL French groove) ===== */
 .hardbook.fullFrame{background:#140f12}
 .hardbook.fullFrame .cover-photo{inset:0;outline:0;border:0;box-shadow:none;background-position:center 30%}
 .hardbook.fullFrame .cover-photo:before{display:none}
-.hardbook.fullFrame .cover-photo:after{content:"";position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;clip-path:none;transform:none;background:linear-gradient(to top,#0b070ae0 0%,#0b070a80 26%,#0000 52%),linear-gradient(to bottom,#0000004d,#0000 25%)}
-.hardbook.fullFrame .foil{inset:4.5% 6.5% 4.5% 4.5%;border:.32cqw solid var(--f3);outline:.18cqw solid color-mix(in srgb,var(--f2) 70%,transparent);outline-offset:-1.5cqw;background:none;box-shadow:0 0 1.2cqw #0006;z-index:3}
-.hardbook.fullFrame .cover-title{top:auto;bottom:14%;left:11%;right:13%;line-height:1.2}
+.hardbook.fullFrame .cover-photo:after{display:block;content:"";position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;clip-path:none;transform:none;background:linear-gradient(to top,#0b070ae0 0%,#0b070a80 26%,#0000 52%),linear-gradient(to bottom,#0000004d,#0000 25%)}
+.hardbook.fullFrame[data-name-place="coverTop"] .cover-photo:after{background:linear-gradient(to bottom,#0b070acc 0%,#0000 30%),linear-gradient(to top,#0b070ae0 0%,#0b070a80 26%,#0000 52%)}
+.hardbook.fullFrame .foil{inset:4.5% 8.2% 4.5% 4.5%;border:.32cqw solid var(--f2);outline:.18cqw solid color-mix(in srgb,var(--f3) 74%,transparent);outline-offset:-1.5cqw;background:none;box-shadow:0 0 1.2cqw rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.22);z-index:3}
+.hardbook.fullFrame .cover-title{top:auto;bottom:14%;left:10%;right:14%;line-height:1.2}
 .hardbook.fullFrame[data-name-place="coverBottom"] .cover-title{bottom:20%}
-.hardbook.fullFrame[data-name-place="coverBottom"] .cover-name{bottom:9%}
-.hardbook.fullFrame[data-name-place="coverTop"] .cover-name{top:9%}
+.hardbook.fullFrame[data-name-place="coverBottom"] .cover-name{bottom:8.5%;left:10%;right:14%}
+.hardbook.fullFrame[data-name-place="coverTop"] .cover-name{top:9%;left:10%;right:14%}
 
-/* ===== جلد ونافذة صورة: pebbled leather, stitched edge, debossed photo window ===== */
-.hardbook.leather{background-color:var(--cloth);background-image:radial-gradient(120% 90% at 28% 18%,#ffffff26,#0000 60%),radial-gradient(100% 80% at 82% 100%,#00000070,#0000 70%),url("/assets/materials/leather-grain.webp");background-size:auto,auto,130% auto;background-blend-mode:normal,normal,overlay}
-.hardbook.leather span.foil{inset:3.4% 7.6% 3.4% 3.8%;border:.42cqw dashed color-mix(in srgb,var(--f2) 50%,transparent);outline:0;background:none;box-shadow:none;border-radius:1.6cqw;z-index:2}
-.hardbook.leather .cover-photo{inset:17% 23% 37% 19%;border-radius:1.2cqw;outline:0;border:0;box-shadow:0 0 0 .55cqw color-mix(in srgb,var(--cloth) 65%,#000),0 0 0 .95cqw color-mix(in srgb,var(--f3) 75%,transparent),inset 0 .7cqw 1.6cqw #000b}
-.hardbook.leather .cover-photo:before,.hardbook.leather .cover-photo:after{display:none}
-.hardbook.leather .cover-emblem{display:block;top:6.5%;left:50%;width:12%;transform:translateX(-58%)}
+/* ===== 3. كتان بنافذة غائرة (Artifact Uprising / MILK Recessed Linen Cameo) ===== */
+.hardbook.linenMount .cover-photo{inset:14% 21% 36% 16%;border-radius:1cqw;box-shadow:-.42cqw -.42cqw .55cqw rgba(8,3,6,.54),.42cqw .52cqw .42cqw rgba(255,250,240,.24),0 0 0 .7cqw color-mix(in srgb,var(--cloth) 62%,#080305),-.22cqw -.22cqw 0 .85cqw rgba(6,2,5,.4),.22cqw .26cqw 0 .85cqw rgba(255,248,236,.16)}
+.hardbook.linenMount .cover-photo::before{display:block;content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(0,0,0,.10) 0%,transparent 40%,rgba(255,250,242,.06) 100%);box-shadow:inset 1.05cqw 1.25cqw 1.45cqw -.2cqw rgba(6,2,5,.76),inset .38cqw .42cqw .32cqw rgba(6,2,5,.58),inset -.32cqw -.32cqw .5cqw rgba(255,250,240,.14),inset 0 0 0 1px rgba(8,4,6,.42)}
+.hardbook.linenMount span.foil{inset:11.6% 18.4% 33.6% 13.4%;border-radius:1.4cqw;border:max(1px,.24cqw) solid color-mix(in srgb,var(--cloth) 55%,#060204);box-shadow:0 1px 0 rgba(255,250,240,.16),inset 0 1px 1px rgba(6,2,4,.5);z-index:1}
+.hardbook.linenMount .cover-title{bottom:19%}
+.hardbook.linenMount[data-name-place="coverBottom"] .cover-name{bottom:8.5%}
+.hardbook.linenMount[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:20.5%}
+.hardbook.linenMount[data-name-place="coverTop"] .cover-name{top:6%}
+.hardbook.linenMount[data-name-place="coverTop"] .cover-photo{top:20.5%;bottom:30.5%}
+.hardbook.linenMount[data-name-place="coverTop"] span.foil{top:18.1%;bottom:28.1%}
+.hardbook.linenMount[data-name-place="coverTop"] .cover-title{bottom:13.5%}
+.hardbook.linenMount:not(:has(.cover-title)):not([data-name-place="coverBottom"]) .cover-photo{bottom:21%}
+.hardbook.linenMount:not(:has(.cover-title)):not([data-name-place="coverBottom"]) span.foil{bottom:18.6%}
+
+/* ===== 4. جلد فاخر محفور (Smythson Full-Grain Leather + Blind-Tooled Fillet + Spine Hubs) ===== */
+.hardbook.leather{background-color:var(--cloth);background-image:radial-gradient(95% 70% at 24% 16%,rgba(255,250,242,.24) 0%,rgba(255,250,242,.06) 36%,transparent 62%),linear-gradient(138deg,rgba(255,248,236,.10) 0%,transparent 32%,rgba(8,3,6,.12) 72%,rgba(6,2,5,.36) 100%),radial-gradient(135% 110% at 50% 45%,transparent 56%,rgba(8,3,6,.32) 100%),url("/assets/materials/leather-grain.webp");background-size:100% 100%,100% 100%,100% 100%,82% auto;background-blend-mode:normal,normal,normal,overlay}
+.hardbook.leather::before{content:"";position:absolute;inset:0 0 0 92.5%;z-index:4;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 14%,rgba(255,250,240,.18) 14% 15.2%,rgba(6,2,5,.38) 15.2% 16.6%,transparent 16.6% 24%)}
+.hardbook.leather span.foil{inset:4.6% 11.4% 4.6% 5.2%;border-radius:1.4cqw;border:max(1px,.28cqw) solid color-mix(in srgb,var(--cloth) 52%,#050204);outline:max(1px,.16cqw) solid color-mix(in srgb,var(--f2) 48%,transparent);outline-offset:-1.2cqw;box-shadow:0 1px 0 rgba(255,250,240,.18),inset 0 1px 1.5px rgba(6,2,4,.58);z-index:2}
+.hardbook.leather .cover-emblem{display:block;top:7.2%;left:47%;width:9.5%;transform:translateX(-50%)}
+.hardbook.leather .cover-photo{inset:17.5% 24.5% 36.5% 19.5%;border-radius:1.4cqw;box-shadow:-.45cqw -.45cqw .6cqw rgba(8,3,6,.62),.45cqw .55cqw .45cqw rgba(255,250,240,.24),0 0 0 .75cqw color-mix(in srgb,var(--cloth) 54%,#060204),0 0 0 1.05cqw color-mix(in srgb,var(--f2) 78%,transparent),-.25cqw -.25cqw 0 1.15cqw rgba(6,2,5,.48),.25cqw .3cqw 0 1.15cqw rgba(255,248,236,.15)}
+.hardbook.leather .cover-photo::before{display:block;content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(0,0,0,.12) 0%,transparent 42%,rgba(255,250,242,.06) 100%);box-shadow:inset 1.15cqw 1.35cqw 1.55cqw -.2cqw rgba(6,2,5,.82),inset .4cqw .45cqw .35cqw rgba(6,2,5,.64),inset -.35cqw -.35cqw .55cqw rgba(255,250,240,.16),inset 0 0 0 1px rgba(8,4,6,.48)}
+.hardbook.leather .cover-title{bottom:19.5%;left:9%;right:15%}
+.hardbook.leather[data-name-place="coverBottom"] .cover-name{bottom:8.2%;left:9%;right:15%}
+.hardbook.leather[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:20.5%}
 .hardbook.leather[data-name-place="coverTop"] .cover-emblem{display:none}
-.hardbook.leather[data-name-place="coverTop"] .cover-name{top:6%}
-.hardbook.leather .cover-title{top:auto;bottom:21%;left:9%;right:13%;line-height:1.2}
-.hardbook.leather[data-name-place="coverBottom"] .cover-name{bottom:8%}
-.hardbook.leather:not(:has(.cover-title)) .cover-photo{bottom:30%}
+.hardbook.leather[data-name-place="coverTop"] .cover-name{top:7%;left:9%;right:15%}
+.hardbook.leather[data-name-place="coverTop"] .cover-photo{top:20%;bottom:32%}
+.hardbook.leather[data-name-place="coverTop"] .cover-title{bottom:14.5%}
+.hardbook.leather:not(:has(.cover-title)):not([data-name-place="coverBottom"]) .cover-photo{bottom:23%}
 
-/* ===== كتان بختم ذهبي: no photo, pure material with a foil stamp ===== */
-.hardbook.linenFoil .cover-photo{display:none}
-.hardbook.linenFoil{background-image:radial-gradient(120% 90% at 30% 20%,#ffffff1f,#0000 60%),linear-gradient(90deg,#0000 91%,#18101730 93.5%,#fff1 95.5%,#0000),url("/assets/materials/cloth-linen.webp");background-size:auto,auto,100% auto;background-blend-mode:normal,normal,soft-light}
-.hardbook.linenFoil span.foil{inset:8% 12% 8% 8%;border:.3cqw solid var(--f3);outline:.15cqw solid color-mix(in srgb,var(--f2) 60%,transparent);outline-offset:-1.4cqw;background:none;box-shadow:none;z-index:2}
-.hardbook.linenFoil .cover-emblem{display:block;top:24%;left:50%;width:20%;transform:translateX(-60%)}
-.hardbook.linenFoil .cover-title{top:43%;left:14%;right:18%;line-height:1.3}
-.hardbook.linenFoil .cover-name{top:auto;bottom:21%;left:14%;right:18%}
-.hardbook.linenFoil[data-name-place="coverTop"] .cover-name{top:13%;bottom:auto}
-.hardbook.linenFoil[data-name-place="coverTop"] .cover-emblem{top:30%}
-.hardbook.linenFoil[data-name-place="coverTop"] .cover-title{top:52%}
-.hardbook.linenFoil:not(:has(.cover-title))[data-name-place="coverBottom"] .cover-name{bottom:auto;top:48%}
+/* ===== 5. نصف جلد وكتان (European Quarter-Bound Leather Spine + Archival Flax Linen + Tipped-In Plate) ===== */
+.hardbook.quarterBound{background-color:#e8decb;background-image:radial-gradient(108% 76% at 20% 16%,rgba(255,253,248,.42) 0%,transparent 58%),linear-gradient(142deg,rgba(255,252,245,.12) 0%,transparent 46%,rgba(74,56,38,.18) 100%),url("/assets/materials/cloth-linen.webp");background-size:100% 100%,100% 100%,68% auto;background-blend-mode:normal,normal,soft-light}
+.hardbook.quarterBound::before{content:"";position:absolute;inset:0 0 0 74%;z-index:1;pointer-events:none;background-color:var(--cloth);background-image:linear-gradient(90deg,transparent 0% 5.5%,rgba(8,3,6,.55) 5.5% 7.0%,var(--f2) 7.0% 8.8%,rgba(8,3,6,.34) 8.8% 9.8%,transparent 9.8%),linear-gradient(150deg,rgba(255,250,240,.20) 0%,transparent 45%,rgba(8,3,6,.32) 100%),url("/assets/materials/leather-grain.webp");background-size:100% 100%,100% 100%,320% auto;background-blend-mode:normal,normal,overlay;box-shadow:inset 1px 0 0 rgba(255,250,240,.28),-1px 0 0 rgba(8,3,6,.52),-.65cqw 0 .9cqw rgba(10,4,8,.22)}
+.hardbook.quarterBound .cover-photo{inset:14% 33.5% 36% 11.5%;border-radius:.4cqw;border:max(1px,.95cqw) solid #f7f1e5;box-shadow:.32cqw .48cqw .45cqw rgba(24,14,10,.46),.95cqw 1.35cqw 2cqw -.2cqw rgba(24,14,10,.26),0 0 0 1px rgba(120,98,74,.28)}
+.hardbook.quarterBound .cover-photo::before{display:block;content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(128deg,rgba(255,255,252,.14),transparent 38%,rgba(0,0,0,.05));box-shadow:inset 1px 1px 0 rgba(255,255,255,.55)}
+.hardbook.quarterBound .cover-title{left:7%;right:29%;bottom:19%}
+.hardbook.quarterBound[data-name-place="coverBottom"] .cover-name{left:7%;right:29%;bottom:8.5%}
+.hardbook.quarterBound[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:20.5%}
+.hardbook.quarterBound[data-name-place="coverTop"] .cover-name{left:7%;right:29%;top:6.5%}
+.hardbook.quarterBound[data-name-place="coverTop"] .cover-photo{top:19.5%;bottom:31%}
+.hardbook.quarterBound[data-name-place="coverTop"] .cover-title{bottom:13.5%}
+.hardbook.quarterBound:not(:has(.cover-title)):not([data-name-place="coverBottom"]) .cover-photo{bottom:21%}
+
+/* ===== 6. إصدار فني بغلاف جزئي (Artifact Uprising Exposed Linen Spine + Matte Ivory Partial Dust Jacket) ===== */
+.hardbook.printBoard{background-color:#f5efe3;background-image:radial-gradient(110% 80% at 22% 14%,rgba(255,255,252,.5) 0%,transparent 60%),linear-gradient(148deg,transparent 52%,rgba(92,74,54,.12) 100%),url("/assets/materials/paper-fibre.webp");background-size:100% 100%,100% 100%,150px;background-blend-mode:normal,normal,soft-light}
+.hardbook.printBoard::before{content:"";position:absolute;inset:0 0 0 84.5%;z-index:2;pointer-events:none;background-color:var(--cloth);background-image:linear-gradient(145deg,rgba(255,250,242,.16),transparent 45%,rgba(10,4,8,.28)),url("/assets/materials/cloth-linen.webp");background-size:100% 100%,420% auto;background-blend-mode:normal,soft-light;box-shadow:inset 1px 0 0 rgba(255,250,240,.22),-1.5px 0 3px rgba(26,14,10,.26)}
+.hardbook.printBoard .cover-photo{inset:5.5% 20.5% 32.5% 5.5%;border-radius:.35cqw;box-shadow:0 0 0 1px rgba(72,56,42,.18),0 .45cqw .85cqw rgba(28,18,12,.14)}
+.hardbook.printBoard .cover-photo::before{display:block;content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(132deg,rgba(255,255,252,.1),transparent 40%)}
+.hardbook.printBoard .cover-title{left:6%;right:20.5%;bottom:13.5%;text-align:start;line-height:1.2}
+.hardbook.printBoard .cover-title::before{content:"";display:block;width:28%;height:max(1px,.26cqw);margin:0 0 2.4cqw auto;background:linear-gradient(90deg,transparent,var(--f2),var(--f1))}
+.hardbook.printBoard[data-name-place="coverBottom"] .cover-name{left:6%;right:20.5%;bottom:5.5%;text-align:start}
+.hardbook.printBoard[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:15.5%}
+.hardbook.printBoard[data-name-place="coverTop"] .cover-name{left:6%;right:20.5%;top:5%;text-align:start}
+.hardbook.printBoard[data-name-place="coverTop"] .cover-photo{top:16%;bottom:24.5%}
+.hardbook.printBoard[data-name-place="coverTop"] .cover-title{bottom:9%}
+.hardbook.printBoard:not(:has(.cover-title)):not([data-name-place="coverBottom"]) .cover-photo{bottom:10%}
+
+/* ===== 7. مخمل ملكي فاخر (Taut Italian Plush Velvet — Reacts to ALL cloth colors + Beveled Museum Mat) ===== */
+.hardbook.velvet{background-color:var(--cloth);background-image:radial-gradient(92% 76% at 20% 14%,rgba(255,250,242,.26) 0%,rgba(255,248,236,.07) 36%,transparent 64%),radial-gradient(88% 72% at 80% 88%,rgba(255,246,232,.11) 0%,transparent 52%),radial-gradient(115% 95% at 50% 48%,rgba(0,0,0,.18) 0%,rgba(6,2,5,.40) 100%),url("/assets/materials/paper-fibre.webp");background-size:100% 100%,100% 100%,100% 100%,110px;background-blend-mode:normal,normal,normal,soft-light}
+.hardbook.velvet .cover-photo{inset:15% 22.5% 35.5% 17.5%;border-radius:38% 38% 1.2cqw 1.2cqw;box-shadow:-.38cqw -.38cqw .55cqw rgba(6,2,5,.58),.38cqw .46cqw .42cqw rgba(255,250,240,.22),0 0 0 1.45cqw #f3ead8,0 0 0 1.85cqw color-mix(in srgb,var(--f2) 82%,transparent),0 .7cqw 1.6cqw rgba(6,2,5,.48)}
+.hardbook.velvet .cover-photo::before{display:block;content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset .75cqw .9cqw 1.05cqw -.15cqw rgba(8,4,6,.62),inset 0 0 0 1px rgba(10,5,8,.34)}
+.hardbook.velvet .cover-title{bottom:18.5%}
+.hardbook.velvet[data-name-place="coverBottom"] .cover-name{bottom:7.5%}
+.hardbook.velvet[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:19.5%}
+.hardbook.velvet[data-name-place="coverTop"] .cover-name{top:5.5%}
+.hardbook.velvet[data-name-place="coverTop"] .cover-photo{top:20.5%;bottom:30.5%}
+.hardbook.velvet[data-name-place="coverTop"] .cover-title{bottom:13.5%}
+.hardbook.velvet:not(:has(.cover-title)):not([data-name-place="coverBottom"]) .cover-photo{bottom:20%}
+
+/* ===== 8. كتان بختم فاخر (Pure Foil-Stamped Buckram — Blind-Debossed Central Panel, No Photo) ===== */
+.hardbook.linenFoil .cover-photo{display:none!important}
+.hardbook.linenFoil span.foil{inset:8.5% 15.5% 8.5% 9.5%;border-radius:1.2cqw;background:rgba(8,3,6,.10);border:max(1px,.26cqw) solid color-mix(in srgb,var(--f2) 72%,transparent);box-shadow:inset .6cqw .75cqw 1cqw rgba(6,2,5,.42),inset -.35cqw -.35cqw .55cqw rgba(255,250,240,.15),0 1px 0 rgba(255,250,240,.14);z-index:2}
+.hardbook.linenFoil .cover-emblem{display:block;top:24%;left:47%;width:13%;transform:translateX(-50%)}
+.hardbook.linenFoil .cover-title{top:44%;bottom:auto;left:13%;right:19%}
+.hardbook.linenFoil .cover-name{top:auto;bottom:21%;left:13%;right:19%}
+.hardbook.linenFoil[data-name-place="coverTop"] .cover-name{top:14%;bottom:auto}
+.hardbook.linenFoil[data-name-place="coverTop"] .cover-emblem{top:31%}
+.hardbook.linenFoil[data-name-place="coverTop"] .cover-title{top:53%}
+.hardbook.linenFoil:not(:has(.cover-title))[data-name-place="coverBottom"] .cover-name{bottom:auto;top:50%}
+
+/* ===== 9 & 10. تراث الشماغ الأردني & تراث الكوفية الفلسطينية (Quarter-Bound Heritage Weave Spine + Cloth Board) ===== */
+.hardbook:is(.jordanBand,.palestineBand)::before{content:"";position:absolute;inset:0 0 0 76.5%;z-index:1;pointer-events:none;background-color:#261a1b;background-image:linear-gradient(90deg,transparent 0% 5.5%,rgba(8,3,6,.56) 5.5% 7.2%,var(--f2) 7.2% 9.0%,rgba(8,3,6,.36) 9.0% 10.2%,transparent 10.2%),linear-gradient(152deg,rgba(255,250,242,.16),transparent 45%,rgba(10,4,8,.34)),var(--heritage-weave);background-size:100% 100%,100% 100%,145% auto;background-blend-mode:normal,normal,normal;box-shadow:inset 1px 0 0 rgba(255,250,240,.24),-1px 0 0 rgba(8,3,6,.5),-.65cqw 0 .95cqw rgba(10,4,8,.28)}
+.hardbook.jordanBand{--heritage-weave:url("/assets/materials/jordan-weave.webp")}
+.hardbook.palestineBand{--heritage-weave:url("/assets/materials/palestine-weave.webp")}
+.hardbook:is(.jordanBand,.palestineBand) .cover-photo{inset:13.5% 32% 35.5% 10.5%;border-radius:.4cqw;border:max(1px,.95cqw) solid #f6efe2;box-shadow:.32cqw .48cqw .45cqw rgba(16,8,10,.52),.95cqw 1.35cqw 2cqw -.2cqw rgba(14,7,10,.34)}
+.hardbook:is(.jordanBand,.palestineBand) .cover-photo::before{display:block;content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(128deg,rgba(255,255,252,.14),transparent 38%,rgba(0,0,0,.05));box-shadow:inset 1px 1px 0 rgba(255,255,255,.55)}
+.hardbook:is(.jordanBand,.palestineBand) .cover-title{left:6.5%;right:28%;bottom:18.5%}
+.hardbook:is(.jordanBand,.palestineBand)[data-name-place="coverBottom"] .cover-name{left:6.5%;right:28%;bottom:8%}
+.hardbook:is(.jordanBand,.palestineBand)[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:20%}
+.hardbook:is(.jordanBand,.palestineBand)[data-name-place="coverTop"] .cover-name{left:6.5%;right:28%;top:6%}
+.hardbook:is(.jordanBand,.palestineBand)[data-name-place="coverTop"] .cover-photo{top:19%;bottom:30.5%}
+.hardbook:is(.jordanBand,.palestineBand)[data-name-place="coverTop"] .cover-title{bottom:13%}
+.hardbook:is(.jordanBand,.palestineBand):not(:has(.cover-title)):not([data-name-place="coverBottom"]) .cover-photo{bottom:20.5%}
+
+/* ===== 11. تطريز فلسطيني على كتان (Quarter-Bound Cloth Spine + Authentic Flax Tatreez Board + Tipped-In Print) ===== */
+.hardbook.tatreez{background-color:#ded0b7;background-image:linear-gradient(145deg,rgba(255,252,245,.20) 0%,transparent 48%,rgba(48,34,20,.14) 100%),url("/assets/materials/tatreez-linen.webp");background-size:100% 100%,cover;background-position:center,center bottom;background-repeat:no-repeat;background-blend-mode:normal,normal}
+.hardbook.tatreez::before{content:"";position:absolute;inset:0 0 0 85%;z-index:1;pointer-events:none;background-color:var(--cloth);background-image:linear-gradient(90deg,transparent 0% 8%,rgba(8,3,6,.5) 8% 10.5%,var(--f2) 10.5% 13.5%,rgba(8,3,6,.32) 13.5% 15.5%,transparent 15.5%),linear-gradient(148deg,rgba(255,250,242,.18),transparent 46%,rgba(10,4,8,.30)),url("/assets/materials/cloth-linen.webp");background-size:100% 100%,100% 100%,420% auto;background-blend-mode:normal,normal,soft-light;box-shadow:inset 1px 0 0 rgba(255,250,240,.22),-1px 0 0 rgba(8,3,6,.45),-.55cqw 0 .8cqw rgba(16,10,8,.22)}
+.hardbook.tatreez .cover-photo{inset:9.5% 26% 45% 12.5%;border-radius:.4cqw;border:max(1px,1.05cqw) solid #fbf4e6;box-shadow:.32cqw .48cqw .45cqw rgba(28,18,10,.42),.9cqw 1.3cqw 1.9cqw -.2cqw rgba(28,18,10,.24),0 0 0 1px rgba(120,96,68,.24)}
+.hardbook.tatreez .cover-photo::before{display:block;content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(128deg,rgba(255,255,252,.14),transparent 38%,rgba(0,0,0,.05));box-shadow:inset 1px 1px 0 rgba(255,255,255,.55)}
+.hardbook.tatreez .cover-title{left:7%;right:21%;bottom:32%}
+.hardbook.tatreez[data-name-place="coverBottom"] .cover-name{left:7%;right:21%;bottom:24%}
+.hardbook.tatreez[data-name-place="coverBottom"]:has(.cover-title) .cover-title{bottom:33.5%}
+.hardbook.tatreez[data-name-place="coverTop"] .cover-name{left:7%;right:21%;top:5%}
+.hardbook.tatreez[data-name-place="coverTop"] .cover-photo{top:16%;bottom:41%}
+.hardbook.tatreez[data-name-place="coverTop"] .cover-title{bottom:27.5%}
+.hardbook.tatreez:not(:has(.cover-title)):not([data-name-place="coverBottom"]) .cover-photo{bottom:30%}
+
+/* ===== Weak-Device & Thumbnail GPU Guardrails ===== */
+.cover-catalog .hardbook :is(.cover-title,.cover-name,.cover-emblem),html[data-perf="low"] .hardbook :is(.cover-title,.cover-name,.cover-emblem){filter:none}
+.cover-catalog .hardbook::after{box-shadow:none}
+html[data-perf="low"] .hardbook:not(.full):not(.fullFrame){background-blend-mode:normal}
 
 /* ===== Name off the cover: above the headline, or as a brass plate under the book ===== */
 .landing-name{margin:0 0 4px;font-size:clamp(2rem,3.6vw,3.3rem);line-height:1.5;color:var(--copy-ink,var(--accent));overflow-wrap:anywhere}
@@ -180,18 +276,24 @@ body[data-scene="tatreezBand"],.mini-stage[data-scene="tatreezBand"]{background-
 body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"]),.mini-stage:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"]){background:#efe6da var(--scene-image) center/cover no-repeat}
 body[data-scene="gradNight"],.mini-stage[data-scene="gradNight"]{background:#0e1830 var(--scene-image) center top/cover no-repeat}
 body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="tatreezBand"],[data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="gradNight"]){background-attachment:fixed}
-[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(36px,8vh,86px);--copy-start:20%}
-[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-drop:clamp(32px,7vh,76px);--copy-start:20%}
-[data-scene="emeraldGold"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(32px,7vh,76px);--copy-start:20%}
+[data-scene="jordanFlag"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(56px,11vh,112px);--copy-start:clamp(112px,21vw,310px)}
+[data-scene="palestineFlag"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-drop:clamp(34px,7vh,76px);--copy-start:clamp(96px,17.5vw,260px)}
+[data-scene="twoFlags"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(14px,3vh,38px);--copy-start:clamp(132px,23vw,340px)}
+[data-scene="gradCapDesk"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-drop:clamp(30px,6.5vh,70px);--copy-start:clamp(92px,16vw,245px)}
+[data-scene="damaskRose"]{--copy-font:"Grad Ruqaa","Grad Amiri",serif;--copy-lh:1.44;--copy-drop:clamp(50px,10vh,102px);--copy-start:clamp(108px,19vw,285px)}
+[data-scene="emeraldGold"]{--copy-font:"Grad Rakkas","Grad Amiri",serif;--copy-weight:400;--copy-drop:clamp(36px,7.5vh,78px);--copy-start:clamp(98px,17.5vw,260px)}
+[data-scene="whiteCoat"]{--copy-font:"Grad Cairo","Grad Messiri",sans-serif;--copy-drop:clamp(16px,3.8vh,46px);--copy-start:clamp(124px,22vw,320px)}
+[data-scene="archBlueprint"]{--copy-font:"Grad Kufi","Grad Cairo",sans-serif;--copy-lh:1.28;--copy-drop:clamp(34px,7vh,74px);--copy-start:clamp(136px,24vw,355px)}
 [data-scene="tatreezBand"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(80px,13vh,130px);--copy-start:6%}
 [data-scene="marbleGold"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-start:6%;--copy-drop:10px}
 [data-scene="petra"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-start:6%;--copy-drop:10px}
 [data-scene="oliveWood"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-start:6%;--copy-drop:10px}
 [data-scene="gradNight"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-start:6%;--copy-drop:30px}
+body[data-scene] .hero-copy h1{font-weight:var(--copy-weight,700);line-height:var(--copy-lh,1.25)}
 @media(min-width:721px){
  body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
  body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .book-button{width:min(335px,28vw)}
- body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero-copy{margin-left:clamp(76px,14vw,240px)}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero-copy{margin-left:var(--copy-start,clamp(76px,14vw,240px))}
  body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero-copy h1{font-size:clamp(2.55rem,4.4vw,4.65rem)}
 }
 body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero-copy:before{content:"";position:absolute;inset:-14% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#f8efe4b8 28%,#f8efe458 58%,transparent 75%)}

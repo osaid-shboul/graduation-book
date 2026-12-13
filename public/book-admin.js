@@ -139,7 +139,6 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
  }
 
  const designCard=([val,name])=>'<button type="button" data-design="'+val+'" aria-pressed="'+(draft.design===val)+'"><span class="bound-volume"><span class="binding-depth" aria-hidden="true"></span><span class="book-ribbon" aria-hidden="true"></span><span class="hardbook" aria-hidden="true"></span></span><span>'+name+'</span></button>';
- let expanded=false;
  function tones(){
   const selectedTone=draft.sceneTones?.[draft.scene]??0;
   return '<div class="swatches scene-tones">'+scenePalette(draft).map(([name,color],i)=>'<button type="button" class="swatch" data-tone="'+i+'" data-dark="'+isDarkHex(color)+'" title="'+name+'" aria-label="'+name+'" aria-pressed="'+(selectedTone===i)+'" style="background:'+color+'"></button>').join("")+'</div>';
@@ -157,14 +156,13 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
 
  function look(){
   visited.add(section);
-  const featured=new Set(["full","fullFrame","leather","linenFoil","linenMount","printBoard",draft.design]);
   const panes={
-   cover:card("تصميم الغلاف","",'<div class="cover-catalog">'+designs.filter(([k])=>featured.has(k)).map(designCard).join("")+'</div><details id="more-covers" '+(expanded?'open':'')+'><summary>باقي التصاميم</summary><div class="cover-catalog">'+designs.filter(([k])=>!featured.has(k)).map(designCard).join("")+'</div></details>')
+   cover:card("تصميم الغلاف","",'<div class="cover-catalog">'+designs.map(designCard).join("")+'</div>')
     +card("صورة الغلاف","",imageChooser("photo","اختَر صورة الغلاف",photoName))
-    +card("لون القماش","",swatches("cloth",fabrics))
-    +card("لون الختم","لون الكتابة الذهبية اللامعة على الغلاف.",chips("foil",foils,k=>'<i class="foil-dot" style="background:'+foilSwatch[k]+'"></i>')),
+    +card("لون القماش","",swatches("cloth",fabrics)),
    writing:card("عبارة الغلاف","اختيارية، بتنكتب على الغلاف نفسه.",'<input data-field="coverCaption" maxlength="50" aria-label="عبارة الغلاف" placeholder="مثلاً: دفعة ٢٠٢٦" value="'+esc(draft.coverCaption)+'"><div data-sample="cover">'+fontDrop("coverFont",draft.coverFont||"naskh",draft.coverCaption||"دفتر تخرّجي","الخط")+'</div>'+range("coverSize",5,11,draft.coverSize,"الحجم"))
     +card("اسم صاحب الدفتر","",'<input data-field="graduateName" maxlength="50" aria-label="اسم صاحب الدفتر" placeholder="مثلاً أُسيد الشبول" value="'+esc(draft.graduateName)+'"><p class="sub-label">وين يطلع؟</p>'+chips("namePlace",namePlaces)+'<div data-sample="name">'+fontDrop("nameFont",draft.nameFont||"nastaliq",draft.graduateName||"اسم الخرّيج","الخط")+'</div>'+range("nameSize",4,11,draft.nameSize||6,"الحجم"))
+    +card("لون الختم والكتابة","اللون المعدني لعبارة الغلاف والاسم (ذهبي، فضي، روز جولد، أو عاجي).",chips("foil",foils,k=>'<i class="foil-dot" style="background:'+foilSwatch[k]+'"></i>'))
     +card("اسم الدفتر","بيطلع بأعلى الصفحة وبأول صفحة داخل الدفتر.",'<input data-field="coverTitle" maxlength="35" aria-label="اسم الدفتر" value="'+esc(draft.coverTitle)+'">'),
    scene:card("خلفية الصفحة","",'<div class="scene-catalog">'+scenes.map(([val,name])=>'<button type="button" data-scene="'+val+'" aria-pressed="'+((draft.scene||"plain")===val)+'"><span class="scene-thumb" aria-hidden="true"></span>'+name+'</button>').join("")+'</div>')
     +card("تدرّج لوني","اختار لون، والخلفية بتصير تدرّج ناعم منه.",swatches("background",backgrounds))
@@ -238,7 +236,6 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
   });
 
   $("#tab").querySelectorAll(".font-drop input[type=radio]").forEach(r=>r.addEventListener("change",()=>{const d=r.closest(".font-drop");d.querySelector(".fd-current").dataset.font=r.value;d.open=false;}));
-  $("#more-covers").ontoggle=e=>{if(e.target.isConnected)expanded=e.target.open;};
   updatePreview();
   $("#tab").querySelectorAll("button[data-scene]").forEach(b=>b.onclick=()=>{draft.scene=b.dataset.scene;look();});
   $("#tab").querySelectorAll("[data-design]").forEach(b=>b.onclick=()=>{draft.design=b.dataset.design;look();});

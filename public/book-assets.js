@@ -1,11 +1,13 @@
-import {sceneImages,designImages,fontFiles,moneyParts,photoSrc} from "./book-config.js";
+import {sceneImages,designImages,sceneFonts,fontFiles,moneyParts,photoSrc,normalizeCoverDesign} from "./book-config.js";
 // Everything a saved copy needs to look exactly the same: stylesheets' pictures and fonts it really uses,
 // the cover and memory photos, and the coins, notes and stickers placed on its pages.
 export function neededAssets(data){
  const s=data.settings,urls=new Set();
  const used=new Set(["naskh","classic",s.coverFont||"naskh",s.nameFont||"nastaliq"]);
+ if(sceneFonts[s.scene])used.add(sceneFonts[s.scene]);
  for(const m of s.memories||[])used.add(m.quoteFont||"naskh");
- const pictures=new Set([...(sceneImages[s.scene]||[]),...(designImages[s.design]||[])]);
+ const design=normalizeCoverDesign(s.design);
+ const pictures=new Set([...(sceneImages[s.scene]||[]),...(designImages[design]||[])]);
  const optional=new Set([...Object.values(sceneImages).flat(),...Object.values(designImages).flat()]);
  const fonts=new Set();
  for(const p of data.pages)for(const i of p.items){

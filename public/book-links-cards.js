@@ -1,4 +1,4 @@
-import { defaults, designImages, fonts, photoSrc, sceneImages } from "./book-config.js";
+import { defaults, designImages, fonts, normalizeCoverDesign, photoSrc, sceneImages } from "./book-config.js";
 import { assetURL, scopedURL, visitorURL } from "./book-ui.js";
 
 export const CARD_STYLES = [
@@ -58,11 +58,22 @@ const FONT_METRICS = {
 };
 
 const FOILS = {
-  gold: { f1: "#8a6420", f2: "#f3dc98", f3: "#c79a45", line: "#c8a252", deep: "#8a6420", soft: "#ead28e" },
-  silver: { f1: "#6f737b", f2: "#f6f7f9", f3: "#a9adb5", line: "#a8aeb8", deep: "#585e68", soft: "#dde1e6" },
-  rose: { f1: "#93564a", f2: "#f8d5c6", f3: "#c08875", line: "#c68e7b", deep: "#885044", soft: "#efc7b6" },
-  ivory: { f1: "#b8a684", f2: "#fffbf2", f3: "#dfd0b0", line: "#cfc0a2", deep: "#7e6e53", soft: "#f2e6cf" }
+  gold: { f1: "#7c5616", f2: "#e7c675", f3: "#fff1be", f4: "#b98932", line: "#c8a252", deep: "#7c5616", soft: "#ead28e" },
+  silver: { f1: "#626770", f2: "#d6dae0", f3: "#ffffff", f4: "#9499a3", line: "#a8aeb8", deep: "#525864", soft: "#dde1e6" },
+  rose: { f1: "#7e4439", f2: "#eab9a6", f3: "#ffe8dc", f4: "#b97561", line: "#c68e7b", deep: "#7e4439", soft: "#efc7b6" },
+  ivory: { f1: "#b5a486", f2: "#f4ead6", f3: "#fffdf7", f4: "#d8c8ab", line: "#cfc0a2", deep: "#7e6e53", soft: "#f2e6cf" }
 };
+
+function makeBurnishedFoil(foilKey, cloth) {
+  if (foilKey === "silver") return { f1: "#3f454f", f2: "#838a96", f3: "#adb4bf", f4: "#535a66" };
+  if (foilKey === "rose") return { f1: "#71362d", f2: "#b97563", f3: "#da9c8b", f4: "#87463a" };
+  if (foilKey === "ivory") {
+    const dark = mixHex(cloth, "#160c0e", 0.24);
+    const mid = mixHex(cloth, "#362226", 0.42);
+    return { f1: dark, f2: mid, f3: mixHex(cloth, "#52393d", 0.52), f4: dark };
+  }
+  return { f1: "#6c4912", f2: "#c2943b", f3: "#e4be6b", f4: "#875e1b" };
+}
 
 const MESHES = {
   "#f4ece0": ["#fffaf1", "#efd9c4", "#d8c3a5"],
@@ -118,9 +129,11 @@ function mixHex(a, b, t) {
 function makeFoilGradient(ctx, x1, y1, x2, y2, foil) {
   const g = ctx.createLinearGradient(x1, y1, x2, y2);
   g.addColorStop(0, foil.f1);
-  g.addColorStop(0.28, foil.f2);
-  g.addColorStop(0.48, foil.f3);
+  g.addColorStop(0.22, foil.f2);
+  g.addColorStop(0.36, foil.f3);
+  g.addColorStop(0.52, foil.f4 || foil.f2);
   g.addColorStop(0.68, foil.f2);
+  g.addColorStop(0.78, foil.f3);
   g.addColorStop(1, foil.f1);
   return g;
 }
@@ -574,26 +587,166 @@ function drawBookCoverPhoto(ctx, photoImg, x, y, w, h, { arch = false, radius = 
   ctx.restore();
 }
 
-function drawClothBase(ctx, x, y, w, h, cloth, designImg) {
+function drawTiledTexture(ctx, img, x, y, w, h, tileW, blendMode, alpha) {
+  if (!img) return;
+  const iw = img.naturalWidth || img.width || 1;
+  const ih = img.naturalHeight || img.height || 1;
+  const tw = Math.max(48, Math.round(tileW));
+  const th = Math.max(48, Math.round((tw * ih) / iw));
+  ctx.save();
+  if ("filter" in ctx) ctx.filter = "none";
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.globalCompositeOperation = blendMode;
+  ctx.globalAlpha = alpha;
+  for (let ty = y; ty < y + h; ty += th) {
+    for (let tx = x; tx < x + w; tx += tw) {
+      ctx.drawImage(img, tx, ty, tw, th);
+    }
+  }
+  ctx.restore();
+}
+
+function drawClothBase(ctx, x, y, w, h, cloth, textureImg, mode = "linen") {
   ctx.fillStyle = cloth;
   ctx.fillRect(x, y, w, h);
-  if (designImg) {
-    ctx.save();
-    ctx.globalAlpha = 0.22;
-    drawImageCover(ctx, designImg, x, y, w, h, 0.5, 0.5);
-    ctx.restore();
+  if (mode === "leather") {
+    drawTiledTexture(ctx, textureImg, x, y, w, h, w * 0.82, "overlay", 0.56);
+    const sheen = ctx.createRadialGradient(x + w * 0.24, y + h * 0.16, 0, x + w * 0.24, y + h * 0.16, Math.max(w, h) * 0.85);
+    sheen.addColorStop(0, "rgba(255, 250, 242, 0.22)");
+    sheen.addColorStop(0.36, "rgba(255, 250, 242, 0.05)");
+    sheen.addColorStop(0.7, "rgba(0, 0, 0, 0)");
+    sheen.addColorStop(1, "rgba(6, 2, 5, 0.34)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(x, y, w, h);
+  } else if (mode === "velvet") {
+    drawTiledTexture(ctx, textureImg, x, y, w, h, w * 0.48, "soft-light", 0.45);
+    const v1 = ctx.createRadialGradient(x + w * 0.2, y + h * 0.14, 0, x + w * 0.2, y + h * 0.14, Math.max(w, h) * 0.78);
+    v1.addColorStop(0, "rgba(255, 250, 242, 0.25)");
+    v1.addColorStop(0.4, "rgba(255, 248, 236, 0.05)");
+    v1.addColorStop(1, "rgba(6, 2, 5, 0.34)");
+    ctx.fillStyle = v1;
+    ctx.fillRect(x, y, w, h);
+  } else {
+    drawTiledTexture(ctx, textureImg, x, y, w, h, w * 0.62, "soft-light", 0.7);
+    const sheen = ctx.createLinearGradient(x, y, x + w * 0.9, y + h * 0.85);
+    sheen.addColorStop(0, "rgba(255, 252, 245, 0.14)");
+    sheen.addColorStop(0.38, "rgba(255, 255, 255, 0)");
+    sheen.addColorStop(1, "rgba(12, 5, 8, 0.22)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(x, y, w, h);
   }
-  const sheen = ctx.createLinearGradient(x, y, x + w * 0.9, y + h * 0.8);
-  sheen.addColorStop(0, "rgba(255,255,255,0.14)");
-  sheen.addColorStop(0.32, "rgba(255,255,255,0)");
-  sheen.addColorStop(0.85, "rgba(0,0,0,0.16)");
+}
+
+function drawDebossedCameoWell(ctx, photoImg, px, py, pw, ph, { radius = 5, cloth, foilColor = null, arch = false, matColor = null }) {
+  const pathFn = (rx, ry, rw, rh, rad) => (arch ? archPath(ctx, rx, ry, rw, rh, rad) : roundRectPath(ctx, rx, ry, rw, rh, rad));
+  // Subtle bottom-right catch-light lip + compressed board collar
+  ctx.save();
+  ctx.fillStyle = "rgba(255, 250, 240, 0.22)";
+  pathFn(px + 2, py + 2.5, pw + 2, ph + 2, radius + 1);
+  ctx.fill();
+  ctx.fillStyle = matColor || mixHex(cloth, "#060204", 0.44);
+  pathFn(px - 4.5, py - 4.5, pw + 9, ph + 9, radius + 3);
+  ctx.fill();
+  if (foilColor) {
+    ctx.strokeStyle = foilColor;
+    ctx.lineWidth = Math.max(1.4, pw * 0.008);
+    pathFn(px - 6, py - 6, pw + 12, ph + 12, radius + 4);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { arch, radius, yAlign: 0.24, fallbackCloth: cloth });
+
+  // Inner carved wall cast shadows inside the aperture
+  ctx.save();
+  pathFn(px, py, pw, ph, radius);
+  ctx.clip();
+  const topSh = ctx.createLinearGradient(0, py, 0, py + Math.max(9, ph * 0.06));
+  topSh.addColorStop(0, "rgba(6, 2, 5, 0.72)");
+  topSh.addColorStop(1, "rgba(6, 2, 5, 0)");
+  ctx.fillStyle = topSh;
+  ctx.fillRect(px, py, pw, Math.max(10, ph * 0.065));
+  const leftSh = ctx.createLinearGradient(px, 0, px + Math.max(8, pw * 0.055), 0);
+  leftSh.addColorStop(0, "rgba(6, 2, 5, 0.62)");
+  leftSh.addColorStop(1, "rgba(6, 2, 5, 0)");
+  ctx.fillStyle = leftSh;
+  ctx.fillRect(px, py, Math.max(9, pw * 0.06), ph);
+  ctx.strokeStyle = "rgba(8, 4, 6, 0.45)";
+  ctx.lineWidth = 1.2;
+  pathFn(px + 0.5, py + 0.5, pw - 1, ph - 1, radius);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTippedInPlate(ctx, photoImg, px, py, pw, ph, { pad = 4.5, borderColor = "#f7f1e5", fallbackCloth = "#692736" }) {
+  ctx.save();
+  ctx.shadowColor = "rgba(18, 10, 8, 0.34)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetX = 4;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = borderColor;
+  roundRectPath(ctx, px - pad, py - pad, pw + pad * 2, ph + pad * 2, 2);
+  ctx.fill();
+  ctx.restore();
+
+  drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { radius: 1, yAlign: 0.24, fallbackCloth });
+
+  ctx.save();
+  const sheen = ctx.createLinearGradient(px, py, px + pw * 0.55, py + ph * 0.55);
+  sheen.addColorStop(0, "rgba(255, 255, 252, 0.14)");
+  sheen.addColorStop(0.45, "rgba(255, 255, 252, 0)");
   ctx.fillStyle = sheen;
-  ctx.fillRect(x, y, w, h);
+  ctx.fillRect(px, py, pw, ph);
+  ctx.restore();
+}
+
+function drawQuarterSpine(ctx, bx, by, bw, bh, splitFrac, { color, textureImg, textureMode = "leather", foilLine }) {
+  const sx = bx + bw * splitFrac;
+  const sw = bw * (1 - splitFrac);
+  // Soft step shadow cast onto left board
+  const stepG = ctx.createLinearGradient(sx - 6, 0, sx, 0);
+  stepG.addColorStop(0, "rgba(10, 4, 8, 0)");
+  stepG.addColorStop(1, "rgba(10, 4, 8, 0.28)");
+  ctx.fillStyle = stepG;
+  ctx.fillRect(sx - 6, by, 6, bh);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(sx, by, sw, bh);
+  ctx.clip();
+  if (textureMode === "weave" && textureImg) {
+    ctx.fillStyle = color;
+    ctx.fillRect(sx, by, sw, bh);
+    drawImageCover(ctx, textureImg, sx, by, sw, bh, 0.5, 0.5);
+    const shade = ctx.createLinearGradient(sx, by, sx + sw, by + bh);
+    shade.addColorStop(0, "rgba(255, 250, 242, 0.14)");
+    shade.addColorStop(0.5, "rgba(0, 0, 0, 0)");
+    shade.addColorStop(1, "rgba(10, 4, 8, 0.34)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(sx, by, sw, bh);
+  } else {
+    drawClothBase(ctx, sx, by, sw, bh, color, textureImg, textureMode);
+  }
+  ctx.restore();
+
+  // Skived seam crease + metallic foil fillet rule
+  ctx.fillStyle = "rgba(8, 3, 6, 0.52)";
+  ctx.fillRect(sx - 1, by, 1.4, bh);
+  ctx.fillStyle = "rgba(255, 250, 240, 0.24)";
+  ctx.fillRect(sx + 0.5, by, 1, bh);
+  if (foilLine) {
+    ctx.fillStyle = foilLine;
+    ctx.fillRect(sx + Math.max(3, bw * 0.015), by, Math.max(1.5, bw * 0.0042), bh);
+  }
 }
 
 // Realistic 3D RTL Arabic hardcover book mirroring covers.css + binding.css.
-function drawMiniHardbook(ctx, bx, by, bw, bh, cfg, theme, photoImg, designImg) {
-  const design = cfg.design || "full";
+function drawMiniHardbook(ctx, bx, by, bw, bh, cfg, theme, photoImg, designAssets) {
+  const design = normalizeCoverDesign(cfg.design);
+  const baseImg = designAssets?.baseImg || null;
+  const trimImg = designAssets?.trimImg || null;
   const depthX = Math.round(bw * 0.044);
   const depthY = Math.round(depthX * 0.92);
   const backCloth = mixHex(theme.cloth, "#090406", 0.26);
@@ -774,484 +927,365 @@ function drawMiniHardbook(ctx, bx, by, bw, bh, cfg, theme, photoImg, designImg) 
       });
     }
   } else if (design === "linenFoil") {
-    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, designImg);
-    // Double foil frame
-    ctx.strokeStyle = theme.foil.f3;
-    ctx.lineWidth = Math.max(1.5, bw * 0.0042);
-    roundRectPath(ctx, bx + bw * 0.08, by + bh * 0.08, bw * 0.8, bh * 0.84, 2);
-    ctx.stroke();
-    ctx.strokeStyle = rgba(theme.foil.f2, 0.62);
-    ctx.lineWidth = Math.max(1, bw * 0.0022);
-    roundRectPath(ctx, bx + bw * 0.096, by + bh * 0.096, bw * 0.768, bh * 0.808, 1);
+    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, baseImg, "linen");
+    // Blind-debossed sunken central panel + single hairline metallic border
+    const panX = bx + bw * 0.095;
+    const panY = by + bh * 0.085;
+    const panW = bw * 0.75;
+    const panH = bh * 0.83;
+    ctx.fillStyle = "rgba(8, 3, 6, 0.12)";
+    roundRectPath(ctx, panX, panY, panW, panH, 5);
+    ctx.fill();
+    ctx.strokeStyle = rgba(theme.foil.f2, 0.72);
+    ctx.lineWidth = Math.max(1.2, bw * 0.003);
+    roundRectPath(ctx, panX, panY, panW, panH, 5);
     ctx.stroke();
 
-    const cx = bx + bw * 0.48;
-    const emblemY = nameOnCover && namePlace === "coverTop" ? by + bh * 0.36 : by + bh * 0.3;
-    drawGradCap(ctx, cx, emblemY, bw * 0.22, foilTextFill, "rgba(0,0,0,0.45)");
+    const cx = bx + bw * 0.47;
+    const emblemY = nameOnCover && namePlace === "coverTop" ? by + bh * 0.35 : by + bh * 0.28;
+    drawGradCap(ctx, cx, emblemY, bw * 0.14, foilTextFill, "rgba(10,4,6,0.5)");
 
     if (displayCaption) {
-      const capY = nameOnCover && namePlace === "coverTop" ? by + bh * 0.58 : by + bh * 0.51;
+      const capY = nameOnCover && namePlace === "coverTop" ? by + bh * 0.58 : by + bh * 0.5;
       drawFittedText(ctx, displayCaption, cx, capY, {
-        maxWidth: bw * 0.68,
+        maxWidth: bw * 0.66,
         size: capFs,
         minSize: 16,
         maxLines: 2,
         fontKey: theme.coverFontKey,
         color: foilTextFill,
         shadowColor: textShadow,
-        shadowBlur: 6
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
     if (nameOnCover) {
       const ny = namePlace === "coverTop" ? by + bh * 0.18 : displayCaption ? by + bh * 0.74 : by + bh * 0.54;
       drawFittedText(ctx, gradName, cx, ny, {
-        maxWidth: bw * 0.68,
+        maxWidth: bw * 0.66,
         size: nmFs,
         minSize: 15,
         maxLines: 1,
         fontKey: theme.nameFontKey,
         color: foilTextFill,
         shadowColor: textShadow,
-        shadowBlur: 6
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
   } else if (design === "leather") {
-    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, designImg);
-    // Dashed stitched border
-    ctx.save();
-    ctx.setLineDash([7, 5]);
-    ctx.strokeStyle = rgba(theme.foil.f2, 0.55);
-    ctx.lineWidth = Math.max(1.6, bw * 0.0048);
-    roundRectPath(ctx, bx + bw * 0.038, by + bh * 0.034, bw * 0.886, bh * 0.932, 8);
+    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, baseImg, "leather");
+    // Blind-tooled frame + inner subtle metallic fillet (NO dashed border)
+    ctx.strokeStyle = mixHex(theme.cloth, "#050204", 0.48);
+    ctx.lineWidth = Math.max(1.4, bw * 0.0032);
+    roundRectPath(ctx, bx + bw * 0.052, by + bh * 0.046, bw * 0.834, bh * 0.908, 6);
     ctx.stroke();
-    ctx.restore();
+    ctx.strokeStyle = rgba(theme.foil.f2, 0.48);
+    ctx.lineWidth = Math.max(1, bw * 0.002);
+    roundRectPath(ctx, bx + bw * 0.064, by + bh * 0.058, bw * 0.81, bh * 0.884, 5);
+    ctx.stroke();
 
-    const cx = bx + bw * 0.48;
+    const cx = bx + bw * 0.47;
     if (!(nameOnCover && namePlace === "coverTop")) {
-      drawGradCap(ctx, cx, by + bh * 0.095, bw * 0.13, foilTextFill, "rgba(0,0,0,0.45)");
+      drawGradCap(ctx, cx, by + bh * 0.105, bw * 0.1, foilTextFill, "rgba(10,4,6,0.5)");
     }
-    // Debossed photo window
-    const px = bx + bw * 0.19;
-    const py = by + bh * 0.17;
-    const pw = bw * 0.58;
-    const ph = bh * (displayCaption ? 0.46 : 0.53);
-    ctx.save();
-    ctx.strokeStyle = rgba(theme.foil.f3, 0.8);
-    ctx.lineWidth = Math.max(2, bw * 0.008);
-    roundRectPath(ctx, px - 2, py - 2, pw + 4, ph + 4, 6);
-    ctx.stroke();
-    ctx.restore();
-    drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { radius: 5, yAlign: 0.24, fallbackCloth: theme.cloth });
-    ctx.strokeStyle = mixHex(theme.cloth, "#000000", 0.45);
-    ctx.lineWidth = 2.5;
-    roundRectPath(ctx, px, py, pw, ph, 5);
-    ctx.stroke();
+    const px = bx + bw * 0.195;
+    const py = by + bh * (nameOnCover && namePlace === "coverTop" ? 0.2 : 0.175);
+    const pw = bw * 0.56;
+    const ph = bh * (displayCaption || (nameOnCover && namePlace === "coverBottom") ? 0.46 : 0.59);
+    drawDebossedCameoWell(ctx, photoImg, px, py, pw, ph, {
+      radius: 6,
+      cloth: theme.cloth,
+      foilColor: rgba(theme.foil.f2, 0.78)
+    });
 
     if (displayCaption) {
-      drawFittedText(ctx, displayCaption, cx, by + bh * 0.74, {
-        maxWidth: bw * 0.76,
+      drawFittedText(ctx, displayCaption, cx, by + bh * (nameOnCover && namePlace === "coverTop" ? 0.82 : 0.75), {
+        maxWidth: bw * 0.74,
         size: capFs,
         minSize: 15,
         maxLines: 2,
         fontKey: theme.coverFontKey,
         color: foilTextFill,
         shadowColor: textShadow,
-        shadowBlur: 6
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
     if (nameOnCover) {
-      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.09 : by + bh * 0.88, {
-        maxWidth: bw * 0.76,
+      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.1 : by + bh * 0.88, {
+        maxWidth: bw * 0.74,
         size: nmFs,
         minSize: 14,
         maxLines: 1,
         fontKey: theme.nameFontKey,
         color: foilTextFill,
         shadowColor: textShadow,
-        shadowBlur: 6
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
+      });
+    }
+  } else if (design === "quarterBound") {
+    drawClothBase(ctx, bx, by, bw, bh, "#e8decb", baseImg, "linen");
+    const burnished = makeBurnishedFoil(cfg.foil, theme.cloth);
+    const burnishedFill = makeFoilGradient(ctx, bx + bw * 0.08, by + bh * 0.72, bx + bw * 0.7, by + bh * 0.86, burnished);
+    drawQuarterSpine(ctx, bx, by, bw, bh, 0.74, {
+      color: theme.cloth,
+      textureImg: trimImg,
+      textureMode: "leather",
+      foilLine: theme.foil.f2
+    });
+    const px = bx + bw * 0.115;
+    const py = by + bh * (nameOnCover && namePlace === "coverTop" ? 0.195 : 0.14);
+    const pw = bw * 0.55;
+    const ph = bh * (displayCaption || (nameOnCover && namePlace === "coverBottom") ? 0.5 : 0.65);
+    drawTippedInPlate(ctx, photoImg, px, py, pw, ph, { pad: 4.5, borderColor: "#f7f1e5", fallbackCloth: theme.cloth });
+
+    const cx = bx + bw * 0.39;
+    if (displayCaption) {
+      drawFittedText(ctx, displayCaption, cx, by + bh * (nameOnCover && namePlace === "coverTop" ? 0.83 : 0.76), {
+        maxWidth: bw * 0.62,
+        size: capFs * 0.94,
+        minSize: 15,
+        maxLines: 2,
+        fontKey: theme.coverFontKey,
+        color: burnishedFill
+      });
+    }
+    if (nameOnCover) {
+      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.095 : by + bh * 0.88, {
+        maxWidth: bw * 0.62,
+        size: nmFs * 0.94,
+        minSize: 14,
+        maxLines: 1,
+        fontKey: theme.nameFontKey,
+        color: burnishedFill
       });
     }
   } else if (design === "printBoard") {
-    ctx.fillStyle = "#f4ecdb";
-    ctx.fillRect(bx, by, bw, bh);
-    const photoBottomFrac = displayCaption || (nameOnCover && namePlace === "coverBottom") ? 0.72 : 0.91;
-    drawBookCoverPhoto(ctx, photoImg, bx, by, bw * 0.94, bh * photoBottomFrac, { radius: 0, yAlign: 0.25, fallbackCloth: theme.cloth });
-    // Right cloth spine band
-    ctx.fillStyle = theme.cloth;
-    ctx.fillRect(bx + bw * 0.94, by, bw * 0.06, bh);
+    // Exposed 15.5% colored linen spine + warm matte ivory partial dust jacket
+    drawClothBase(ctx, bx, by, bw, bh, "#f5efe3", baseImg, "linen");
+    const burnished = makeBurnishedFoil(cfg.foil, theme.cloth);
+    const burnishedFill = makeFoilGradient(ctx, bx + bw * 0.08, by + bh * 0.75, bx + bw * 0.78, by + bh * 0.9, burnished);
+    drawQuarterSpine(ctx, bx, by, bw, bh, 0.845, {
+      color: theme.cloth,
+      textureImg: trimImg,
+      textureMode: "linen",
+      foilLine: null
+    });
+    const px = bx + bw * 0.055;
+    const py = by + bh * (nameOnCover && namePlace === "coverTop" ? 0.16 : 0.055);
+    const pw = bw * 0.74;
+    const ph = bh * (displayCaption || (nameOnCover && namePlace === "coverBottom") ? 0.62 : 0.84);
+    drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { radius: 2, yAlign: 0.25, fallbackCloth: theme.cloth });
 
+    const rx = bx + bw * 0.79;
     if (displayCaption) {
-      const capY = nameOnCover && namePlace === "coverBottom" ? by + bh * 0.8 : by + bh * 0.86;
-      drawFittedText(ctx, displayCaption, bx + bw * 0.88, capY, {
-        maxWidth: bw * 0.8,
-        size: capFs * 0.95,
+      const capY = nameOnCover && namePlace === "coverBottom" ? by + bh * 0.8 : by + bh * 0.85;
+      ctx.fillStyle = burnished.f2;
+      ctx.fillRect(rx - bw * 0.22, capY - capFs * 0.9, bw * 0.22, Math.max(1.5, bw * 0.003));
+      drawFittedText(ctx, displayCaption, rx, capY, {
+        maxWidth: bw * 0.72,
+        size: capFs * 0.94,
         minSize: 15,
         maxLines: 1,
         align: "right",
         fontKey: theme.coverFontKey,
-        color: "#392b28"
+        color: burnishedFill
       });
     }
     if (nameOnCover) {
-      if (namePlace === "coverTop") {
-        drawFittedText(ctx, gradName, bx + bw * 0.47, by + bh * 0.09, {
-          maxWidth: bw * 0.8,
-          size: nmFs,
-          minSize: 14,
-          maxLines: 1,
-          fontKey: theme.nameFontKey,
-          color: "#fff7e4",
-          shadowColor: "rgba(0,0,0,0.72)",
-          shadowBlur: 8
-        });
-      } else {
-        drawFittedText(ctx, gradName, bx + bw * 0.88, by + bh * 0.91, {
-          maxWidth: bw * 0.8,
-          size: nmFs * 0.96,
-          minSize: 14,
-          maxLines: 1,
-          align: "right",
-          fontKey: theme.nameFontKey,
-          color: "#594236"
-        });
-      }
-    }
-  } else if (design === "tatreez") {
-    ctx.fillStyle = "#d9c3a0";
-    ctx.fillRect(bx, by, bw, bh);
-    if (designImg) {
-      ctx.drawImage(designImg, bx, by, bw, bh);
-    }
-    const px = bx + bw * 0.24;
-    const py = by + bh * 0.08;
-    const pw = bw * 0.49;
-    const ph = bh * (displayCaption ? 0.43 : 0.56);
-    ctx.save();
-    ctx.shadowColor = "rgba(72, 48, 25, 0.4)";
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 5;
-    ctx.fillStyle = "#fbf2df";
-    roundRectPath(ctx, px - 5, py - 5, pw + 10, ph + 10, 3);
-    ctx.fill();
-    ctx.restore();
-    drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { radius: 2, yAlign: 0.24, fallbackCloth: "#7d1626" });
-
-    const cx = bx + bw * 0.485;
-    if (displayCaption) {
-      drawFittedText(ctx, displayCaption, cx, by + bh * 0.61, {
-        maxWidth: bw * 0.8,
-        size: capFs * 0.92,
-        minSize: 15,
-        maxLines: 2,
-        fontKey: theme.coverFontKey,
-        color: "#572d2e"
-      });
-    }
-    if (nameOnCover) {
-      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.05 : by + bh * 0.72, {
-        maxWidth: bw * 0.78,
-        size: nmFs * 0.95,
+      drawFittedText(ctx, gradName, rx, namePlace === "coverTop" ? by + bh * 0.09 : by + bh * 0.91, {
+        maxWidth: bw * 0.72,
+        size: nmFs * 0.94,
         minSize: 14,
         maxLines: 1,
+        align: "right",
         fontKey: theme.nameFontKey,
-        color: "#513d32"
+        color: burnishedFill
       });
     }
-  } else if (design === "velvet" || design === "silk") {
-    const isVelvet = design === "velvet";
-    ctx.fillStyle = isVelvet ? "#101d35" : "#e1cda8";
-    ctx.fillRect(bx, by, bw, bh);
-    if (designImg) drawImageCover(ctx, designImg, bx, by, bw, bh, isVelvet ? 0.2 : 0.5, 0.4);
+  } else if (design === "velvet") {
+    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, baseImg, "velvet");
+    const px = bx + bw * 0.175;
+    const py = by + bh * (nameOnCover && namePlace === "coverTop" ? 0.205 : 0.15);
+    const pw = bw * 0.6;
+    const ph = bh * (displayCaption || (nameOnCover && namePlace === "coverBottom") ? 0.49 : 0.64);
+    drawDebossedCameoWell(ctx, photoImg, px, py, pw, ph, {
+      radius: 5,
+      arch: true,
+      cloth: theme.cloth,
+      matColor: "#f3ead8",
+      foilColor: rgba(theme.foil.f2, 0.82)
+    });
 
-    const px = bx + bw * (isVelvet ? 0.21 : 0.17);
-    const py = by + bh * (isVelvet ? 0.16 : 0.14);
-    const pw = bw * (isVelvet ? 0.58 : 0.66);
-    const ph = bh * (displayCaption ? 0.49 : 0.64);
-
-    ctx.save();
-    ctx.shadowColor = isVelvet ? "rgba(6, 9, 22, 0.6)" : "rgba(105, 78, 54, 0.34)";
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 5;
-    if (isVelvet) archPath(ctx, px - 4, py - 4, pw + 8, ph + 8, 5);
-    else roundRectPath(ctx, px - 5, py - 5, pw + 10, ph + 10, 3);
-    ctx.fillStyle = isVelvet ? "#cab47d" : "#fffaeb";
-    ctx.fill();
-    ctx.restore();
-
-    drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { arch: isVelvet, radius: 3, yAlign: 0.24, fallbackCloth: isVelvet ? "#101d35" : "#b89f78" });
-
-    const cx = bx + bw * 0.49;
-    const titleColor = isVelvet ? foilTextFill : "#573b28";
+    const cx = bx + bw * 0.475;
     if (displayCaption) {
-      const capY = nameOnCover && namePlace === "coverBottom" ? by + bh * 0.78 : by + bh * 0.82;
-      drawFittedText(ctx, displayCaption, cx, capY, {
-        maxWidth: bw * 0.78,
+      drawFittedText(ctx, displayCaption, cx, by + bh * (nameOnCover && namePlace === "coverBottom" ? 0.77 : 0.82), {
+        maxWidth: bw * 0.76,
         size: capFs,
         minSize: 15,
         maxLines: 2,
         fontKey: theme.coverFontKey,
-        color: titleColor,
-        shadowColor: isVelvet ? textShadow : "rgba(255,255,240,0.8)",
-        shadowBlur: isVelvet ? 6 : 2
+        color: foilTextFill,
+        shadowColor: textShadow,
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
     if (nameOnCover) {
-      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.08 : by + bh * 0.9, {
-        maxWidth: bw * 0.78,
+      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.09 : by + bh * 0.89, {
+        maxWidth: bw * 0.76,
         size: nmFs,
         minSize: 14,
         maxLines: 1,
         fontKey: theme.nameFontKey,
-        color: titleColor,
-        shadowColor: isVelvet ? textShadow : "rgba(255,255,240,0.8)",
-        shadowBlur: isVelvet ? 6 : 2
+        color: foilTextFill,
+        shadowColor: textShadow,
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
-  } else if (design === "jordanBand") {
-    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, null);
-    const bandX = bx + bw * 0.78;
-    ctx.save();
-    ctx.fillStyle = "#8a2232";
-    ctx.fillRect(bandX, by, bw * 0.22, bh);
-    if (designImg) drawImageCover(ctx, designImg, bandX, by, bw * 0.22, bh, 0.5, 0.5);
-    ctx.fillStyle = "#cfb8a3";
-    ctx.fillRect(bandX - 2.5, by, 2.5, bh);
-    ctx.restore();
+  } else if (design === "jordanBand" || design === "palestineBand") {
+    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, baseImg, "linen");
+    drawQuarterSpine(ctx, bx, by, bw, bh, 0.765, {
+      color: design === "jordanBand" ? "#8a2232" : "#242628",
+      textureImg: trimImg,
+      textureMode: "weave",
+      foilLine: theme.foil.f2
+    });
+    const px = bx + bw * 0.105;
+    const py = by + bh * (nameOnCover && namePlace === "coverTop" ? 0.19 : 0.135);
+    const pw = bw * 0.575;
+    const ph = bh * (displayCaption || (nameOnCover && namePlace === "coverBottom") ? 0.51 : 0.66);
+    drawTippedInPlate(ctx, photoImg, px, py, pw, ph, { pad: 4.5, borderColor: "#f6efe2", fallbackCloth: theme.cloth });
 
-    const px = bx + bw * 0.08;
-    const py = by + bh * 0.1;
-    const pw = bw * 0.64;
-    const ph = bh * (displayCaption ? 0.56 : 0.72);
-    ctx.save();
-    ctx.shadowColor = "rgba(30, 18, 23, 0.35)";
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 4;
-    ctx.fillStyle = "#f3ead7";
-    roundRectPath(ctx, px - 4, py - 4, pw + 8, ph + 8, 2);
-    ctx.fill();
-    ctx.restore();
-    drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { radius: 2, yAlign: 0.24, fallbackCloth: theme.cloth });
-
-    const cx = bx + bw * 0.4;
+    const cx = bx + bw * 0.39;
     if (displayCaption) {
-      drawFittedText(ctx, displayCaption, cx, by + bh * 0.78, {
-        maxWidth: bw * 0.66,
+      drawFittedText(ctx, displayCaption, cx, by + bh * (nameOnCover && namePlace === "coverTop" ? 0.83 : 0.77), {
+        maxWidth: bw * 0.64,
         size: capFs * 0.94,
         minSize: 15,
         maxLines: 2,
         fontKey: theme.coverFontKey,
         color: foilTextFill,
         shadowColor: textShadow,
-        shadowBlur: 5
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
     if (nameOnCover) {
-      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.06 : by + bh * 0.9, {
-        maxWidth: bw * 0.66,
+      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.09 : by + bh * 0.89, {
+        maxWidth: bw * 0.64,
         size: nmFs * 0.94,
         minSize: 14,
         maxLines: 1,
         fontKey: theme.nameFontKey,
         color: foilTextFill,
         shadowColor: textShadow,
-        shadowBlur: 5
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
-  } else if (design === "palestineMat") {
-    ctx.fillStyle = "#232527";
+  } else if (design === "tatreez") {
+    ctx.fillStyle = "#ded0b7";
     ctx.fillRect(bx, by, bw, bh);
-    if (designImg) drawImageCover(ctx, designImg, bx, by, bw, bh, 0.5, 0.5);
-    ctx.fillStyle = "#212527";
-    ctx.fillRect(bx + bw * 0.06, by + bh * 0.05, bw * 0.85, bh * 0.9);
-    ctx.strokeStyle = "#cfb47e";
-    ctx.lineWidth = 1.6;
-    ctx.strokeRect(bx + bw * 0.06, by + bh * 0.05, bw * 0.85, bh * 0.9);
+    if (baseImg) drawImageCover(ctx, baseImg, bx, by, bw, bh, 0.5, 1.0);
+    const burnished = makeBurnishedFoil(cfg.foil, theme.cloth);
+    const burnishedFill = makeFoilGradient(ctx, bx + bw * 0.08, by + bh * 0.6, bx + bw * 0.76, by + bh * 0.76, burnished);
+    drawQuarterSpine(ctx, bx, by, bw, bh, 0.85, {
+      color: theme.cloth,
+      textureImg: trimImg,
+      textureMode: "linen",
+      foilLine: theme.foil.f2
+    });
+    const px = bx + bw * 0.125;
+    const py = by + bh * (nameOnCover && namePlace === "coverTop" ? 0.16 : 0.095);
+    const pw = bw * 0.615;
+    const ph = bh * (displayCaption || (nameOnCover && namePlace === "coverBottom") ? 0.45 : 0.6);
+    drawTippedInPlate(ctx, photoImg, px, py, pw, ph, { pad: 5, borderColor: "#fbf4e6", fallbackCloth: "#7d1626" });
 
-    const px = bx + bw * 0.15;
-    const py = by + bh * 0.1;
-    const pw = bw * 0.7;
-    const ph = bh * (displayCaption ? 0.56 : 0.72);
-    ctx.fillStyle = "#f6efdc";
-    roundRectPath(ctx, px - 4, py - 4, pw + 8, ph + 8, 2);
-    ctx.fill();
-    drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { radius: 2, yAlign: 0.24, fallbackCloth: "#232527" });
-
-    const cx = bx + bw * 0.49;
+    const cx = bx + bw * 0.43;
     if (displayCaption) {
-      drawFittedText(ctx, displayCaption, cx, by + bh * (nameOnCover && namePlace === "coverBottom" ? 0.77 : 0.81), {
-        maxWidth: bw * 0.74,
-        size: capFs * 0.94,
-        minSize: 15,
-        maxLines: 2,
-        fontKey: theme.coverFontKey,
-        color: foilTextFill,
-        shadowColor: textShadow,
-        shadowBlur: 5
-      });
-    }
-    if (nameOnCover) {
-      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.075 : by + bh * 0.89, {
-        maxWidth: bw * 0.74,
-        size: nmFs * 0.94,
-        minSize: 14,
-        maxLines: 1,
-        fontKey: theme.nameFontKey,
-        color: foilTextFill,
-        shadowColor: textShadow,
-        shadowBlur: 5
-      });
-    }
-  } else if (design === "jordan" || design === "palestine") {
-    const trim = design === "jordan" ? "#702833" : "#262827";
-    ctx.fillStyle = trim;
-    ctx.fillRect(bx, by, bw, bh);
-    if (designImg) drawImageCover(ctx, designImg, bx, by, bw * 0.25, bh, 0.5, 0.5);
-    ctx.fillStyle = "#bfa56e";
-    ctx.fillRect(bx + bw * 0.245, by, Math.max(2, bw * 0.008), bh);
-    ctx.fillStyle = trim;
-    ctx.fillRect(bx + bw * 0.253, by, bw * 0.747, bh);
-
-    const px = bx + bw * 0.3;
-    const py = by + bh * 0.29;
-    const pw = bw * 0.57;
-    const ph = bh * 0.5;
-    ctx.fillStyle = "#f8f0de";
-    roundRectPath(ctx, px - 4, py - 4, pw + 8, ph + 8, 2);
-    ctx.fill();
-    drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { radius: 2, yAlign: 0.24, fallbackCloth: trim });
-
-    const cx = bx + bw * 0.585;
-    if (displayCaption) {
-      const capY = nameOnCover && namePlace === "coverTop" ? by + bh * 0.89 : by + bh * 0.14;
-      drawFittedText(ctx, displayCaption, cx, capY, {
-        maxWidth: bw * 0.62,
+      drawFittedText(ctx, displayCaption, cx, by + bh * (nameOnCover && namePlace === "coverBottom" ? 0.63 : 0.66), {
+        maxWidth: bw * 0.72,
         size: capFs * 0.92,
-        minSize: 14,
+        minSize: 15,
         maxLines: 2,
         fontKey: theme.coverFontKey,
-        color: foilTextFill,
-        shadowColor: textShadow,
-        shadowBlur: 5
+        color: burnishedFill
       });
     }
     if (nameOnCover) {
-      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.12 : by + bh * 0.89, {
-        maxWidth: bw * 0.62,
+      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.08 : by + bh * 0.73, {
+        maxWidth: bw * 0.72,
         size: nmFs * 0.92,
         minSize: 14,
         maxLines: 1,
         fontKey: theme.nameFontKey,
-        color: foilTextFill,
-        shadowColor: textShadow,
-        shadowBlur: 5
-      });
-    }
-  } else if (design === "stripe") {
-    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, designImg);
-    drawBookCoverPhoto(ctx, photoImg, bx + bw * 0.04, by, bw * 0.44, bh, { radius: 0, yAlign: 0.25, fallbackCloth: theme.cloth });
-    const cx = bx + bw * 0.7;
-    if (displayCaption) {
-      drawFittedText(ctx, displayCaption, cx, by + bh * 0.44, {
-        maxWidth: bw * 0.4,
-        size: capFs * 0.86,
-        minSize: 14,
-        maxLines: 3,
-        fontKey: theme.coverFontKey,
-        color: foilTextFill,
-        shadowColor: textShadow,
-        shadowBlur: 5
-      });
-    }
-    if (nameOnCover) {
-      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.12 : by + bh * 0.88, {
-        maxWidth: bw * 0.4,
-        size: nmFs * 0.86,
-        minSize: 13,
-        maxLines: 2,
-        fontKey: theme.nameFontKey,
-        color: foilTextFill,
-        shadowColor: textShadow,
-        shadowBlur: 5
+        color: burnishedFill
       });
     }
   } else {
-    // linenMount, arch, frame, or fallback classic framed cover
-    const isArch = design === "arch";
-    const isMount = design === "linenMount";
-    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, designImg);
+    // linenMount — recessed cameo well on fine woven buckram + blind-debossed outer ring
+    drawClothBase(ctx, bx, by, bw, bh, theme.cloth, baseImg, "linen");
+    const px = bx + bw * 0.16;
+    const py = by + bh * (nameOnCover && namePlace === "coverTop" ? 0.205 : 0.14);
+    const pw = bw * 0.63;
+    const ph = bh * (displayCaption || (nameOnCover && namePlace === "coverBottom") ? 0.5 : 0.65);
 
-    const px = bx + bw * (isMount ? 0.17 : 0.16);
-    const py = by + bh * (isMount ? 0.13 : nameOnCover && namePlace === "coverTop" ? 0.22 : 0.28);
-    const pw = bw * (isMount ? 0.62 : 0.65);
-    const ph = bh * (isMount ? (displayCaption ? 0.49 : 0.66) : isArch ? 0.55 : 0.51);
+    ctx.strokeStyle = mixHex(theme.cloth, "#060204", 0.45);
+    ctx.lineWidth = Math.max(1.2, bw * 0.0028);
+    roundRectPath(ctx, px - 10, py - 10, pw + 20, ph + 20, 6);
+    ctx.stroke();
 
-    ctx.save();
-    ctx.shadowColor = "rgba(23, 14, 20, 0.38)";
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 5;
-    if (isArch) archPath(ctx, px - 5, py - 5, pw + 10, ph + 10, 4);
-    else roundRectPath(ctx, px - 5, py - 5, pw + 10, ph + 10, 2);
-    ctx.fillStyle = isMount ? "#ebdfc9" : "#f0e3c6";
-    ctx.fill();
-    ctx.restore();
+    drawDebossedCameoWell(ctx, photoImg, px, py, pw, ph, { radius: 4, cloth: theme.cloth });
 
-    drawBookCoverPhoto(ctx, photoImg, px, py, pw, ph, { arch: isArch, radius: 2, yAlign: 0.24, fallbackCloth: theme.cloth });
-
-    if (!isMount) {
-      ctx.strokeStyle = rgba(theme.foil.f3, 0.72);
-      ctx.lineWidth = 1.4;
-      if (isArch) archPath(ctx, px - 9, py - 9, pw + 18, ph + 18, 6);
-      else roundRectPath(ctx, px - 9, py - 9, pw + 18, ph + 18, 4);
-      ctx.stroke();
-    }
-
-    const cx = bx + bw * 0.485;
+    const cx = bx + bw * 0.475;
     if (displayCaption) {
-      const capY = isMount
-        ? by + bh * (nameOnCover && namePlace === "coverBottom" ? 0.76 : 0.8)
-        : nameOnCover && namePlace === "coverTop"
-          ? by + bh * 0.91
-          : by + bh * 0.14;
-      drawFittedText(ctx, displayCaption, cx, capY, {
-        maxWidth: bw * 0.78,
+      drawFittedText(ctx, displayCaption, cx, by + bh * (nameOnCover && namePlace === "coverTop" ? 0.83 : 0.76), {
+        maxWidth: bw * 0.76,
         size: capFs * 0.96,
         minSize: 15,
         maxLines: 2,
         fontKey: theme.coverFontKey,
         color: foilTextFill,
         shadowColor: textShadow,
-        shadowBlur: 5
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
     if (nameOnCover) {
-      const ny = namePlace === "coverTop" ? by + bh * 0.1 : by + bh * (isMount ? 0.88 : 0.9);
-      drawFittedText(ctx, gradName, cx, ny, {
-        maxWidth: bw * 0.78,
+      drawFittedText(ctx, gradName, cx, namePlace === "coverTop" ? by + bh * 0.095 : by + bh * 0.88, {
+        maxWidth: bw * 0.76,
         size: nmFs * 0.95,
         minSize: 14,
         maxLines: 1,
         fontKey: theme.nameFontKey,
         color: foilTextFill,
         shadowColor: textShadow,
-        shadowBlur: 5
+        shadowBlur: 2,
+        shadowOffsetY: 1.5
       });
     }
   }
 
-  // 7. Realistic RTL right-edge spine hinge groove & specular rim
-  const grooveW = bw * 0.062;
+  // 7. Realistic RTL right-edge French groove (11% width) & directional 4-edge board bevel
+  const grooveW = bw * 0.11;
   const grooveG = ctx.createLinearGradient(bx + bw - grooveW, 0, bx + bw, 0);
-  grooveG.addColorStop(0, "rgba(25, 21, 33, 0)");
-  grooveG.addColorStop(0.18, "rgba(20, 14, 24, 0.34)");
-  grooveG.addColorStop(0.32, "rgba(255, 255, 255, 0.25)");
-  grooveG.addColorStop(0.58, "rgba(255, 255, 255, 0.06)");
-  grooveG.addColorStop(1, "rgba(18, 12, 22, 0.26)");
+  grooveG.addColorStop(0, "rgba(16, 8, 12, 0)");
+  grooveG.addColorStop(0.2, "rgba(12, 5, 10, 0.44)");
+  grooveG.addColorStop(0.28, "rgba(12, 5, 10, 0.34)");
+  grooveG.addColorStop(0.36, "rgba(255, 250, 242, 0.3)");
+  grooveG.addColorStop(0.5, "rgba(255, 250, 242, 0.08)");
+  grooveG.addColorStop(0.7, "rgba(16, 8, 12, 0.04)");
+  grooveG.addColorStop(1, "rgba(10, 4, 8, 0.38)");
   ctx.fillStyle = grooveG;
   ctx.fillRect(bx + bw - grooveW, by, grooveW, bh);
 
-  // Crisp subtle highlight rim on front cover edge
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
-  ctx.lineWidth = 1.5;
+  // Directional top/left highlight + bottom/right bevel shadow
+  ctx.strokeStyle = "rgba(255, 252, 244, 0.3)";
+  ctx.lineWidth = 1.4;
   roundRectCornersPath(ctx, bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5, [4, 15, 13, 4]);
   ctx.stroke();
 
@@ -1934,15 +1968,29 @@ export function createCardRenderer(slug, settings) {
     return loadMaterialImage(filename);
   }
 
-  function getDesignImage() {
-    const design = cfg.design || "full";
-    const mapped = designImages[design]?.[0];
-    if (mapped) return loadMaterialImage(mapped);
-    if (design === "leather") return loadMaterialImage("leather-grain.webp");
-    if (design === "linenFoil" || design === "linenMount" || design === "frame" || design === "arch" || design === "stripe") {
-      return loadMaterialImage("cloth-linen.webp");
+  async function getDesignAssets() {
+    const design = normalizeCoverDesign(cfg.design);
+    if (design === "quarterBound") {
+      const [baseImg, trimImg] = await Promise.all([loadMaterialImage("cloth-linen.webp"), loadMaterialImage("leather-grain.webp")]);
+      return { baseImg, trimImg };
     }
-    return Promise.resolve(null);
+    if (design === "jordanBand" || design === "palestineBand") {
+      const weave = designImages[design]?.[0] || "jordan-weave.webp";
+      const [baseImg, trimImg] = await Promise.all([loadMaterialImage("cloth-linen.webp"), loadMaterialImage(weave)]);
+      return { baseImg, trimImg };
+    }
+    if (design === "tatreez") {
+      const [baseImg, trimImg] = await Promise.all([loadMaterialImage("tatreez-linen.webp"), loadMaterialImage("cloth-linen.webp")]);
+      return { baseImg, trimImg };
+    }
+    if (design === "printBoard") {
+      const [baseImg, trimImg] = await Promise.all([loadMaterialImage("paper-fibre.webp"), loadMaterialImage("cloth-linen.webp")]);
+      return { baseImg, trimImg };
+    }
+    if (design === "velvet") return { baseImg: await loadMaterialImage("paper-fibre.webp"), trimImg: null };
+    if (design === "leather") return { baseImg: await loadMaterialImage("leather-grain.webp"), trimImg: null };
+    if (design === "linenMount" || design === "linenFoil") return { baseImg: await loadMaterialImage("cloth-linen.webp"), trimImg: null };
+    return { baseImg: null, trimImg: null };
   }
 
   async function render({ format = "a5", style = "photo-blend", showUrl = true, preview = false } = {}) {
@@ -1955,14 +2003,14 @@ export function createCardRenderer(slug, settings) {
 
     const needsScene = st === "book-showcase" || st === "scene-card" || st === "minimal-print";
     const needsDesign = st === "book-showcase";
-    const needsPhoto = st === "photo-blend" || cfg.design !== "linenFoil";
+    const needsPhoto = st === "photo-blend" || normalizeCoverDesign(cfg.design) !== "linenFoil";
 
     const [, qrImg, photoImg, sceneImg, designImg] = await Promise.all([
       ensureFonts(),
       getQrImage(),
       needsPhoto ? getPhotoImage() : Promise.resolve(null),
       needsScene ? getSceneImage(fmt) : Promise.resolve(null),
-      needsDesign ? getDesignImage() : Promise.resolve(null)
+      needsDesign ? getDesignAssets() : Promise.resolve(null)
     ]);
 
     if (disposed) throw new Error("Renderer has been disposed.");

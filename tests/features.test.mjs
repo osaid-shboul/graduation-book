@@ -3,7 +3,7 @@ import test from "node:test";
 import {handleBook} from "../lib/book-api.mjs";
 import {sha256} from "../lib/auth.mjs";
 import * as bookConfig from "../public/book-config.js";
-const {defaults, starterPrompts} = bookConfig;
+const {defaults, starterPrompts, coverDesigns, legacyCoverDesignMap, normalizeCoverDesign, sceneFonts, fonts} = bookConfig;
 import {openDb} from "../vps/d1-sqlite.mjs";
 import {migrate} from "../vps/migrate.mjs";
 
@@ -197,6 +197,32 @@ test("giftEnvelope defaults to true and persists false/true toggles in POST /api
     assert.equal(enableRes.status, 200);
     const afterEnable = await (await req("state")).json();
     assert.equal(afterEnable.settings.giftEnvelope, true);
+
+    // Legacy cover design IDs normalize gracefully on write and read without breaking old books
+    assert.equal(Object.keys(coverDesigns).length, 11);
+    assert.equal(normalizeCoverDesign("full"), "full");
+    assert.equal(normalizeCoverDesign("fullFrame"), "fullFrame");
+    for (const [oldId, nextId] of Object.entries(legacyCoverDesignMap)) {
+      assert.equal(normalizeCoverDesign(oldId), nextId);
+      assert.equal(Object.hasOwn(coverDesigns, nextId), true);
+    }
+    assert.equal(normalizeCoverDesign("bogus"), defaults.design);
+    for (const fontKey of Object.values(sceneFonts)) {
+      assert.equal(Object.hasOwn(fonts, fontKey), true);
+    }
+    const legacySave = await req("settings", {
+      authToken: ownerAuthToken,
+      body: {...basePayload, design: "silk", revision: 4}
+    });
+    assert.equal(legacySave.status, 200);
+    const afterLegacy = await (await req("state")).json();
+    assert.equal(afterLegacy.settings.design, "quarterBound");
+
+    const invalidDesign = await req("settings", {
+      authToken: ownerAuthToken,
+      body: {...basePayload, design: "not-a-real-cover", revision: 5}
+    });
+    assert.equal(invalidDesign.status, 400);
   } finally {
     db.close();
   }

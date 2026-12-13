@@ -1,4 +1,4 @@
-import {defaults,scenePalette,fonts,photoSrc} from "./book-config.js";
+import {defaults,scenePalette,fonts,photoSrc,normalizeCoverDesign} from "./book-config.js";
 export const $=s=>document.querySelector(s);
 // In a downloaded copy every picture travels inside the file; this maps its original path to the embedded data.
 export const assetURL=u=>(window.__BOOK_ASSETS__&&window.__BOOK_ASSETS__[u])||u;
@@ -6,7 +6,8 @@ export const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const paths={book:'<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zm0 0v14"/>',pen:'<path d="m5 15 11-11 4 4L9 19l-6 2 2-6zm9-9 4 4"/>',settings:'<path d="M3 6h5m6 0h7M3 17h11m5 0h2"/><circle cx="11" cy="6" r="3"/><circle cx="16" cy="17" r="3"/>',text:'<path d="M3 6V4h18v2M12 4v16m-5 0h10"/>',flower:'<path d="M12 10c-6-10-12 0-5 3-6 6 2 11 5 3 4 7 11 1 5-3 6-4-1-11-5-3Z"/><circle cx="12" cy="12" r="2"/>',coin:'<ellipse cx="12" cy="8" rx="8" ry="4"/><path d="M4 8v5c0 5 16 5 16 0V8M4 13v4c0 5 16 5 16 0v-4"/>',feather:'<path d="M3 21 16 8M6 17c-1-7 3-14 12-14 5 5-2 14-12 14zm4-6 5 0"/>'};
 export function icons(root=document){root.querySelectorAll("[data-icon]").forEach(e=>e.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(paths[e.dataset.icon]||"")+'</svg>');}
 export function cover(el,s){
- el.className="hardbook "+s.design;const volume=el.closest(".bound-volume");if(volume)volume.style.setProperty("--cloth",s.cloth);
+ const design=normalizeCoverDesign(s.design);
+ el.className="hardbook "+design;const volume=el.closest(".bound-volume");if(volume)volume.style.setProperty("--cloth",s.cloth);
  el.style.setProperty("--cloth",s.cloth);el.dataset.font=s.coverFont||"naskh";el.dataset.nameFont=s.nameFont||"nastaliq";el.dataset.foil=s.foil||"gold";
  el.style.setProperty("--cover-size",(s.coverSize||8)+"cqw");el.style.setProperty("--name-size",(s.nameSize||6)+"cqw");
  const place=s.namePlace||"coverBottom",name=(s.graduateName||"").trim(),onCover=name&&(place==="coverTop"||place==="coverBottom");
