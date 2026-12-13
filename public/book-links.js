@@ -1,224 +1,70 @@
-import { defaults, photoSrc } from "./book-config.js";
-import { $, assetURL, dialog, esc, run, scopedURL, toast, visitorURL } from "./book-ui.js";
+import { defaults } from "./book-config.js";
+import { $, dialog, esc, run, scopedURL, toast, visitorURL } from "./book-ui.js";
+import { CARD_STYLES, createCardRenderer } from "./book-links-cards.js";
 
-const HEX_RE = /^#([0-9a-f]{6})$/i;
+const STYLE_STORAGE_KEY = "grad-qr-style";
 
-function parseHex(hex, fallback = "#692736") {
-  const m = HEX_RE.exec(String(hex || "").trim()) || HEX_RE.exec(fallback);
-  const n = parseInt(m[1], 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+const ICON_LINK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+const ICON_CARD = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M9 19h6"/></svg>';
+const ICON_STORY = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>';
+const ICON_COPY = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICON_SHARE = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>';
+const ICON_DOWNLOAD = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+const ICON_PRINT = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>';
+
+let activeCleanup = null;
+
+function safeSlugName(slug) {
+  return String(slug || "book").replace(/[^\w\u0621-\u064a-]+/g, "-").slice(0, 40) || "book";
 }
 
-function luma(hex) {
-  const [r, g, b] = parseHex(hex);
-  return 0.299 * r + 0.587 * g + 0.114 * b;
-}
-
-function mixHex(a, b, t) {
-  const [r1, g1, b1] = parseHex(a);
-  const [r2, g2, b2] = parseHex(b);
-  const ch = (x, y) => Math.round(x + (y - x) * t).toString(16).padStart(2, "0");
-  return "#" + ch(r1, r2) + ch(g1, g2) + ch(b1, b2);
-}
-
-function sanitizeCloth(c) {
-  return HEX_RE.test(String(c || "").trim()) ? String(c).trim() : "#692736";
-}
-
-function roundRectPath(ctx, x, y, w, h, r) {
-  const rad = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rad, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rad);
-  ctx.arcTo(x + w, y + h, x, y + h, rad);
-  ctx.arcTo(x, y + h, x, y, rad);
-  ctx.arcTo(x, y, x + w, y, rad);
-  ctx.closePath();
-}
-
-function drawStar(ctx, cx, cy, outerR, innerR, color) {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const a = (i * Math.PI) / 4 - Math.PI / 2;
-    const x = cx + Math.cos(a) * r;
-    const y = cy + Math.sin(a) * r;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawFlourish(ctx, cx, cy, halfWidth, color) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(cx - halfWidth, cy);
-  ctx.lineTo(cx - 28, cy);
-  ctx.moveTo(cx + 28, cy);
-  ctx.lineTo(cx + halfWidth, cy);
-  ctx.stroke();
-  drawStar(ctx, cx, cy, 15, 5.5, color);
-  drawStar(ctx, cx - halfWidth - 10, cy, 5, 2, color);
-  drawStar(ctx, cx + halfWidth + 10, cy, 5, 2, color);
-  ctx.restore();
-}
-
-function drawCornerAccents(ctx, x, y, w, h, len, color) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 3.5;
-  const corners = [
-    [x, y, 1, 1],
-    [x + w, y, -1, 1],
-    [x, y + h, 1, -1],
-    [x + w, y + h, -1, -1]
-  ];
-  for (const [cx, cy, sx, sy] of corners) {
-    ctx.beginPath();
-    ctx.moveTo(cx + sx * len, cy);
-    ctx.lineTo(cx, cy);
-    ctx.lineTo(cx, cy + sy * len);
-    ctx.stroke();
-    drawStar(ctx, cx + sx * 16, cy + sy * 16, 6, 2.5, color);
-  }
-  ctx.restore();
-}
-
-function wrapText(ctx, text, maxWidth, maxLines = 3) {
-  const paragraphs = String(text || "").trim().split(/\r?\n/);
-  const lines = [];
-  for (const para of paragraphs) {
-    const words = para.trim().split(/\s+/).filter(Boolean);
-    if (!words.length) continue;
-    let cur = words[0];
-    for (let i = 1; i < words.length; i++) {
-      const next = cur + " " + words[i];
-      if (ctx.measureText(next).width <= maxWidth) cur = next;
-      else {
-        lines.push(cur);
-        cur = words[i];
-      }
-    }
-    lines.push(cur);
-  }
-  if (lines.length <= maxLines) return lines;
-  const kept = lines.slice(0, maxLines);
-  kept[maxLines - 1] = kept[maxLines - 1].replace(/\s*\S*$/, "") + "…";
-  return kept;
-}
-
-function drawFittedText(ctx, text, cx, y, { maxWidth, size, minSize = 28, maxLines = 2, weight = "700", family, color, lineHeight = 1.38 }) {
-  let fs = size;
-  let lines = [];
-  while (fs >= minSize) {
-    ctx.font = `${weight} ${fs}px ${family}`;
-    lines = wrapText(ctx, text, maxWidth, maxLines);
-    const widest = Math.max(0, ...lines.map(l => ctx.measureText(l).width));
-    if (widest <= maxWidth || fs === minSize) break;
-    fs -= 4;
-  }
-  ctx.save();
-  ctx.direction = "rtl";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = color;
-  const step = fs * lineHeight;
-  const startY = y - ((lines.length - 1) * step) / 2;
-  lines.forEach((line, i) => ctx.fillText(line, cx, startY + i * step, maxWidth));
-  ctx.restore();
-  return lines.length * step;
-}
-
-function shortVisitorDisplay(visitorHref) {
+function resolveInitialStyle(cfg) {
+  const validIds = new Set(CARD_STYLES.map(s => s.id));
   try {
-    const u = new URL(visitorHref);
-    const raw = u.host + u.pathname + u.search;
-    return decodeURIComponent(raw).replace(/\/$/, "");
-  } catch {
-    return String(visitorHref || "").replace(/^https?:\/\//i, "");
-  }
+    const saved = localStorage.getItem(STYLE_STORAGE_KEY);
+    if (saved && validIds.has(saved)) return saved;
+  } catch {}
+  const preferred = cfg.design === "linenFoil" ? "book-showcase" : "photo-blend";
+  if (validIds.has(preferred)) return preferred;
+  return CARD_STYLES[0]?.id || "photo-blend";
 }
 
-async function ensureCardFonts() {
+function persistStyle(styleId) {
   try {
-    const loaders = [
-      document.fonts?.load?.('700 64px "Grad Amiri"', "دفتر تخرجي"),
-      document.fonts?.load?.('700 48px "Grad Messiri"', "امسح الكود"),
-      document.fonts?.ready
-    ].filter(Boolean);
-    await Promise.race([
-      Promise.allSettled(loaders),
-      new Promise(r => setTimeout(r, 1200))
-    ]);
+    localStorage.setItem(STYLE_STORAGE_KEY, styleId);
   } catch {}
 }
 
-function loadImageURL(src, crossOrigin = null) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    if (crossOrigin) img.crossOrigin = crossOrigin;
-    img.decoding = "async";
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("تعذّر تحميل الصورة."));
-    img.src = src;
-  });
-}
-
-async function loadQrImage(slug) {
-  const qrHref = scopedURL("qr", slug).href;
-  const res = await fetch(qrHref, { cache: "no-store" });
-  if (!res.ok) throw new Error("تعذّر تجهيز رمز QR. تأكّد من الاتصال وجرّب مرة ثانية.");
-  let svg = await res.text();
-  if (!/xmlns=/.test(svg)) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
-  if (!/\bwidth=/.test(svg)) svg = svg.replace("<svg", '<svg width="700" height="700"');
-  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  try {
-    return await loadImageURL(url);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-async function loadCoverThumb(photo) {
-  if (!photo || typeof photo !== "string") return null;
-  const resolved = assetURL(photoSrc(photo, 640));
-  if (!resolved) return null;
-  let sameOrigin = (resolved.startsWith("/") && !resolved.startsWith("//")) || resolved.startsWith("data:") || resolved.startsWith("blob:");
-  if (!sameOrigin) {
-    try { sameOrigin = new URL(resolved, location.href).origin === location.origin; } catch { sameOrigin = false; }
-  }
-  try {
-    return await loadImageURL(resolved, sameOrigin ? null : "anonymous");
-  } catch {
-    if (!sameOrigin) return null;
-    try { return await loadImageURL(assetURL(defaults.photo)); } catch { return null; }
-  }
-}
-
-function canvasToPngBlob(canvas) {
-  return new Promise((resolve, reject) => {
+async function copyText(text) {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
     try {
-      canvas.toBlob(blob => {
-        if (blob) resolve(blob);
-        else reject(new Error("تعذّر تجهيز الصورة."));
-      }, "image/png");
-    } catch {
-      reject(new Error("تعذّر تصدير الصورة من المتصفح."));
-    }
-  });
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;opacity:0;pointer-events:none;inset-inline-start:-9999px";
+  document.body.append(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {}
+  ta.remove();
+  return ok;
 }
 
-function releaseCanvas(canvas) {
+function selectNodeText(node) {
+  if (!node || typeof window === "undefined" || !window.getSelection) return;
   try {
-    canvas.width = 1;
-    canvas.height = 1;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
   } catch {}
 }
 
@@ -235,8 +81,15 @@ function downloadBlob(blob, filename) {
 
 async function shareOrDownload(blob, filename, title, text) {
   let file = null;
-  try { file = new File([blob], filename, { type: "image/png" }); } catch {}
-  if (file && typeof navigator !== "undefined" && typeof navigator.share === "function" && typeof navigator.canShare === "function") {
+  try {
+    file = new File([blob], filename, { type: "image/png" });
+  } catch {}
+  if (
+    file &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    typeof navigator.canShare === "function"
+  ) {
     try {
       if (navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title, text });
@@ -250,388 +103,10 @@ async function shareOrDownload(blob, filename, title, text) {
   return "downloaded";
 }
 
-function safeSlugName(slug) {
-  return String(slug || "book").replace(/[^\w\u0621-\u064a-]+/g, "-").slice(0, 40) || "book";
-}
-
-async function renderTableCardPng(slug, settings) {
-  const cfg = { ...defaults, ...(settings && typeof settings === "object" ? settings : {}) };
-  const rawCloth = sanitizeCloth(cfg.cloth);
-  const cloth = luma(rawCloth) > 165 ? mixHex(rawCloth, "#2d141b", 0.55) : rawCloth;
-  const gold = "#c5a059";
-  const deepGold = "#8f6b2e";
-  const title = (cfg.coverTitle || defaults.coverTitle || "دفتر تخرّجي").trim();
-  const gradName = (cfg.graduateName || "").trim();
-  const shortLink = shortVisitorDisplay(visitorURL(slug));
-
-  const [, qrImg] = await Promise.all([ensureCardFonts(), loadQrImage(slug)]);
-
-  const W = 1240, H = 1754;
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  try {
-    const ctx = canvas.getContext("2d");
-
-    // Warm parchment backdrop with subtle radial warmth
-    const bg = ctx.createRadialGradient(W * 0.5, H * 0.36, 120, W * 0.5, H * 0.5, H * 0.72);
-    bg.addColorStop(0, "#fffdf6");
-    bg.addColorStop(0.6, "#fbf5e8");
-    bg.addColorStop(1, "#f2e5cc");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // Double maroon & gold frame
-    ctx.strokeStyle = cloth;
-    ctx.lineWidth = 4.5;
-    roundRectPath(ctx, 50, 50, W - 100, H - 100, 18);
-    ctx.stroke();
-
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 2.5;
-    roundRectPath(ctx, 70, 70, W - 140, H - 140, 12);
-    ctx.stroke();
-
-    drawCornerAccents(ctx, 88, 88, W - 176, H - 176, 36, gold);
-
-    // Top decorative star flourish
-    drawFlourish(ctx, W / 2, 165, 190, gold);
-
-    // Book title & optional graduate name
-    const titleFamily = '"Grad Amiri","Grad Messiri",Tahoma,serif';
-    const subFamily = '"Grad Messiri","Grad Amiri",Tahoma,sans-serif';
-
-    const titleY = gradName ? 286 : 318;
-    drawFittedText(ctx, title, W / 2, titleY, {
-      maxWidth: W - 260,
-      size: 84,
-      minSize: 48,
-      maxLines: 2,
-      weight: "700",
-      family: titleFamily,
-      color: cloth,
-      lineHeight: 1.32
-    });
-
-    if (gradName) {
-      drawFittedText(ctx, gradName, W / 2, 412, {
-        maxWidth: W - 280,
-        size: 56,
-        minSize: 34,
-        maxLines: 1,
-        weight: "700",
-        family: subFamily,
-        color: deepGold,
-        lineHeight: 1.3
-      });
-      drawFlourish(ctx, W / 2, 488, 120, mixHex(gold, "#fbf5e8", 0.2));
-    } else {
-      drawFlourish(ctx, W / 2, 444, 120, mixHex(gold, "#fbf5e8", 0.2));
-    }
-
-    // Center framed QR card
-    const boxSize = 680;
-    const boxX = (W - boxSize) / 2;
-    const boxY = gradName ? 556 : 526;
-
-    ctx.save();
-    ctx.shadowColor = "rgba(56, 36, 28, 0.14)";
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 12;
-    ctx.fillStyle = "#ffffff";
-    roundRectPath(ctx, boxX, boxY, boxSize, boxSize, 28);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 3.5;
-    roundRectPath(ctx, boxX, boxY, boxSize, boxSize, 28);
-    ctx.stroke();
-
-    ctx.strokeStyle = cloth + "38";
-    ctx.lineWidth = 1.5;
-    roundRectPath(ctx, boxX + 14, boxY + 14, boxSize - 28, boxSize - 28, 20);
-    ctx.stroke();
-
-    const qrPad = 48;
-    ctx.drawImage(qrImg, boxX + qrPad, boxY + qrPad, boxSize - qrPad * 2, boxSize - qrPad * 2);
-
-    // Call to action
-    const ctaY = boxY + boxSize + 112;
-    drawFittedText(ctx, "امسح الكود واترك ذكراك", W / 2, ctaY, {
-      maxWidth: W - 220,
-      size: 56,
-      minSize: 36,
-      maxLines: 2,
-      weight: "700",
-      family: subFamily,
-      color: cloth,
-      lineHeight: 1.35
-    });
-
-    drawFittedText(ctx, "كلمة من القلب، توقيع بخط إيدك، وذكرى تبقى للعمر", W / 2, ctaY + 86, {
-      maxWidth: W - 240,
-      size: 34,
-      minSize: 24,
-      maxLines: 2,
-      weight: "400",
-      family: titleFamily,
-      color: "#6b5446",
-      lineHeight: 1.4
-    });
-
-    // Clean short link pill
-    const pillW = Math.min(W - 220, 840);
-    const pillH = 68;
-    const pillX = (W - pillW) / 2;
-    const pillY = H - 208;
-    ctx.fillStyle = "#f2e4c9";
-    roundRectPath(ctx, pillX, pillY, pillW, pillH, 34);
-    ctx.fill();
-    ctx.strokeStyle = gold + "aa";
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-
-    ctx.save();
-    ctx.direction = "ltr";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#4d332d";
-    let linkFs = 28;
-    while (linkFs > 18) {
-      ctx.font = `600 ${linkFs}px Tahoma, Arial, sans-serif`;
-      if (ctx.measureText(shortLink).width <= pillW - 56) break;
-      linkFs -= 2;
-    }
-    ctx.fillText(shortLink, W / 2, pillY + pillH / 2 + 1, pillW - 44);
-    ctx.restore();
-
-    return await canvasToPngBlob(canvas);
-  } finally {
-    releaseCanvas(canvas);
-  }
-}
-
-async function renderStoryInvitePng(slug, settings) {
-  const cfg = { ...defaults, ...(settings && typeof settings === "object" ? settings : {}) };
-  const cloth = sanitizeCloth(cfg.cloth);
-  const gold = "#dfc07d";
-  const softGold = "#f4dca2";
-  const title = (cfg.coverTitle || defaults.coverTitle || "دفتر تخرّجي").trim();
-  const gradName = (cfg.graduateName || "").trim();
-  const shortLink = shortVisitorDisplay(visitorURL(slug));
-
-  const [, qrImg, thumbImg] = await Promise.all([
-    ensureCardFonts(),
-    loadQrImage(slug),
-    loadCoverThumb(cfg.photo)
-  ]);
-
-  const W = 1080, H = 1920;
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  try {
-    const ctx = canvas.getContext("2d");
-
-    // Rich celebratory gradient derived from cloth color
-    const richCloth = luma(cloth) > 160 ? mixHex(cloth, "#261018", 0.52) : cloth;
-    const topColor = mixHex(richCloth, "#ffffff", 0.12);
-    const midColor = mixHex(richCloth, "#12070b", 0.20);
-    const botColor = mixHex(richCloth, "#090306", 0.54);
-    const grad = ctx.createLinearGradient(0, 0, W * 0.25, H);
-    grad.addColorStop(0, topColor);
-    grad.addColorStop(0.45, midColor);
-    grad.addColorStop(1, botColor);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Soft golden celebratory aura behind centerpiece
-    const glow = ctx.createRadialGradient(W / 2, H * 0.36, 40, W / 2, H * 0.44, 620);
-    glow.addColorStop(0, "rgba(235, 198, 120, 0.20)");
-    glow.addColorStop(0.55, "rgba(235, 198, 120, 0.06)");
-    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle double gold border
-    ctx.strokeStyle = "rgba(223, 192, 125, 0.32)";
-    ctx.lineWidth = 2;
-    roundRectPath(ctx, 34, 34, W - 68, H - 68, 34);
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(223, 192, 125, 0.72)";
-    ctx.lineWidth = 3;
-    roundRectPath(ctx, 52, 52, W - 104, H - 104, 24);
-    ctx.stroke();
-
-    drawCornerAccents(ctx, 72, 72, W - 144, H - 144, 34, gold);
-
-    // Subtle decorative gold sparkles in upper corners
-    for (const [sx, sy, r] of [[180, 190, 9], [900, 210, 10], [150, 1690, 8], [920, 1660, 9]]) {
-      drawStar(ctx, sx, sy, r, r * 0.35, "rgba(244, 220, 162, 0.55)");
-    }
-
-    const titleFamily = '"Grad Amiri","Grad Messiri",Tahoma,serif';
-    const subFamily = '"Grad Messiri","Grad Amiri",Tahoma,sans-serif';
-
-    // Top eyebrow & flourish
-    drawFittedText(ctx, "دعوة لترك ذكرى", W / 2, 148, {
-      maxWidth: W - 220,
-      size: 36,
-      minSize: 26,
-      maxLines: 1,
-      weight: "700",
-      family: subFamily,
-      color: softGold
-    });
-    drawFlourish(ctx, W / 2, 200, 130, gold);
-
-    // Optional rounded cover photo thumbnail
-    let cursorY = 250;
-    if (thumbImg) {
-      const r = 122;
-      const cx = W / 2;
-      const cy = 356;
-
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
-      ctx.shadowBlur = 28;
-      ctx.shadowOffsetY = 10;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
-      ctx.fillStyle = gold;
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
-      const iw = thumbImg.naturalWidth || thumbImg.width || 1;
-      const ih = thumbImg.naturalHeight || thumbImg.height || 1;
-      const scale = Math.max((r * 2) / iw, (r * 2) / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      ctx.drawImage(thumbImg, cx - dw / 2, cy - dh * 0.42, dw, dh);
-      ctx.restore();
-
-      ctx.strokeStyle = "rgba(255, 248, 232, 0.6)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      cursorY = cy + r + 76;
-    } else {
-      cursorY = 340;
-    }
-
-    // Book title & graduate name
-    ctx.save();
-    ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 4;
-    const titleH = drawFittedText(ctx, title, W / 2, cursorY, {
-      maxWidth: W - 180,
-      size: 74,
-      minSize: 44,
-      maxLines: 2,
-      weight: "700",
-      family: titleFamily,
-      color: "#fff8ea",
-      lineHeight: 1.3
-    });
-    ctx.restore();
-
-    let qrTop = cursorY + titleH / 2 + 54;
-    if (gradName) {
-      drawFittedText(ctx, gradName, W / 2, cursorY + titleH / 2 + 46, {
-        maxWidth: W - 200,
-        size: 50,
-        minSize: 32,
-        maxLines: 1,
-        weight: "700",
-        family: subFamily,
-        color: softGold
-      });
-      qrTop = cursorY + titleH / 2 + 122;
-    }
-
-    // Crisp white-backed scannable QR card in center
-    const boxSize = 560;
-    const boxX = (W - boxSize) / 2;
-    const boxY = Math.max(qrTop, thumbImg ? 730 : 620);
-
-    ctx.save();
-    ctx.shadowColor = "rgba(0, 0, 0, 0.34)";
-    ctx.shadowBlur = 38;
-    ctx.shadowOffsetY = 14;
-    ctx.fillStyle = "#ffffff";
-    roundRectPath(ctx, boxX, boxY, boxSize, boxSize, 32);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.strokeStyle = gold;
-    ctx.lineWidth = 4;
-    roundRectPath(ctx, boxX, boxY, boxSize, boxSize, 32);
-    ctx.stroke();
-
-    const qrPad = 38;
-    ctx.drawImage(qrImg, boxX + qrPad, boxY + qrPad, boxSize - qrPad * 2, boxSize - qrPad * 2);
-
-    // Call to action
-    const ctaY = boxY + boxSize + 120;
-    drawFittedText(ctx, "امسح الكود أو افتح الرابط واترك ذكراك في دفتر تخرّجي", W / 2, ctaY, {
-      maxWidth: W - 170,
-      size: 46,
-      minSize: 32,
-      maxLines: 3,
-      weight: "700",
-      family: subFamily,
-      color: "#fff8ea",
-      lineHeight: 1.48
-    });
-
-    // Short link pill
-    const pillW = Math.min(W - 160, 780);
-    const pillH = 66;
-    const pillX = (W - pillW) / 2;
-    const pillY = H - 238;
-    ctx.fillStyle = "rgba(255, 248, 234, 0.14)";
-    roundRectPath(ctx, pillX, pillY, pillW, pillH, 33);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(223, 192, 125, 0.65)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.save();
-    ctx.direction = "ltr";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff8ea";
-    let linkFs = 26;
-    while (linkFs > 17) {
-      ctx.font = `600 ${linkFs}px Tahoma, Arial, sans-serif`;
-      if (ctx.measureText(shortLink).width <= pillW - 48) break;
-      linkFs -= 2;
-    }
-    ctx.fillText(shortLink, W / 2, pillY + pillH / 2 + 1, pillW - 36);
-    ctx.restore();
-
-    // Subtle bottom brand flourish
-    drawFlourish(ctx, W / 2, H - 118, 120, "rgba(223, 192, 125, 0.68)");
-
-    return await canvasToPngBlob(canvas);
-  } finally {
-    releaseCanvas(canvas);
-  }
-}
-
 async function printTableCardBlob(blob, title) {
   const url = URL.createObjectURL(blob);
-  const safeTitle = esc(title || "بطاقة طاولة للحفلة");
-  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${safeTitle}</title><style>@page{size:A5;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;height:100%;background:#fbf5e8;display:grid;place-items:center}img{display:block;width:148mm;height:210mm;max-width:100%;max-height:100%;object-fit:contain}</style></head><body><img id="card" src="${url}" alt="بطاقة طاولة للحفلة"></body></html>`;
+  const safeTitle = esc(title || "لوح وبطاقة A5");
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${safeTitle}</title><style>@page{size:A5;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;height:100%;background:#ffffff;display:grid;place-items:center}img{display:block;width:148mm;height:210mm;max-width:100%;max-height:100%;object-fit:contain}</style></head><body><img id="card" src="${url}" alt="لوح وبطاقة A5"></body></html>`;
 
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
@@ -667,21 +142,25 @@ async function printTableCardBlob(blob, title) {
     setTimeout(cleanup, 60000);
     win.focus();
     win.print();
+    return "printed";
   } catch {
     cleanup();
     const popupUrl = URL.createObjectURL(blob);
     const popup = window.open("", "_blank", "width=740,height=980");
     if (!popup) {
       URL.revokeObjectURL(popupUrl);
-      downloadBlob(blob, "table-card-a5.png");
-      toast("المتصفح منع نافذة الطباعة — نزّلنا البطاقة كصورة جاهزة للطباعة.");
-      return;
+      downloadBlob(blob, "graduation-card-a5.png");
+      toast("المتصفح منع نافذة الطباعة — حفظنا البطاقة كصورة جاهزة للطباعة.");
+      return "downloaded";
     }
     popup.document.open();
     popup.document.write(html.replace(url, popupUrl));
     popup.document.close();
     const firePrint = () => {
-      try { popup.focus(); popup.print(); } catch {}
+      try {
+        popup.focus();
+        popup.print();
+      } catch {}
       setTimeout(() => URL.revokeObjectURL(popupUrl), 60000);
     };
     const pImg = popup.document.getElementById("card");
@@ -692,88 +171,416 @@ async function printTableCardBlob(blob, title) {
     } else {
       setTimeout(firePrint, 250);
     }
+    return "printed";
   }
 }
 
-function ensureLinksStyle() {
-  if (document.getElementById("grad-links-style")) return;
-  const st = document.createElement("style");
-  st.id = "grad-links-style";
-  st.textContent =
-    ".links-cards{margin-top:18px;padding:14px 16px;border-radius:14px;background:#faf2e5;border:1px solid #dfd0ba;display:grid;gap:10px}" +
-    ".links-cards h3{margin:0;font:700 1rem/1.4 Tahoma,Arial,sans-serif;color:var(--accent)}" +
-    ".links-cards-hint{margin:-4px 0 2px;font-size:.83rem;line-height:1.55;color:#6e594d}" +
-    ".links-cards-grid{display:grid;gap:8px}" +
-    ".links-cards-pair{display:grid;grid-template-columns:1fr auto;gap:8px}" +
-    ".links-cards button{min-height:44px;width:100%;justify-content:center;font-weight:700}" +
-    "@media(max-width:480px){.links-cards-pair{grid-template-columns:1fr}}";
-  document.head.append(st);
+function buildStyleChipsMarkup(selectedStyle) {
+  return (
+    '<div class="links-style-pills" role="group" aria-label="نمط التصميم">' +
+    CARD_STYLES.map(s =>
+      '<button type="button" data-card-style="' + esc(s.id) + '" aria-pressed="' + String(s.id === selectedStyle) + '">' +
+        esc(s.label) +
+      '</button>'
+    ).join("") +
+    '</div>'
+  );
 }
 
-const ICON_CARD = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M9 19h6"/></svg>';
-const ICON_PRINT = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>';
-const ICON_STORY = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg>';
+function buildUrlToggleMarkup(checked) {
+  return (
+    '<label class="links-url-toggle">' +
+      '<input type="checkbox" data-show-url' + (checked ? " checked" : "") + '>' +
+      '<span>إظهار الرابط أسفل البطاقة</span>' +
+    '</label>'
+  );
+}
 
 export function showLinks(slug, ownerKey, settings = null) {
-  ensureLinksStyle();
+  activeCleanup?.();
+
   const cfg = { ...defaults, ...(settings && typeof settings === "object" ? settings : {}) };
-  const visitor = visitorURL(slug), qr = scopedURL("qr", slug);
-  let form = "";
+  const visitor = visitorURL(slug);
+  const qr = scopedURL("qr", slug);
+  const slugTag = safeSlugName(slug);
+  const bookTitle = (cfg.coverTitle || defaults.coverTitle || "دفتر تخرّجي").trim();
+  const gradName = (cfg.graduateName || "").trim();
+  const shareInviteText = gradName && !bookTitle.includes(gradName)
+    ? `اترك ذكراك في ${bookTitle} — ${gradName}`
+    : `اترك ذكراك في ${bookTitle}`;
+
+  let ownerHref = "";
+  let ownerSection = "";
   if (ownerKey) {
     const owner = new URL("/owner.html", location.origin);
     owner.searchParams.set("book", slug);
     owner.hash = ownerKey;
-    form = '<label>رابط صاحب الدفتر الخاص<input data-url="owner" dir="ltr" readonly value="' + esc(owner.href) + '"></label><button class="soft" data-copy="owner">انسخ رابط صاحب الدفتر</button>';
-  }
-  const cardsSection =
-    '<section class="links-cards" aria-label="بطاقات جاهزة للطباعة والمشاركة">' +
-      '<h3>بطاقات جاهزة للطباعة والمشاركة</h3>' +
-      '<p class="links-cards-hint">جاهزة للطباعة على طاولات الحفلة أو للمشاركة على ستوري واتساب وإنستغرام.</p>' +
-      '<div class="links-cards-grid">' +
-        '<div class="links-cards-pair">' +
-          '<button type="button" class="primary" id="dl-table-card">' + ICON_CARD + '<span>بطاقة طاولة للحفلة (A5)</span></button>' +
-          '<button type="button" class="soft" id="print-table-card">' + ICON_PRINT + '<span>اطبع بطاقة الطاولة</span></button>' +
+    ownerHref = owner.href;
+    ownerSection =
+      '<details class="links-owner-box">' +
+        '<summary>' +
+          '<span class="links-owner-summary"><span aria-hidden="true">🔒</span><span>رابط صاحب الدفتر الخاص</span></span>' +
+          '<span class="links-owner-caret" aria-hidden="true">▾</span>' +
+        '</summary>' +
+        '<div class="links-owner-body">' +
+          '<p class="links-owner-note">خاص بك فقط — لا تشاركه مع الضيوف</p>' +
+          '<div class="links-link-pill is-owner">' +
+            '<span class="links-url-text" dir="ltr" data-url="owner" title="' + esc(ownerHref) + '">' + esc(ownerHref) + '</span>' +
+            '<button type="button" class="links-copy-inline" data-copy="owner" aria-label="نسخ رابط صاحب الدفتر الخاص">' + ICON_COPY + '<span>نسخ</span></button>' +
+          '</div>' +
         '</div>' +
-        '<button type="button" class="soft" id="dl-story-invite">' + ICON_STORY + '<span>دعوة ستوري (9:16)</span></button>' +
+      '</details>';
+  }
+
+  let selectedStyle = resolveInitialStyle(cfg);
+  let showUrl = true;
+  let activeTab = "link";
+
+  const styleChipsHtml = buildStyleChipsMarkup(selectedStyle);
+  const urlToggleHtml = buildUrlToggleMarkup(showUrl);
+
+  const html =
+    '<div class="links-modal" id="links-modal">' +
+      '<div class="links-tabs" role="tablist" aria-label="خيارات الروابط والبطاقات">' +
+        '<button type="button" role="tab" id="links-tab-link" data-tab="link" aria-controls="links-pane-link" aria-selected="true" class="active">' +
+          ICON_LINK + '<span>الرابط</span>' +
+        '</button>' +
+        '<button type="button" role="tab" id="links-tab-a5" data-tab="a5" aria-controls="links-pane-a5" aria-selected="false">' +
+          ICON_CARD + '<span>لوح / بطاقة A5</span>' +
+        '</button>' +
+        '<button type="button" role="tab" id="links-tab-story" data-tab="story" aria-controls="links-pane-story" aria-selected="false">' +
+          ICON_STORY + '<span>ستوري (9:16)</span>' +
+        '</button>' +
       '</div>' +
-    '</section>';
 
-  dialog("روابط الدفتر",
-    form +
-    '<label>رابط الزوّار<input data-url="visitor" dir="ltr" readonly value="' + esc(visitor) + '"></label>' +
-    '<button class="soft" data-copy="visitor">انسخ رابط الزوّار</button>' +
-    '<figure class="qr-figure"><img width="156" height="156" src="' + esc(qr.href) + '" alt="رمز QR للزوّار"><figcaption><a download="graduation-qr.svg" href="' + esc(qr.href) + '">نزّل رمز الزوّار للطباعة</a></figcaption></figure>' +
-    cardsSection
-  );
+      '<section class="links-pane" id="links-pane-link" role="tabpanel" aria-labelledby="links-tab-link">' +
+        '<div class="links-link-pill">' +
+          '<span class="links-url-text" dir="ltr" data-url="visitor" title="' + esc(visitor) + '">' + esc(visitor) + '</span>' +
+          '<button type="button" class="links-copy-inline" data-copy="visitor" aria-label="نسخ رابط الزوّار">' + ICON_COPY + '<span>نسخ</span></button>' +
+        '</div>' +
+        '<button type="button" class="primary links-share-btn" id="links-share-url">' +
+          ICON_SHARE + '<span>مشاركة الرابط</span>' +
+        '</button>' +
+        '<figure class="links-qr-card">' +
+          '<img width="168" height="168" src="' + esc(qr.href) + '" alt="رمز QR لرابط الزوّار" decoding="async">' +
+          '<figcaption>' +
+            '<a class="links-svg-dl" download="graduation-qr-' + esc(slugTag) + '.svg" href="' + esc(qr.href) + '">' +
+              ICON_DOWNLOAD + '<span>حفظ QR كملف SVG</span>' +
+            '</a>' +
+          '</figcaption>' +
+        '</figure>' +
+        ownerSection +
+      '</section>' +
 
-  $("#panel-body").querySelectorAll("[data-copy]").forEach(b => b.onclick = run(async () => {
-    const input = $("#panel-body").querySelector('[data-url="' + b.dataset.copy + '"]');
-    try { await navigator.clipboard.writeText(input.value); toast("تم نسخ الرابط."); }
-    catch { input.select(); toast("الرابط محدّد وجاهز للنسخ."); }
-  }));
+      '<section class="links-pane" id="links-pane-a5" role="tabpanel" aria-labelledby="links-tab-a5" hidden>' +
+        '<div class="links-preview-stage is-a5" data-preview-stage="a5" data-loading="false" data-empty="true">' +
+          '<img id="card-preview" class="links-preview-img" alt="معاينة لوح وبطاقة A5">' +
+          '<div class="links-preview-loader" aria-hidden="true">' +
+            '<span class="links-loader-pill"><span class="links-spinner"></span><span>جارٍ تجهيز المعاينة…</span></span>' +
+          '</div>' +
+          '<div class="links-preview-error" data-preview-error="a5" hidden>' +
+            '<span data-error-text>تعذّر تجهيز المعاينة.</span>' +
+            '<button type="button" class="soft" data-retry-preview="a5">جرّب مرة ثانية</button>' +
+          '</div>' +
+        '</div>' +
+        styleChipsHtml +
+        urlToggleHtml +
+        '<div class="links-card-actions">' +
+          '<button type="button" class="primary" id="links-export-a5">' + ICON_DOWNLOAD + '<span>حفظ / مشاركة (دقة عالية)</span></button>' +
+          '<button type="button" class="soft" id="links-print-a5">' + ICON_PRINT + '<span>طباعة A5</span></button>' +
+        '</div>' +
+        '<p class="links-print-tip">ممتازة للطباعة على لوح خشب بحجم الدفتر للجامعة أو ورق مقوّى مطفي (Matte)</p>' +
+      '</section>' +
 
-  const slugTag = safeSlugName(slug);
-  const bookTitle = (cfg.coverTitle || defaults.coverTitle || "دفتر تخرّجي").trim();
+      '<section class="links-pane" id="links-pane-story" role="tabpanel" aria-labelledby="links-tab-story" hidden>' +
+        '<div class="links-preview-stage is-story" data-preview-stage="story" data-loading="false" data-empty="true">' +
+          '<img id="story-preview" class="links-preview-img" alt="معاينة دعوة ستوري 9:16">' +
+          '<div class="links-preview-loader" aria-hidden="true">' +
+            '<span class="links-loader-pill"><span class="links-spinner"></span><span>جارٍ تجهيز المعاينة…</span></span>' +
+          '</div>' +
+          '<div class="links-preview-error" data-preview-error="story" hidden>' +
+            '<span data-error-text>تعذّر تجهيز المعاينة.</span>' +
+            '<button type="button" class="soft" data-retry-preview="story">جرّب مرة ثانية</button>' +
+          '</div>' +
+        '</div>' +
+        styleChipsHtml +
+        urlToggleHtml +
+        '<div class="links-card-actions is-single">' +
+          '<button type="button" class="primary" id="links-export-story">' + ICON_SHARE + '<span>مشاركة / حفظ كستوري (دقة عالية)</span></button>' +
+        '</div>' +
+      '</section>' +
+    '</div>';
 
-  $("#dl-table-card").onclick = run(async () => {
-    toast("عم نجهّز بطاقة الطاولة…");
-    const blob = await renderTableCardPng(slug, cfg);
-    const outcome = await shareOrDownload(blob, `table-card-${slugTag}.png`, bookTitle, "بطاقة طاولة للحفلة — " + bookTitle);
-    if (outcome === "downloaded") toast("نزّلت بطاقة الطاولة (A5) جاهزة للطباعة.");
-    else if (outcome === "shared") toast("تمت مشاركة بطاقة الطاولة.");
+  const body = dialog("روابط الدفتر و QR", html);
+  const root = body.querySelector("#links-modal");
+  const panel = $("#panel");
+  const renderer = createCardRenderer(slug, cfg);
+
+  let disposed = false;
+  let renderSeq = 0;
+  const previewUrls = { a5: null, story: null };
+  const renderedKeys = { a5: "", story: "" };
+  const copyTimers = new Map();
+
+  const cleanup = () => {
+    if (disposed) return;
+    disposed = true;
+    renderSeq += 1;
+    for (const id of copyTimers.values()) clearTimeout(id);
+    copyTimers.clear();
+    for (const fmt of ["a5", "story"]) {
+      if (previewUrls[fmt]) {
+        URL.revokeObjectURL(previewUrls[fmt]);
+        previewUrls[fmt] = null;
+      }
+    }
+    try {
+      renderer.dispose();
+    } catch {}
+    panel?.removeEventListener("close", cleanup);
+    if (activeCleanup === cleanup) activeCleanup = null;
+  };
+
+  activeCleanup = cleanup;
+  panel?.addEventListener("close", cleanup, { once: true });
+
+  const copyDefaultHtml = ICON_COPY + "<span>نسخ</span>";
+  const copyDoneHtml = '<span aria-hidden="true">✓</span><span>تم النسخ</span>';
+
+  function flashCopied(btn) {
+    if (!btn) return;
+    const prev = copyTimers.get(btn);
+    if (prev) clearTimeout(prev);
+    btn.classList.add("copied");
+    btn.innerHTML = copyDoneHtml;
+    const tid = setTimeout(() => {
+      copyTimers.delete(btn);
+      if (!btn.isConnected || disposed) return;
+      btn.classList.remove("copied");
+      btn.innerHTML = copyDefaultHtml;
+    }, 2000);
+    copyTimers.set(btn, tid);
+  }
+
+  root.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.onclick = run(async () => {
+      const targetKey = btn.dataset.copy;
+      const text = targetKey === "owner" ? ownerHref : visitor;
+      const ok = await copyText(text);
+      if (ok) {
+        flashCopied(btn);
+      } else {
+        selectNodeText(root.querySelector('[data-url="' + targetKey + '"]'));
+        toast("الرابط محدّد وجاهز للنسخ.");
+      }
+    });
   });
 
-  $("#print-table-card").onclick = run(async () => {
+  const visitorCopyBtn = root.querySelector('[data-copy="visitor"]');
+  const visitorUrlEl = root.querySelector('[data-url="visitor"]');
+
+  root.querySelector("#links-share-url").onclick = run(async () => {
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: bookTitle,
+          text: shareInviteText,
+          url: visitor
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    const ok = await copyText(visitor);
+    if (ok) {
+      flashCopied(visitorCopyBtn);
+      toast("تم نسخ الرابط — جاهز للمشاركة.");
+    } else {
+      selectNodeText(visitorUrlEl);
+      toast("الرابط محدّد وجاهز للمشاركة.");
+    }
+  });
+
+  function syncControls() {
+    root.querySelectorAll("[data-card-style]").forEach(btn => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.cardStyle === selectedStyle));
+    });
+    root.querySelectorAll("[data-show-url]").forEach(input => {
+      input.checked = showUrl;
+    });
+  }
+
+  async function renderPreview(format, force = false) {
+    if (disposed || !root.isConnected) return;
+    const stage = root.querySelector('[data-preview-stage="' + format + '"]');
+    const img = stage?.querySelector("img");
+    const errBox = stage?.querySelector('[data-preview-error="' + format + '"]');
+    if (!stage || !img) return;
+
+    const key = selectedStyle + "|" + (showUrl ? "1" : "0");
+    const seq = ++renderSeq;
+    if (!force && renderedKeys[format] === key && previewUrls[format]) {
+      stage.dataset.loading = "false";
+      if (errBox) errBox.hidden = true;
+      return;
+    }
+
+    stage.dataset.loading = "true";
+    if (errBox) errBox.hidden = true;
+
+    try {
+      const blob = await renderer.render({
+        format,
+        style: selectedStyle,
+        showUrl,
+        preview: true
+      });
+      if (seq !== renderSeq || disposed || !root.isConnected) return;
+
+      const prevUrl = previewUrls[format];
+      const nextUrl = URL.createObjectURL(blob);
+      previewUrls[format] = nextUrl;
+      renderedKeys[format] = key;
+      img.src = nextUrl;
+      if (prevUrl) URL.revokeObjectURL(prevUrl);
+
+      if (img.decode) await img.decode().catch(() => {});
+      if (seq !== renderSeq || disposed || !root.isConnected) return;
+
+      stage.dataset.empty = "false";
+      stage.dataset.loading = "false";
+    } catch (err) {
+      if (seq !== renderSeq || disposed || !root.isConnected) return;
+      stage.dataset.loading = "false";
+      if (errBox) {
+        const textEl = errBox.querySelector("[data-error-text]");
+        if (textEl) textEl.textContent = err?.message || "تعذّر تجهيز المعاينة.";
+        errBox.hidden = false;
+      }
+    }
+  }
+
+  const tabButtons = [...root.querySelectorAll('.links-tabs [role="tab"]')];
+  const tabPanes = {
+    link: root.querySelector("#links-pane-link"),
+    a5: root.querySelector("#links-pane-a5"),
+    story: root.querySelector("#links-pane-story")
+  };
+
+  function activateTab(tabId, focusTab = false) {
+    if (!tabPanes[tabId]) return;
+    activeTab = tabId;
+    tabButtons.forEach(btn => {
+      const isActive = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+      btn.tabIndex = isActive ? 0 : -1;
+      if (isActive && focusTab) btn.focus();
+    });
+    for (const [id, pane] of Object.entries(tabPanes)) {
+      if (pane) pane.hidden = id !== tabId;
+    }
+    const msg = body.querySelector(".msg");
+    if (msg) msg.textContent = "";
+    if (tabId === "a5" || tabId === "story") {
+      syncControls();
+      renderPreview(tabId);
+    }
+  }
+
+  tabButtons.forEach((btn, idx) => {
+    btn.tabIndex = idx === 0 ? 0 : -1;
+    btn.onclick = () => activateTab(btn.dataset.tab);
+    btn.onkeydown = e => {
+      let nextIdx = -1;
+      if (e.key === "ArrowLeft") nextIdx = (idx + 1) % tabButtons.length;
+      else if (e.key === "ArrowRight") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tabButtons.length - 1;
+      if (nextIdx === -1) return;
+      e.preventDefault();
+      activateTab(tabButtons[nextIdx].dataset.tab, true);
+    };
+  });
+
+  root.querySelectorAll("[data-card-style]").forEach(btn => {
+    btn.onclick = () => {
+      const nextStyle = btn.dataset.cardStyle;
+      if (!nextStyle || nextStyle === selectedStyle) return;
+      selectedStyle = nextStyle;
+      persistStyle(selectedStyle);
+      syncControls();
+      if (activeTab === "a5" || activeTab === "story") {
+        renderPreview(activeTab);
+      }
+    };
+  });
+
+  root.querySelectorAll("[data-show-url]").forEach(input => {
+    input.onchange = () => {
+      showUrl = input.checked;
+      syncControls();
+      if (activeTab === "a5" || activeTab === "story") {
+        renderPreview(activeTab);
+      }
+    };
+  });
+
+  root.querySelectorAll("[data-retry-preview]").forEach(btn => {
+    btn.onclick = () => renderPreview(btn.dataset.retryPreview, true);
+  });
+
+  async function renderHighRes(format) {
+    try {
+      const blob = await renderer.render({
+        format,
+        style: selectedStyle,
+        showUrl,
+        preview: false
+      });
+      return disposed ? null : blob;
+    } catch (err) {
+      if (disposed) return null;
+      throw err;
+    }
+  }
+
+  root.querySelector("#links-export-a5").onclick = run(async () => {
+    toast("عم نجهّز البطاقة بدقة عالية…");
+    const blob = await renderHighRes("a5");
+    if (!blob) return;
+    const outcome = await shareOrDownload(
+      blob,
+      `graduation-card-a5-${slugTag}.png`,
+      bookTitle,
+      `بطاقة ولوح ${bookTitle}`
+    );
+    if (outcome === "downloaded") toast("تم حفظ البطاقة (A5) بدقة عالية.");
+    else if (outcome === "shared") toast("تمت مشاركة البطاقة (A5).");
+    else if (outcome === "cancelled") toast("");
+  });
+
+  root.querySelector("#links-print-a5").onclick = run(async () => {
     toast("عم نجهّز البطاقة للطباعة…");
-    const blob = await renderTableCardPng(slug, cfg);
-    await printTableCardBlob(blob, bookTitle + " — بطاقة طاولة");
+    const blob = await renderHighRes("a5");
+    if (!blob) return;
+    const outcome = await printTableCardBlob(blob, `${bookTitle} — بطاقة A5`);
+    if (outcome === "printed") toast("");
   });
 
-  $("#dl-story-invite").onclick = run(async () => {
-    toast("عم نجهّز دعوة الستوري…");
-    const blob = await renderStoryInvitePng(slug, cfg);
-    const outcome = await shareOrDownload(blob, `story-invite-${slugTag}.png`, bookTitle, "اترك ذكراك في " + bookTitle);
-    if (outcome === "downloaded") toast("نزّلت دعوة الستوري (9:16) جاهزة للنشر.");
-    else if (outcome === "shared") toast("تمت مشاركة دعوة الستوري.");
+  root.querySelector("#links-export-story").onclick = run(async () => {
+    toast("عم نجهّز الستوري بدقة عالية…");
+    const blob = await renderHighRes("story");
+    if (!blob) return;
+    const outcome = await shareOrDownload(
+      blob,
+      `graduation-story-${slugTag}.png`,
+      bookTitle,
+      shareInviteText
+    );
+    if (outcome === "downloaded") toast("تم حفظ الستوري (9:16) بدقة عالية.");
+    else if (outcome === "shared") toast("تمت مشاركة الستوري.");
+    else if (outcome === "cancelled") toast("");
   });
 }
