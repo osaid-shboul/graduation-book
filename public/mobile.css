@@ -94,17 +94,22 @@
  body[data-scene="palestine"]{background:linear-gradient(#ece3d900 0 30vw,#ece3d9 64vw) left top/100% 66.7vw no-repeat,url("/assets/materials/palestine-scene.webp") left top/100% auto no-repeat,#ece3d9}
  body[data-scene="jordanCoffee"]{background:linear-gradient(#d4ab7e00 0 34vw,#d4ab7e 64vw) left top/100% 66.7vw no-repeat,linear-gradient(#d4ab7e 0,#dfc09b 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/shemagh-coffee.webp") left top/100% auto no-repeat,#dfc09b}
  body[data-scene="palestineOlive"]{background:linear-gradient(#cfb69c00 0 34vw,#cfb69c 64vw) left top/100% 66.7vw no-repeat,linear-gradient(#cfb69c 0,#ddc9b2 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/kufiya-olive.webp") left top/100% auto no-repeat,#ddc9b2}
- body[data-scene="jordanFlag"]{background:url("/assets/materials/jordan-flag-m.webp") center top/100% auto no-repeat,#dcd4c9}
- body[data-scene="palestineFlag"]{background:url("/assets/materials/palestine-flag-m.webp") center top/100% auto no-repeat,#dcd4c9}
- body[data-scene="twoFlags"]{background:url("/assets/materials/two-flags-m.webp") center top/100% auto no-repeat,#dcd4c9}
+ body[data-scene="jordanFlag"]{background:linear-gradient(#b09c8700 0 38vw,#b09c87 65vw) left top/100% 66.7vw no-repeat,linear-gradient(#b09c87 0,#c5b49f 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/jordan-flag.webp") left top/100% auto no-repeat,#c5b49f}
+ body[data-scene="palestineFlag"]{background:linear-gradient(#bdab9600 0 38vw,#bdab96 65vw) left top/100% 66.7vw no-repeat,linear-gradient(#bdab96 0,#d0c0ac 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/palestine-flag.webp") left top/100% auto no-repeat,#d0c0ac}
+ body[data-scene="twoFlags"]{background:linear-gradient(#b6a28c00 0 42vw,#b6a28c 65.5vw) left top/100% 66.7vw no-repeat,linear-gradient(#b6a28c 0,#c9b7a2 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/two-flags.webp") left top/100% auto no-repeat,#c9b7a2}
+ body[data-scene="gradCapDesk"]{background:linear-gradient(#c0b19c00 0 36vw,#c0b19c 65vw) left top/100% 66.7vw no-repeat,linear-gradient(#c0b19c 0,#d4c6b2 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/grad-cap-desk.webp") left top/100% auto no-repeat,#d4c6b2}
+ body[data-scene="damaskRose"]{background:linear-gradient(#cac0b200 0 38vw,#cac0b2 65vw) left top/100% 66.7vw no-repeat,linear-gradient(#cac0b2 0,#ddd4c7 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/damask-rose.webp") left top/100% auto no-repeat,#ddd4c7}
+ body[data-scene="whiteCoat"]{background:linear-gradient(#ccc7bd00 0 44vw,#ccc7bd 65.5vw) left top/100% 66.7vw no-repeat,linear-gradient(#ccc7bd 0,#dfdad0 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/white-coat.webp") left top/100% auto no-repeat,#dfdad0}
+ body[data-scene="archBlueprint"]{background:linear-gradient(#c5b7a400 0 44vw,#c5b7a4 65.5vw) left top/100% 66.7vw no-repeat,linear-gradient(#c5b7a4 0,#d9ccb9 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/arch-blueprint.webp") left top/100% auto no-repeat,#d9ccb9}
+ body[data-scene="emeraldGold"]{background:linear-gradient(#12261f00 0 36vw,#12261f 65vw) left top/100% 66.7vw no-repeat,linear-gradient(#12261f 0,#0d1d17 100%) left 66vw/100% calc(100% - 66vw) no-repeat,url("/assets/materials/emerald-gold.webp") left top/100% auto no-repeat,#0d1d17}
  body[data-scene="tatreezBand"]{background:url("/assets/materials/tatreez-band-m.webp") center top/100% auto no-repeat,#d9d1c0}
  body:is([data-scene="royal"],[data-scene="champagne"]){background-attachment:scroll;background-size:cover}
  body:is([data-scene="jordanCoffee"],[data-scene="palestineOlive"]) .hero-copy:before{inset:-10% -4%;background:radial-gradient(ellipse,#f6ead8b8 30%,#f6ead855 60%,transparent 76%)}
- body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="tatreezBand"]) .hero-copy{top:0;margin-left:0}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="tatreezBand"]) .hero-copy{top:0;margin-left:0}
 }
 @media(max-width:720px){
- body:is([data-scene="jordanCoffee"],[data-scene="palestineOlive"]) .hero-copy:before{background:radial-gradient(ellipse,#f6ead87a 30%,#f6ead833 60%,transparent 76%)}
- body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="jordan"],[data-scene="palestine"],[data-scene="jordanCoffee"],[data-scene="palestineOlive"]) .mast .brand{background:#fffaf2f2;padding:3px 12px;border-radius:99px;box-shadow:0 1px 4px #3d261922}
+ body:is([data-scene="jordanCoffee"],[data-scene="palestineOlive"],[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero-copy:before{background:radial-gradient(ellipse,#f6ead87a 30%,#f6ead833 60%,transparent 76%)}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="jordan"],[data-scene="palestine"],[data-scene="jordanCoffee"],[data-scene="palestineOlive"]) .mast .brand{background:#fffaf2f2;padding:3px 12px;border-radius:99px;box-shadow:0 1px 4px #3d261922}
  body.dark-bg .mast .brand{background:none;box-shadow:none}
 }
 

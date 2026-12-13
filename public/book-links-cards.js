@@ -133,7 +133,7 @@ function buildTheme(cfg) {
   const deepCloth = mixHex(inkCloth, "#0d0609", 0.46);
   const foil = FOILS[cfg.foil] || FOILS.gold;
   const scene = cfg.scene || "plain";
-  const isDarkScene = scene === "royal" || scene === "gradNight" || (scene === "plain" && luma(background) < 132);
+  const isDarkScene = scene === "royal" || scene === "gradNight" || scene === "emeraldGold" || (scene === "plain" && luma(background) < 132);
   return {
     cloth,
     inkCloth,
@@ -407,8 +407,12 @@ function drawPlainMeshBackdrop(ctx, W, H, background) {
 }
 
 function sceneAlignment(scene, isStory) {
-  if (scene === "jordanFlag" || scene === "palestineFlag" || scene === "twoFlags") {
-    return isStory ? [0.5, 0.0] : [0.0, 0.0];
+  if (
+    scene === "jordanFlag" || scene === "palestineFlag" || scene === "twoFlags" ||
+    scene === "gradCapDesk" || scene === "damaskRose" || scene === "whiteCoat" ||
+    scene === "emeraldGold" || scene === "archBlueprint"
+  ) {
+    return isStory ? [0.06, 0.0] : [0.0, 0.0];
   }
   if (scene === "tatreezBand" || scene === "gradNight") return [0.5, 0.0];
   if (scene === "jordan" || scene === "palestine" || scene === "jordanCoffee" || scene === "palestineOlive") {
