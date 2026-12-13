@@ -1,4 +1,4 @@
-import {defaults,stickers,currencyLabels,denominations,numberAR,moneyParts,reactions,starterPrompts} from "./book-config.js";
+import {defaults,stickers,currencyLabels,denominations,numberAR,moneyParts,starterPrompts} from "./book-config.js";
 import {$,esc,icons,theme,api,currentBook,dialog,close,toast,run,jpeg,signature,imageChooser,fontPicker,inkColorPicker,scopedURL,assetURL} from "./book-ui.js";
 import {elementHandles} from "./book-handles.js";
 import {stickerArt} from "./book-stickers.js";
@@ -9,7 +9,7 @@ import {keepOffline,saveHelp} from "./book-offline.js";
 import {openPrint} from "./book-print.js";
 import {readReceipt,receiptQuery,releaseReceiptWorker} from "./book-receipt.js";
 import {isLowPerf,isReducedMotion} from "./perf.js";
-import {isSoundEnabled,toggleSound,syncSoundButton,playPageTurn,playCoverMove,playEnvelopeOpen,playSealStamp,playSaveChime} from "./book-feedback.js";
+import {isSoundEnabled,toggleSound,syncSoundButton,playPageTurn,playCoverMove,playEnvelopeOpen,playSaveChime} from "./book-feedback.js";
 const state={settings:{...defaults},pages:[],admin:false,canManage:false};
 const openedEnvelopes=new Set();
 const ownerKey=new URLSearchParams(location.hash.slice(1)).get("owner");
@@ -18,7 +18,7 @@ const ownerKey=new URLSearchParams(location.hash.slice(1)).get("owner");
 const archiveId=new URLSearchParams(location.search).get("archive");
 const archived=!!(archiveId||window.__BOOK_ARCHIVE__);
 const ownerReader=ownerKey!==null||archived;
-const canReact=()=>!archived&&(ownerReader||!!state.canManage||!!state.admin);
+const isOwner=()=>ownerReader||!!state.canManage||!!state.admin;
 let archiveData=window.__BOOK_ARCHIVE__||null;
 async function readArchive(){
  if(!archiveData){
@@ -191,34 +191,12 @@ function renderItem(item,page,edit=false,opts={}){
  return e;
 }
 function dedication(el,title,copy){el.innerHTML='<div class="dedication"><span class="deco" aria-hidden="true">✧</span><strong>'+esc(title)+'</strong><small>'+esc(copy)+'</small></div>';}
+const itemLayer=t=>(t==="text"||t==="ink")?0:t==="sticker"?1:2;
 function drawPaper(el,p,n,edit=false,opts={}){
  el.replaceChildren();el.classList.toggle("editable",edit);el.classList.remove("has-invite");
- const items=visibleItems(edit?p.items:withGift(p));
+ const items=[...visibleItems(edit?p.items:withGift(p))].sort((a,b)=>itemLayer(a.type)-itemLayer(b.type));
  if(!items.length){const m=document.createElement("div");m.className="blank-hint";m.textContent=edit?"اكبس على الورقة واكتب أو زيّنها.":"صفحة ذكرى";el.append(m);}
  for(const item of items){const node=renderItem(item,p,edit,opts);if(edit){node.tabIndex=0;node.role="button";node.ariaLabel="تحديد "+({text:"النص",sticker:"الستيكر",souvenir:item.value==="amount"?"مبلغ النقوط":"عملة الزينة",ink:"التوقيع",gift:"النقوط"}[item.type]);node.classList.toggle("selected",item.id===selected);}el.append(node);}
- const reaction=p.reaction?.icon&&reactions[p.reaction.icon]?p.reaction:null;
- if(reaction){
-  const spec=reactions[reaction.icon];
-  const seal=document.createElement("div");
-  seal.className="page-seal"+(edit?" seal-ghost":"");
-  const interactive=!edit&&!opts.forPrint&&canReact();
-  if(interactive){
-   seal.dataset.canReact="1";
-   seal.tabIndex=0;
-   seal.setAttribute("role","button");
-   seal.setAttribute("aria-label","تعديل ختم الخرّيج: "+spec.label);
-   seal.title="تعديل ختم الخرّيج";
-   seal.onclick=ev=>{
-    ev.stopPropagation();
-    if(phone()&&!zoom.side()){zoom.set(el===facing?"facing":"leaf");return;}
-    openReactionDialog(p);
-   };
-   seal.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();openReactionDialog(p);}};
-  }
-  const note=(reaction.note||"").trim();
-  seal.innerHTML='<span class="wax-medallion" aria-label="'+esc("ختم الخرّيج: "+spec.label)+'" title="'+esc(spec.label)+'"><span class="wax-symbol" aria-hidden="true">'+esc(spec.symbol)+'</span></span>'+(note?'<span class="seal-note" dir="auto">'+esc(note)+'</span>':'');
-  el.append(seal);
- }
  const num=document.createElement("span");num.className="pagenum";num.textContent=[p.name,numberAR(n)].filter(Boolean).join("  —  ");el.append(num);
 }
 // The page being written stays on its own side of the spread, as it will be once saved:
@@ -269,14 +247,11 @@ function syncEditChrome(){
 }
 function bars(){
  syncEditChrome();
- const seq=sequence(),mine=pageAt(),focus=zoom.side(),guests=visibleGuestEntries(),pref=preferredGuestEntry();
+ const seq=sequence(),mine=pageAt(),focus=zoom.side(),guests=visibleGuestEntries();
  $("#editor").hidden=!editing;$("#edit").hidden=!!editing||!mine;$("#add").hidden=ownerReader||!!editing;$("#delete-edit").hidden=!editing||!(editing.revision||editing.name.trim()||editing.items.length);$("#delete-page").hidden=!!editing||!mine;$("#my-pages").hidden=ownerReader||!!editing||!myPages().length;
- $("#index-btn").hidden=!!editing;
+ $("#index-btn").hidden=!!editing||!isOwner();
  $("#sound-toggle").hidden=!!editing;
  $("#share-page").hidden=!!editing||!guests.length;
- const reactBtn=$("#react-page");
- reactBtn.hidden=!!editing||!canReact()||!guests.length;
- reactBtn.classList.toggle("has-seal",Boolean(pref?.page?.reaction?.icon&&reactions[pref.page.reaction.icon]));
  $("#zoom-out").hidden=!focus||!!editing;
  const base=editing&&at%2===0?at+1:at;
  $("#prev").disabled=focus?(base<=firstIndex()&&focus==="facing"):base<=firstIndex();
@@ -644,74 +619,12 @@ function showSharePrompt(entry){
  box.querySelector(".action-toast-close").onclick=hideActionToast;
  actionToastTimer=setTimeout(hideActionToast,8500);
 }
-function whatsappThankUrl(p){
- const guest=(p?.name||"").trim()||"صديقي";
- const title=(state.settings.coverTitle||"دفتر تخرّجي").trim();
- const hasGift=p?.gift?.status==="approved"&&Number(p.gift.fils)>0;
- const amountText=hasGift?numberAR(p.gift.fils/1000)+" د.أ":"";
- const text=hasGift
-  ? `يسلموا إيديك يا ${guest} على ذكراك الحلوة ونقوطك (${amountText}) في «${title}»، الله يبارك فيك ويفرّحني فيك يا رب 🎓🤍`
-  : `يسلموا إيديك يا ${guest} على كلمتك وذكراك الحلوة في «${title}»، أسعدتني كثير والله يوفقك يا رب 🎓🤍`;
- return "https://wa.me/?text="+encodeURIComponent(text);
-}
 async function shareCurrentPage(explicit=null){
  const target=explicit||preferredGuestEntry();
  if(!target)return;
  hideActionToast();
  const {sharePageStory}=await import("./book-share.js");
  await sharePageStory({page:target.page,settings:state.settings,pageNumber:target.pageNumber});
-}
-function openReactionDialog(initialPage=null){
- if(!canReact())return;
- hideActionToast();
- const candidates=visibleGuestEntries();
- if(!candidates.length)return;
- let active=candidates.find(c=>c.page.id===initialPage?.id)||preferredGuestEntry()||candidates[0];
- const keys=Object.keys(reactions);
- let chosen=active.page.reaction?.icon&&reactions[active.page.reaction.icon]?active.page.reaction.icon:keys[0];
- const switcher=candidates.length>1
-  ? '<div class="seal-target-switch" role="tablist" aria-label="اختَر الصفحة">'+candidates.map((c,i)=>'<button type="button" role="tab" data-target="'+i+'" aria-selected="'+(c.page.id===active.page.id)+'">صفحة '+numberAR(c.pageNumber)+' · '+esc((c.page.name||"").trim()||"بدون اسم")+'</button>').join("")+'</div>'
-  : '<p class="seal-target-meta">صفحة '+numberAR(active.pageNumber)+' · <b>'+esc((active.page.name||"").trim()||"بدون اسم")+'</b></p>';
- dialog("ختم الخرّيج",
-  switcher+
-  '<div class="seal-picker" role="radiogroup" aria-label="اختَر ختم الخرّيج">'+
-   keys.map(k=>'<button type="button" class="seal-choice" role="radio" data-seal="'+k+'" aria-checked="'+(chosen===k)+'"><span class="wax-disc" aria-hidden="true">'+esc(reactions[k].symbol)+'</span><span class="seal-label">'+esc(reactions[k].label)+'</span></button>').join("")+
-  '</div>'+
-  '<label for="seal-note-input">ردّ قصير يظهر جنب الختم (اختياري)<input id="seal-note-input" type="text" maxlength="120" placeholder="مثلاً: يسعد قلبك يا غالي!" value="'+esc(active.page.reaction?.note||"")+'"></label>'+
-  '<div class="dialog-actions">'+
-   '<button type="button" class="primary" id="save-seal">ثبّت الختم</button>'+
-   '<button type="button" class="soft" id="remove-seal"'+(active.page.reaction?.icon?'':' hidden')+'>إزالة الختم</button>'+
-  '</div>'+
-  '<div class="seal-wa-box">'+
-   '<a id="seal-wa-thanks" class="wa-thanks-btn" target="_blank" rel="noopener" href="'+esc(whatsappThankUrl(active.page))+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>شكر عبر واتساب</span></a>'+
-  '</div>'
- );
- const body=$("#panel-body"),noteInput=$("#seal-note-input"),removeBtn=$("#remove-seal"),waLink=$("#seal-wa-thanks");
- const sealBtns=[...body.querySelectorAll(".seal-choice")];
- const syncSealChoices=()=>sealBtns.forEach(b=>b.setAttribute("aria-checked",String(b.dataset.seal===chosen)));
- const loadTarget=entry=>{
-  active=entry;
-  chosen=active.page.reaction?.icon&&reactions[active.page.reaction.icon]?active.page.reaction.icon:keys[0];
-  syncSealChoices();
-  noteInput.value=active.page.reaction?.note||"";
-  removeBtn.hidden=!active.page.reaction?.icon;
-  waLink.href=whatsappThankUrl(active.page);
-  body.querySelectorAll("[data-target]").forEach((b,i)=>b.setAttribute("aria-selected",String(candidates[i].page.id===active.page.id)));
- };
- body.querySelectorAll("[data-target]").forEach(b=>b.onclick=()=>loadTarget(candidates[Number(b.dataset.target)]));
- sealBtns.forEach(b=>b.onclick=()=>{chosen=b.dataset.seal;syncSealChoices();});
- const applyReaction=async(icon,note,stamped)=>{
-  const res=await api("react",{id:active.page.id,icon,note},false,currentBook,ownerKey);
-  const stored=state.pages.find(x=>x.id===active.page.id);
-  if(stored)stored.reaction=res.reaction||null;
-  active.page.reaction=res.reaction||null;
-  if(stamped)playSealStamp();
-  paint();
-  close();
-  toast(stamped?"تم تثبيت ختم الخرّيج على الصفحة.":"تمت إزالة الختم عن الصفحة.");
- };
- $("#save-seal").onclick=run(()=>applyReaction(chosen,noteInput.value.trim(),true));
- removeBtn.onclick=run(()=>applyReaction("","",false));
 }
 function normalizeAr(s){
  return String(s||"").toLowerCase()
@@ -722,6 +635,7 @@ function normalizeAr(s){
   .replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x0660));
 }
 function openIndexDialog(){
+ if(!isOwner())return;
  hideActionToast();
  const seq=sequence();
  const entries=[];
@@ -733,7 +647,7 @@ function openIndexDialog(){
    const excerpt=quote||(photos.length?"صور من الذكريات ("+numberAR(photos.length)+")":"صفحة ذكريات");
    entries.push({
     idx,pageNumber:idx-1,title:"ذكرياتي",excerpt,
-    isMemory:true,isMine:false,hasGift:false,hasSeal:false,sealSymbol:"",
+    isMemory:true,isMine:false,hasGift:false,
     search:normalizeAr("ذكرياتي "+quote+" "+photos.map(ph=>ph.caption||"").join(" "))
    });
   }else if(entry.kind==="page"){
@@ -742,25 +656,21 @@ function openIndexDialog(){
    const texts=(p.items||[]).filter(i=>i.type==="text"&&i.value).map(i=>i.value.trim());
    const excerpt=texts.join(" · ")||(p.items?.some(i=>i.type==="ink")?"توقيع بخط اليد":p.items?.some(i=>i.type==="sticker")?"صفحة مزيّنة":"صفحة ذكرى");
    const hasGift=p.gift?.status==="approved"||(p.mine&&p.gift?.status==="pending")||(state.settings.giftsEnabled===false&&(p.items||[]).some(i=>i.type==="souvenir"));
-   const hasSeal=Boolean(p.reaction?.icon&&reactions[p.reaction.icon]);
-   const sealSymbol=hasSeal?reactions[p.reaction.icon].symbol:"";
    entries.push({
     idx,pageNumber:idx-1,title,excerpt,
-    isMemory:false,isMine:Boolean(p.mine),hasGift,hasSeal,sealSymbol,
-    search:normalizeAr(title+" "+texts.join(" ")+" "+(p.reaction?.note||""))
+    isMemory:false,isMine:Boolean(p.mine),hasGift,
+    search:normalizeAr(title+" "+texts.join(" "))
    });
   }
  });
  const hasMemories=entries.some(e=>e.isMemory);
  const hasMine=entries.some(e=>e.isMine);
- const hasSealed=entries.some(e=>e.hasSeal);
  const filters=[
   {id:"all",label:"الكل",count:entries.length},
   {id:"gift",label:"بنقوط",count:entries.filter(e=>e.hasGift).length}
  ];
  if(hasMemories)filters.push({id:"memory",label:"ذكرياتي",count:entries.filter(e=>e.isMemory).length});
  if(hasMine)filters.push({id:"mine",label:"صفحاتي",count:entries.filter(e=>e.isMine).length});
- if(hasSealed)filters.push({id:"seal",label:"بختم الخرّيج",count:entries.filter(e=>e.hasSeal).length});
  dialog("فهرس الدفتر",
   '<div class="index-controls">'+
    '<input type="search" id="index-search" autocomplete="off" placeholder="ابحث بالاسم أو الكلمة…">'+
@@ -802,7 +712,6 @@ function openIndexDialog(){
    if(activeFilter==="gift"&&!e.hasGift)return false;
    if(activeFilter==="memory"&&!e.isMemory)return false;
    if(activeFilter==="mine"&&!e.isMine)return false;
-   if(activeFilter==="seal"&&!e.hasSeal)return false;
    if(q&&!e.search.includes(q))return false;
    return true;
   });
@@ -814,7 +723,6 @@ function openIndexDialog(){
    const badges=[];
    if(e.isMemory)badges.push('<span class="idx-badge idx-memory">ذكرى</span>');
    if(e.hasGift)badges.push('<span class="idx-badge idx-gift">نقوط</span>');
-   if(e.hasSeal)badges.push('<span class="idx-badge idx-seal">'+esc(e.sealSymbol)+' ختم</span>');
    if(e.isMine)badges.push('<span class="idx-badge idx-mine">صفحتي</span>');
    const current=visibleSet.has(e.idx);
    return '<button type="button" class="index-item'+(current?' is-current':'')+'" role="listitem" data-idx="'+e.idx+'">'+
@@ -850,7 +758,6 @@ if(soundBtn){
 $("#open").onclick=$("#open-cover").onclick=run(()=>enter());$("#write").onclick=run(()=>enter(true));$("#home").onclick=$("#close-book").onclick=leave;$("#next").onclick=()=>step(1);$("#prev").onclick=()=>step(-1);$("#zoom-out").onclick=()=>zoom.set(null);$("#add").onclick=()=>jump(1,true);$("#edit").onclick=()=>begin(pageAt());$("#author").oninput=persist;
 $("#index-btn").onclick=openIndexDialog;
 $("#share-page").onclick=run(()=>shareCurrentPage());
-$("#react-page").onclick=()=>openReactionDialog();
 $("#my-pages").onclick=choosePage;
 $("#cancel-edit").onclick=()=>{if(phone())zoom.set(null,()=>{parkEditor();paint();});else{parkEditor();paint();}};
 $("#save-page").onclick=run(async()=>{
@@ -879,7 +786,7 @@ const leaf=$("#leaf"),facing=$("#facing");
 // Writing works on whichever page is being written (editPaper); the other page ignores taps meanwhile.
 const writingOn=el=>!!editing&&el===editPaper();
 let lastTap={id:null,time:0};
-function paperDown(el,e){lastTouchedSide=el===facing?"facing":"leaf";if(e.target.closest(".corner-handle,.gift-envelope,.page-seal[data-can-react]")||e.button!==0||drag||turning)return;const r=el.getBoundingClientRect(),node=e.target.closest(".placed");let i=null;if(editing){i=editing.items.find(it=>it.id===node?.dataset.id);selection(i?.id||null);}drag={pointer:e.pointerId,i,node,r,startX:e.clientX,startY:e.clientY,x:i?.x,y:i?.y,moved:false};el.setPointerCapture(e.pointerId);}
+function paperDown(el,e){lastTouchedSide=el===facing?"facing":"leaf";if(e.target.closest(".corner-handle,.gift-envelope")||e.button!==0||drag||turning)return;const r=el.getBoundingClientRect(),node=e.target.closest(".placed");let i=null;if(editing){i=editing.items.find(it=>it.id===node?.dataset.id);selection(i?.id||null);}drag={pointer:e.pointerId,i,node,r,startX:e.clientX,startY:e.clientY,x:i?.x,y:i?.y,moved:false};el.setPointerCapture(e.pointerId);}
 leaf.onpointerdown=e=>{if(editing&&!writingOn(leaf))return;paperDown(leaf,e);};
 const paperMove=e=>{if(!drag||drag.pointer!==e.pointerId)return;const {i,r,node}=drag,dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>5)drag.moved=true;if(i&&drag.moved){i.x=Math.max(6,Math.min(94,drag.x+100*dx/r.width));i.y=Math.max(7,Math.min(93,drag.y+100*dy/r.height));node.style.left=i.x+"%";node.style.top=i.y+"%";handles.position();}};
 leaf.onpointermove=paperMove;
@@ -916,7 +823,7 @@ leaf.onkeydown=facing.onkeydown=e=>{
 };
 document.addEventListener("keydown",e=>{if(!reading||e.defaultPrevented||e.target.closest("input,textarea,select,[contenteditable=true]")||$("#panel").open||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowLeft"?1:-1);}if(e.key==="Escape"&&zoom.side()&&!editing)zoom.set(null);});
 let facingStart;
-facing.onpointerdown=e=>{lastTouchedSide="facing";if(e.target.closest(".gift-envelope,.page-seal[data-can-react]"))return;if(writingOn(facing))return paperDown(facing,e);if(!editing&&!turning){facingStart=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}};
+facing.onpointerdown=e=>{lastTouchedSide="facing";if(e.target.closest(".gift-envelope"))return;if(writingOn(facing))return paperDown(facing,e);if(!editing&&!turning){facingStart=e.clientX;e.currentTarget.setPointerCapture(e.pointerId);}};
 facing.onpointermove=paperMove;
 facing.onpointerup=e=>{if(drag)return paperUp(facing,e);if(facingStart==null)return;const delta=e.clientX-facingStart;facingStart=null;const r=e.currentTarget.getBoundingClientRect();if(Math.abs(delta)>35)step(delta>0?1:-1);else if(e.currentTarget.classList.contains("has-invite"))openInvite();else if(phone()&&zoom.side()!=="facing")zoom.set("facing");else if(e.clientX>r.right-r.width*.25)step(-1);else if(phone()&&e.clientX<r.left+r.width*.22)step(1);};
 facing.onpointercancel=()=>{facingStart=null;drag=null;};

@@ -14,8 +14,7 @@ export const pages = sqliteTable("pages", {
   bookKey: text("book_key").notNull().default("book"), deleted: integer("deleted").notNull().default(0),
   content: text("content").notNull(), published: integer("published").notNull(), hidden: integer("hidden").notNull(),
   revision: integer("revision").notNull(), created: integer("created").notNull(),
-  publishSeq: integer("publish_seq"), publishedAt: integer("published_at"),
-  reaction: text("reaction")
+  publishSeq: integer("publish_seq"), publishedAt: integer("published_at")
 }, t => [
   index("pages_book_created").on(t.bookKey, t.created),
   index("pages_book_order").on(t.bookKey, t.publishSeq, t.id),

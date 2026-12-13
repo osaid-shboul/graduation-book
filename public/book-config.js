@@ -59,12 +59,6 @@ export function scenePalette(s){
 export const sceneImages={jordan:["jordan-scene.webp"],palestine:["palestine-scene.webp"],jordanCoffee:["shemagh-coffee.webp"],palestineOlive:["kufiya-olive.webp"],royal:["royal-velvet.webp"],champagne:["champagne-silk.webp"],jordanFlag:["jordan-flag.webp","jordan-flag-m.webp"],palestineFlag:["palestine-flag.webp","palestine-flag-m.webp"],twoFlags:["two-flags.webp","two-flags-m.webp"],tatreezBand:["tatreez-band.webp","tatreez-band-m.webp"],marbleGold:["marble-gold.webp"],petra:["petra-stone.webp"],oliveWood:["olive-wood.webp"],gradNight:["grad-night.webp"]};
 export const designImages={velvet:["royal-velvet.webp"],silk:["champagne-silk.webp"],tatreez:["tatreez-linen.webp"],jordan:["jordan-weave.webp"],jordanBand:["jordan-weave.webp"],palestine:["palestine-weave.webp"],palestineMat:["palestine-weave.webp"]};
 export const fontFiles={naskh:"amiri",modern:"cairo",classic:"el-messiri",free:"aref-ruqaa",kufi:"reem-kufi",bold:"lalezar",playful:"marhey",royal:"rakkas",nastaliq:"gulzar",vibes:"vibes"};
-export const reactions = {
-  heart: { symbol: "♥", label: "حب وشكر" },
-  crown: { symbol: "♛", label: "فخر واعتزاز" },
-  star:  { symbol: "✦", label: "ذكرى مميّزة" },
-  dua:   { symbol: "✿", label: "دعوة من القلب" }
-};
 export const starterPrompts = [
   "ألف مبروك التخرّج! فخورين فيك وبتعبك، والجاي أجمل بإذن الله 🎓",
   "أكثر موقف بضحكني من أيام الجامعة لما… ",

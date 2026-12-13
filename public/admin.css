@@ -157,15 +157,6 @@ html[data-perf="low"] dialog::backdrop{background:#26161ab8}
 .intake-bar .gift-switch{margin:0}
 .intake-bar small{flex-basis:100%;color:#635346}
 
-/* Wax seal status pill & 1-tap WhatsApp thank-you link */
-.manage-page .seal-pill{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,#fdf4e2,#f6e2c4);border:1px solid #d4af70;color:#6b2333;font-size:.76rem;font-weight:700;line-height:1.4;vertical-align:middle;white-space:nowrap}
-.manage-page .seal-pill i{font-style:normal;color:#9a6b24;font-size:.92em}
-a.soft.wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:40px;padding:7px 13px;border-radius:10px;background:#edf7f0;border:1px solid #b5d8c0;color:#1b5e35;font-size:.85rem;font-weight:700;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-a.soft.wa-btn:hover{background:#def1e4;border-color:#88be9a;color:#134a28}
-a.soft.wa-btn:focus-visible{outline:3px solid #a97f36;outline-offset:2px}
-a.soft.wa-btn svg{width:1.08em;height:1.08em;flex:none}
-.manage-page a.soft.wa-btn span{margin:0;color:inherit;font-size:inherit}
-
 /* Private gift summary ledger, thanked progress & thank-you checklist */
 .gift-summary{line-height:1.85}
 .thanked-progress{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;background:#fffaf1;border:1px solid #d9c3a2;color:#5b3d35;font-size:.83rem;font-weight:700;vertical-align:middle}
@@ -190,11 +181,10 @@ a.soft.wa-btn svg{width:1.08em;height:1.08em;flex:none}
  .gift-ledger-bar{padding:11px 12px;gap:9px}
  .gift-ledger-actions{width:100%}
  .gift-ledger-actions button{flex:1 1 auto;min-height:42px;padding:8px 10px;font-size:.82rem}
- .gift-thanks-row a.soft.wa-btn,.gift-thanks-row .thanked-btn{flex:1 1 auto;min-height:42px;padding:8px 11px;font-size:.83rem}
+ .gift-thanks-row .thanked-btn{flex:1 1 auto;min-height:42px;padding:8px 11px;font-size:.83rem}
  .manage-page .page-actions{gap:8px}
- .manage-page .page-actions a.soft.wa-btn{min-height:38px;padding:6px 11px;font-size:.82rem}
 }
 @media(prefers-reduced-motion:reduce){
- a.soft.wa-btn,.gift-ledger-actions button,.thanked-btn,.thanked-btn .thanked-check{transition:none}
+ .gift-ledger-actions button,.thanked-btn,.thanked-btn .thanked-check{transition:none}
 }
-html[data-perf="low"] :is(a.soft.wa-btn,.gift-ledger-actions button,.thanked-btn,.thanked-btn .thanked-check,#panel .tabs.admin-tabs button,.look-nav button,.look-step-fill){transition:none}
+html[data-perf="low"] :is(.gift-ledger-actions button,.thanked-btn,.thanked-btn .thanked-check,#panel .tabs.admin-tabs button,.look-nav button,.look-step-fill){transition:none}

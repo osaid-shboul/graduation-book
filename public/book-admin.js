@@ -1,5 +1,5 @@
 import {$,esc,dialog,close,run,cover,applyScene,sceneGradient,api as request,scopedURL,jpeg,toast,imageChooser,fontPicker} from "./book-ui.js";
-import {numberAR,coverDesigns,sceneMaterials,scenePalette,namePlaces,foils,memoryStyles,photoSrc,reactions} from "./book-config.js";
+import {numberAR,coverDesigns,sceneMaterials,scenePalette,namePlaces,foils,memoryStyles,photoSrc} from "./book-config.js";
 import {renderMemory} from "./book-memory.js";
 import {isReducedMotion} from "./perf.js";
 
@@ -16,18 +16,8 @@ const tabIcons={
  gifts:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18l2.5-1.5L9 21l3-1.5L15 21l2.5-1.5L20 21V3l-2.5 1.5L15 3l-3 1.5L9 3 6.5 4.5z"/><path d="M8 9h8M8 13h6"/></svg>'
 };
 
-const waIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.5 9.2c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3-.1.5.4.8 1.1 1.5 1.9 1.9.2.1.4 0 .5-.1l.6-.4c.2-.1.4-.1.6 0l1.5.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.5.3-1.4.4-2.5 0-1.4-.5-3-1.7-4-3.3-.6-1-.8-2-.5-2.7z"/></svg>';
 const copyIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const csvIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6m-3 3 3 3 3-3"/></svg>';
-
-function whatsappThankUrl(guestName,bookTitle,amountText=""){
- const name=String(guestName||"").trim()||"صديقي";
- const title=String(bookTitle||"").trim()||"دفتر تخرّجي";
- const text=amountText
-  ?`يسلموا إيديك يا ${name} على ذكراك الحلوة ونقوطك (${amountText}) في «${title}»، الله يبارك فيك ويفرّحني فيك يا رب 🎓🤍`
-  :`يسلموا إيديك يا ${name} على كلمتك وذكراك الحلوة في «${title}»، أسعدتني كثير والله يوفقك يا رب 🎓🤍`;
- return "https://wa.me/?text="+encodeURIComponent(text);
-}
 
 async function copyText(text){
  if(navigator.clipboard?.writeText){
@@ -388,15 +378,9 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
    const pageRow=p=>{
     const preview=p.excerpt?'<small>'+esc(p.excerpt)+'</small>':'';
     const pageStatus=p.deleted?"محذوفة":p.hidden?"مخفية":p.published?"منشورة":"مسودة";
-    const rx=p.reaction?.icon&&reactions[p.reaction.icon];
-    const sealTitle=rx?(rx.label+(p.reaction.note?" — "+p.reaction.note:"")):"";
-    const seal=rx?'<span class="seal-pill" title="'+esc(sealTitle)+'"><i aria-hidden="true">'+esc(rx.symbol)+'</i> مختومة</span>':'';
-    const waLink=!p.deleted&&p.published
-     ?'<a class="soft wa-btn" target="_blank" rel="noopener noreferrer" href="'+esc(whatsappThankUrl(p.name,book.settings.coverTitle))+'">'+waIcon+'شكر واتساب</a>'
-     :'';
     const actions=p.deleted?'<button type="button" class="soft" data-act="restore">استرجع الصفحة</button>':
-     waLink+(p.published?'<button type="button" class="soft" data-act="moderate">'+(p.hidden?'أظهر الصفحة':'أخفِ الصفحة')+'</button>':'')+'<button type="button" class="plain danger" data-act="delete">احذف الصفحة</button>';
-    return '<section class="manage-page" data-page="'+p.id+'"><div><strong>'+esc(p.name)+'</strong><span>'+pageStatus+'</span>'+seal+preview+'</div><div class="page-actions">'+actions+'</div></section>';
+     (p.published?'<button type="button" class="soft" data-act="moderate">'+(p.hidden?'أظهر الصفحة':'أخفِ الصفحة')+'</button>':'')+'<button type="button" class="plain danger" data-act="delete">احذف الصفحة</button>';
+    return '<section class="manage-page" data-page="'+p.id+'"><div><strong>'+esc(p.name)+'</strong><span>'+pageStatus+'</span>'+preview+'</div><div class="page-actions">'+actions+'</div></section>';
    };
    const active=data.pages.filter(p=>!p.deleted),removed=data.pages.filter(p=>p.deleted);
    $("#tab").innerHTML=(active.map(pageRow).join("")||'<p>لسّه ما في صفحات بهالدفتر.</p>')+
@@ -459,7 +443,7 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
    const isApproved=g.status==="approved";
    const isThanked=isApproved&&thanked.has(String(g.page));
    const thanksRow=isApproved
-    ?'<div class="gift-thanks-row"><a class="soft wa-btn" target="_blank" rel="noopener noreferrer" href="'+esc(whatsappThankUrl(g.name,book.settings.coverTitle,g.fils?jd(g.fils):""))+'">'+waIcon+'<span>شكر عبر واتساب</span></a><button type="button" class="thanked-btn" data-thanked aria-pressed="'+isThanked+'"><span class="thanked-check" aria-hidden="true">✓</span><span>تم شكره ✓</span></button></div>'
+    ?'<div class="gift-thanks-row"><button type="button" class="thanked-btn" data-thanked aria-pressed="'+isThanked+'"><span class="thanked-check" aria-hidden="true">✓</span><span>تم شكره ✓</span></button></div>'
     :'';
    return '<section class="admin-row gift-row'+(isThanked?' is-thanked':'')+'" data-gift="'+g.page+'"><div class="gift-head"><strong>'+esc(g.name)+'</strong><span class="gift-status '+g.status+'">'+status[g.status]+(g.status==="approved"&&g.auto?' · تلقائي':'')+'</span>'+(isApproved&&g.fils?'<b class="gift-amount">'+jd(g.fils)+'</b>':'')+'</div>'+facts(g)+receipt(g)+thanksRow+
     (g.status==="pending"?'<div class="gift-decide"><label>المبلغ الواصل بالدينار<input data-amount inputmode="decimal" placeholder="0.500" value="'+(g.receiptFils?(g.receiptFils/1000):"")+'"></label><label>رقم العملية<input data-ref dir="ltr" placeholder="Reference من صورة الوصل" value="'+esc(g.refKey||g.reference||"")+'"></label><div class="dialog-actions"><button type="button" data-review="approved" class="primary">وافق على النقوط</button><button type="button" data-review="rejected" class="soft">ارفض</button></div></div>'

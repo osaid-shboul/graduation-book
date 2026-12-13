@@ -51,7 +51,7 @@
  .navigation .nav-btn-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  .navigation #edit,.navigation #delete-page{flex:0 1 auto;min-height:38px;padding:6px 10px;font-size:.8rem}
  body.is-reading .navigation:before{content:"";flex:1;order:1}
- .navigation #prev{order:0}.navigation #share-page{order:2}.navigation #react-page{order:3}.navigation #edit{order:4}.navigation #delete-page{order:5}.navigation #next{order:6}
+ .navigation #prev{order:0}.navigation #share-page{order:2}.navigation #edit{order:3}.navigation #delete-page{order:4}.navigation #next{order:6}
  body.is-reading .navigation:after{content:"";flex:1;order:5}
 
  /* ---- Writing a page: top sticky Save bar + compact author row + fixed bottom tools fit in 100svh ---- */
@@ -84,9 +84,6 @@
  body.is-reading .navigation:before{content:none}
  body.is-reading .navigation:after{content:none}
  .navigation:has(#edit:not([hidden])) .page-count,.navigation:has(#delete-page:not([hidden])) .page-count{display:none}
- .navigation:has(#edit:not([hidden])):has(#react-page:not([hidden])) #prev,.navigation:has(#edit:not([hidden])):has(#react-page:not([hidden])) #next{width:44px;height:44px}
- .navigation:has(#edit:not([hidden])):has(#react-page:not([hidden])) .nav-pill{width:36px;height:36px;min-height:36px}
- .navigation:has(#edit:not([hidden])):has(#react-page:not([hidden])) #edit,.navigation:has(#edit:not([hidden])):has(#react-page:not([hidden])) #delete-page{padding:5px 7px;font-size:.76rem}
 }
 
 /* ---- Backgrounds on phones ----

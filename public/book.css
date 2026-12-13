@@ -38,9 +38,6 @@ html{scrollbar-gutter:stable}
 .sound-toggle[data-sound="off"]{opacity:.76}
 .nav-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 15px;min-height:44px;font-size:.9rem;font-weight:700;white-space:nowrap}
 .nav-pill svg{width:18px;height:18px;flex:none}
-.seal-btn{color:#6b1d2e;border-color:#cfa974;background:#fff8eb}
-.seal-btn:hover{background:#fff2d9;border-color:#b6884c}
-.seal-btn.has-seal{background:#faeadd;border-color:#b26d54;box-shadow:inset 0 0 0 1px #d4a65a55}
 #delete-edit{display:inline-flex;align-items:center;gap:5px}
 
 /* Actionable post-save share prompt */
@@ -78,27 +75,9 @@ html{scrollbar-gutter:stable}
 .index-badges{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
 .idx-badge{font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:999px;line-height:1.35;white-space:nowrap}
 .idx-gift{background:#f8edd3;color:#7c5316;border:1px solid #e0c382}
-.idx-seal{background:#fae8ea;color:#8c1e31;border:1px solid #e2aeb7}
 .idx-memory{background:#efe9f7;color:#4e3769;border:1px solid #d1c3e2}
 .idx-mine{background:#e9f3ee;color:#1f5c3e;border:1px solid #b5d7c6}
 .index-empty{text-align:center;color:#7b6658;padding:22px 10px;margin:0;font-size:.92rem}
-
-/* Graduate's Wax Seal Reaction Modal */
-.seal-target-meta{margin:0 0 10px;font-size:.9rem;color:#6d554a}
-.seal-target-switch{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.seal-target-switch button{flex:1 1 auto;min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid #d8c6ae;background:#faf2e4;color:#543239;font-size:.84rem;font-weight:700}
-.seal-target-switch button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff6e6}
-.seal-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}
-.seal-choice{display:grid;justify-items:center;gap:6px;padding:10px 6px;border-radius:14px;background:#faf3e6;border:1.5px solid #dfd0ba;color:#4e2a32;transition:border-color .15s,background-color .15s}
-.seal-choice:hover{background:#fff9ee;border-color:#be9761}
-.seal-choice[aria-checked="true"]{background:#fff7ec;border-color:#8c1c30;box-shadow:0 0 0 3px #c9994a44}
-.wax-disc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;color:#f6df9e;background:radial-gradient(circle at 34% 28%,#c23146 0%,#8e192c 52%,#5e0e1d 100%);box-shadow:inset 0 0 0 2px #e6c68255,inset 0 2px 3px #ffffff38,inset 0 -2px 4px #24040a88,0 3px 8px #4a121d40;text-shadow:0 1px 1px #3a0812}
-.seal-label{font-size:.78rem;font-weight:700;text-align:center;line-height:1.3}
-.seal-wa-box{margin-top:16px;padding-top:14px;border-top:1px solid #e3d6c4;display:flex}
-.wa-thanks-btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:12px;background:#edf8f1;border:1px solid #96cfa9;color:#196339;text-decoration:none;font-weight:700;font-size:.92rem;transition:background-color .15s,border-color .15s}
-.wa-thanks-btn:hover{background:#dff3e6;border-color:#6ab985}
-.wa-thanks-btn svg{width:20px;height:20px;flex:none}
-@media(max-width:440px){.seal-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Disable accidental blue text selection inside the open book while keeping inputs & dialogs safe on iOS Safari */
 #reader .spread-stage,#reader .spread,#reader .paper,#reader .paper *,.reader-top,.navigation,.book-button,#editor .toolbar,.corner-handle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

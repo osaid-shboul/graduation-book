@@ -66,5 +66,4 @@ export function syncSoundButton(btn) {
 export function playPageTurn() { const c = ac(); if (c) try { rustle(c, 0.17, 900, 1800, 1400, 0.055, 1.4); } catch {} vibe(10); }
 export function playCoverMove() { const c = ac(); if (c) try { rustle(c, 0.22, 450, 950, 650, 0.06, 1.1); } catch {} vibe(12); }
 export function playEnvelopeOpen() { const c = ac(); if (c) try { rustle(c, 0.11, 1100, 2200, 2200, 0.042, 1.6); tone(c, 0.055, 0.28, 1046.5, 1046.5, 0.045); tone(c, 0.145, 0.36, 1318.5, 1318.5, 0.045); } catch {} vibe([10, 28, 14]); }
-export function playSealStamp() { const c = ac(); if (c) try { tone(c, 0, 0.09, 140, 65, 0.07, 0.007); rustle(c, 0.035, 500, 320, 320, 0.018, 0.9); } catch {} vibe(18); }
 export function playSaveChime() { const c = ac(); if (c) try { tone(c, 0, 0.24, 659.25, 659.25, 0.04); tone(c, 0.11, 0.34, 830.61, 830.61, 0.04); } catch {} vibe([12, 24, 12]); }

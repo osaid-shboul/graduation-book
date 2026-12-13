@@ -1,15 +1,6 @@
-import * as bookConfig from "./book-config.js";
+import { defaults, numberAR, moneyParts, currencyLabels } from "./book-config.js";
 import { $, assetURL, dialog, esc, run, toast } from "./book-ui.js";
 import { stickerArt } from "./book-stickers.js";
-
-const { defaults, numberAR, moneyParts, currencyLabels } = bookConfig;
-
-const FALLBACK_REACTIONS = {
-  heart: { symbol: "♥", label: "حب وشكر" },
-  crown: { symbol: "♛", label: "فخر واعتزاز" },
-  star:  { symbol: "✦", label: "ذكرى مميّزة" },
-  dua:   { symbol: "✿", label: "دعوة من القلب" }
-};
 
 const FONT_FAMILIES = {
   naskh:    '"Grad Amiri","Geeza Pro","Noto Naskh Arabic","Segoe UI",Tahoma,serif',
@@ -471,99 +462,9 @@ function drawMoneyStack(ctx, fils, currencyCache, tapeImg, cqw, showTag) {
   }
 }
 
-function drawWaxSeal(ctx, reaction, paperX, paperY, paperW, cloth) {
-  const map = bookConfig.reactions || FALLBACK_REACTIONS;
-  const meta = reaction?.icon && map[reaction.icon];
-  if (!meta) return;
-
-  const r = 42;
-  const cx = paperX + paperW - 86;
-  const cy = paperY + 86;
-  const sealBase = luma(cloth) > 155 ? "#7a2234" : mixHex(cloth, "#8f1d32", 0.45);
-  const sealLight = mixHex(sealBase, "#d45368", 0.3);
-  const sealDark = mixHex(sealBase, "#24060d", 0.45);
-
-  ctx.save();
-  // Soft shadow under wax seal
-  ctx.shadowColor = "rgba(56, 20, 28, 0.34)";
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 5;
-
-  // Slightly organic wax rim
-  ctx.beginPath();
-  for (let i = 0; i < 24; i++) {
-    const a = (i / 24) * Math.PI * 2;
-    const wobble = r + (i % 2 === 0 ? 2.5 : -1.2);
-    const x = cx + Math.cos(a) * wobble;
-    const y = cy + Math.sin(a) * wobble;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  const grad = ctx.createRadialGradient(cx - 12, cy - 12, 4, cx, cy, r + 4);
-  grad.addColorStop(0, sealLight);
-  grad.addColorStop(0.6, sealBase);
-  grad.addColorStop(1, sealDark);
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.restore();
-
-  // Embossed inner gold ring
-  ctx.save();
-  ctx.strokeStyle = "rgba(241, 213, 148, 0.85)";
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 9, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Reaction symbol
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#f9e3ad";
-  ctx.font = '700 38px "Segoe UI Symbol","Apple Symbols",Georgia,serif';
-  ctx.fillText(meta.symbol, cx, cy + 2);
-  ctx.restore();
-
-  // Optional reply note pill next to the seal
-  const note = typeof reaction.note === "string" ? reaction.note.trim() : "";
-  if (note) {
-    ctx.save();
-    ctx.direction = "rtl";
-    ctx.font = '600 24px "Grad Amiri","Grad Messiri",Tahoma,serif';
-    const maxNoteW = paperW - 230;
-    const lines = wrapParagraphs(ctx, note, maxNoteW - 36).slice(0, 2);
-    const widest = Math.min(maxNoteW - 36, Math.max(...lines.map(l => ctx.measureText(l).width)));
-    const boxW = widest + 40;
-    const lineStep = 34;
-    const boxH = Math.max(50, lines.length * lineStep + 18);
-    const boxX = cx - r - 18 - boxW;
-    const boxY = cy - boxH / 2;
-
-    ctx.shadowColor = "rgba(69, 44, 30, 0.14)";
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 3;
-    ctx.fillStyle = "rgba(255, 250, 238, 0.96)";
-    roundRectPath(ctx, boxX, boxY, boxW, boxH, 16);
-    ctx.fill();
-    ctx.shadowColor = "transparent";
-    ctx.strokeStyle = "#d5b272";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    ctx.fillStyle = "#562531";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    const textX = boxX + boxW - 20;
-    const startY = boxY + boxH / 2 - ((lines.length - 1) * lineStep) / 2;
-    lines.forEach((line, idx) => ctx.fillText(line, textX, startY + idx * lineStep, maxNoteW - 36));
-    ctx.restore();
-  }
-}
-
 async function renderPageStoryBlob({ page, settings, pageNumber }) {
   const cfg = { ...defaults, ...(settings && typeof settings === "object" ? settings : {}) };
   const cloth = sanitizeHex(cfg.cloth, "#692736");
-  const gold = "#dfc07d";
   const softGold = "#f4dca2";
   const items = resolveItems(page, cfg);
 
@@ -701,8 +602,10 @@ async function renderPageStoryBlob({ page, settings, pageNumber }) {
     ctx.lineWidth = 1.6;
     ctx.strokeRect(paperX + insetX, paperY + insetY, paperW - insetX * 2, paperH - insetY * 2);
 
-    // Draw all placed items in page order
-    if (!items.length) {
+    // Draw all placed items in realistic physical order: text/ink on paper -> stickers -> money/gifts
+    const layerRank = t => (t === "text" || t === "ink") ? 0 : t === "sticker" ? 1 : 2;
+    const orderedItems = [...items].sort((a, b) => layerRank(a.type) - layerRank(b.type));
+    if (!orderedItems.length) {
       drawCenteredText(ctx, "صفحة ذكرى", paperX + paperW / 2, paperY + paperH / 2, {
         maxWidth: paperW - 140,
         size: 42,
@@ -713,7 +616,7 @@ async function renderPageStoryBlob({ page, settings, pageNumber }) {
         color: "#886f59"
       });
     } else {
-      for (const item of items) {
+      for (const item of orderedItems) {
         const px = paperX + ((Number(item.x) || 50) / 100) * paperW;
         const py = paperY + ((Number(item.y) || 50) / 100) * paperH;
         const angle = ((Number(item.angle) || 0) * Math.PI) / 180;
@@ -741,11 +644,6 @@ async function renderPageStoryBlob({ page, settings, pageNumber }) {
         }
         ctx.restore();
       }
-    }
-
-    // Graduate's wax seal reaction in top corner of paper
-    if (page.reaction?.icon) {
-      drawWaxSeal(ctx, page.reaction, paperX, paperY, paperW, cloth);
     }
 
     // Author name & Arabic page number at bottom of paper

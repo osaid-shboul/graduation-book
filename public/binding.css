@@ -51,7 +51,14 @@ body:is([data-scene="jordan"],[data-scene="palestine"]) .admin-link{background:#
 .hardbook:is(.jordan,.palestine) .cover-mark{inset:auto 34% 7% auto;background:none;text-align:center}
 body[data-scene="plain"]{background-image:radial-gradient(ellipse at 72% 42%,#fff4,transparent 49%),linear-gradient(135deg,#fff1,transparent 53%,#6e4c3220),url("/assets/materials/paper.webp");background-blend-mode:normal,normal,soft-light;background-size:auto,auto,280px}
 body:is([data-scene="jordan"],[data-scene="palestine"]),.mini-stage:is([data-scene="jordan"],[data-scene="palestine"]){background-image:linear-gradient(95deg,#f9efdf08,#f8efe2aa 44%,#f8efe244),var(--scarf)}
-.editable .placed.selected{z-index:2;outline:2px dashed #95652d;outline-offset:4px}
+/* Realistic physical page depth: ink & text sit on the paper, stickers sit above them, money & gifts sit on top. */
+.placed:is(.text,.ink){z-index:1}
+.placed.sticker{z-index:3}
+.placed:is(.souvenir,.gift,.has-envelope){z-index:5}
+.editable .placed.selected{outline:2px dashed #95652d;outline-offset:4px}
+.editable .placed:is(.text,.ink).selected{z-index:2}
+.editable .placed.sticker.selected{z-index:4}
+.editable .placed:is(.souvenir,.gift).selected{z-index:6}
 .qr-figure{text-align:center;margin:16px auto 0}.qr-figure img{display:block;margin:auto}.qr-figure a{color:var(--accent)}
 /* Album materials are shared by the reader, the moving board and the swatch cards. */
 body[data-scene="royal"],.mini-stage[data-scene="royal"]{background:#13203b url("/assets/materials/royal-velvet.webp") center/cover no-repeat}
@@ -164,7 +171,7 @@ span.bound-volume{display:inline-grid;justify-self:center;align-self:center;widt
 .placed.souvenir:not(.souvenir-stack) img{width:18cqw;height:14cqw;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #54382f50)}
 .currency-tray img{max-width:90%;width:80px;height:54px;object-fit:contain}
 .gift-remainder{font:3cqw Tahoma;color:#593e30}
-.corner-handle{position:absolute;z-index:6;transform:translate(-50%,-50%);display:grid;place-items:center;width:30px;height:30px;padding:0;border:1.5px solid #9b775a;border-radius:50%;background:#fffaf0;color:#642937;font:16px/1 Arial,sans-serif;box-shadow:0 2px 6px #37231c3d;touch-action:none;user-select:none;-webkit-user-select:none;transition:background-color .12s,color .12s,border-color .12s,box-shadow .12s}
+.corner-handle{position:absolute;z-index:10;transform:translate(-50%,-50%);display:grid;place-items:center;width:30px;height:30px;padding:0;border:1.5px solid #9b775a;border-radius:50%;background:#fffaf0;color:#642937;font:16px/1 Arial,sans-serif;box-shadow:0 2px 6px #37231c3d;touch-action:none;user-select:none;-webkit-user-select:none;transition:background-color .12s,color .12s,border-color .12s,box-shadow .12s}
 .corner-handle:after{content:"";position:absolute;inset:-7px;border-radius:50%}
 .corner-handle svg{width:16px;height:16px;pointer-events:none}
 .corner-handle.size{cursor:nwse-resize}
@@ -364,19 +371,8 @@ body:is([data-scene="jordanCoffee"],[data-scene="palestineOlive"]) .hero-copy:be
 @media(max-width:1024px),(hover:none){body:is([data-scene="jordan"],[data-scene="palestine"],[data-scene="royal"],[data-scene="champagne"],[data-scene="jordanCoffee"],[data-scene="palestineOlive"]){background-attachment:scroll}}
 html[data-perf="low"] body[data-scene]{background-attachment:scroll}
 
-/* Graduate's Wax Seal Badge on .paper */
-.page-seal{position:absolute;top:6.2%;inset-inline-start:6.5%;z-index:3;display:inline-flex;align-items:center;gap:1.8cqw;max-width:78%;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.page-seal,.page-seal *{-webkit-user-select:none;user-select:none}
-.page-seal[data-can-react]{pointer-events:auto;cursor:pointer}
-.page-seal.seal-ghost{opacity:.42;pointer-events:none}
-.wax-medallion{position:relative;flex:none;width:clamp(24px,10cqw,46px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#c7344a 0%,#8e192c 54%,#5c0d1c 100%);box-shadow:0 0 0 1.5px #d7b16a99,inset 0 0 0 2px #ebd09155,inset 0 2px 3px #ffffff38,inset 0 -2px 4px #2a040b88,0 2px 7px #3c0e1848;transform:rotate(-6deg);transition:transform .16s ease}
-.wax-medallion:before{content:"";position:absolute;inset:12%;border-radius:50%;border:1px dashed #edd29466;pointer-events:none}
-.wax-symbol{font-size:clamp(12px,5cqw,22px);line-height:1;color:#f8e2a5;text-shadow:0 1px 1px #360710}
-.seal-note{background:#fffcf4f2;color:#58202e;border:1px solid #d7b37099;border-radius:10px;padding:1cqw 2.4cqw;font-size:clamp(9px,2.75cqw,13px);font-weight:700;line-height:1.35;box-shadow:0 2px 6px #3a1a2220;max-width:48cqw;overflow-wrap:anywhere}
-.page-seal[data-can-react]:hover .wax-medallion{transform:rotate(-2deg) scale(1.06)}
-
 /* Gift Envelope Reveal ("ظرف النقوط") */
-.placed.has-envelope{width:max-content;max-width:78%;z-index:3}
+.placed.has-envelope{width:max-content;max-width:78%;z-index:5}
 .gift-envelope{position:relative;display:grid;place-items:center;width:clamp(88px,31cqw,168px);aspect-ratio:1.48;padding:0;border:0;border-radius:7px;background:none;cursor:pointer;perspective:600px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 .6cqw 1.1cqw #3b172044);transition:transform .2s ease}
 .gift-envelope:hover{transform:translateY(-2px) scale(1.025)}
 .gift-envelope:active{transform:scale(.98)}
