@@ -1,4 +1,4 @@
-import {defaults,scenePalette,fonts,photoSrc,normalizeCoverDesign} from "./book-config.js";
+import {defaults,scenePalette,darkScenes,fonts,photoSrc,normalizeCoverDesign} from "./book-config.js";
 export const $=s=>document.querySelector(s);
 // In a downloaded copy every picture travels inside the file; this maps its original path to the embedded data.
 export const assetURL=u=>(window.__BOOK_ASSETS__&&window.__BOOK_ASSETS__[u])||u;
@@ -150,7 +150,7 @@ export function applyScene(el,s){
  el.dataset.scene=s.scene||"plain";el.style.setProperty("--bg",s.background);
  el.style.setProperty("--scene-gradient",sceneGradient(s.background));
 }
-export function theme(s=defaults){applyScene(document.body,s);document.body.style.setProperty("--cloth",s.cloth);const rgb=s.background.match(/\w\w/g).map(h=>parseInt(h,16));const dark=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<132;document.body.classList.toggle("dark-bg",s.scene==="royal"||s.scene==="gradNight"||s.scene==="emeraldGold" || (dark && (!s.scene || s.scene==="plain")));$("#title").textContent=s.title;$("#intro").textContent=s.intro;$("#footer-title").textContent=s.coverTitle;document.title=s.coverTitle;cover($("#open-cover .hardbook"),s);
+export function theme(s=defaults){applyScene(document.body,s);document.body.style.setProperty("--cloth",s.cloth);const rgb=s.background.match(/\w\w/g).map(h=>parseInt(h,16));const dark=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114<132;document.body.classList.toggle("dark-bg",darkScenes.has(s.scene) || (dark && (!s.scene || s.scene==="plain")));$("#title").textContent=s.title;$("#intro").textContent=s.intro;$("#footer-title").textContent=s.coverTitle;document.title=s.coverTitle;cover($("#open-cover .hardbook"),s);
  const name=(s.graduateName||"").trim(),place=s.namePlace||"coverBottom";
  for(const [id,where] of [["#graduate-name","landing"],["#name-plate","plate"]]){const n=$(id);if(!n)continue;n.textContent=name;n.hidden=!name||place!==where;n.className=n.className.replace(/\bname-font-\S+/g,"").trim()+" name-font-"+(s.nameFont||"nastaliq");}
 }

@@ -256,34 +256,59 @@ html[data-perf="low"] .hardbook:not(.full):not(.fullFrame){background-blend-mode
 .hardbook .cover-name{font-weight:700}
 .hardbook.fullFrame[data-name-place="coverTop"] .cover-photo:after{background:linear-gradient(to bottom,#0b070acc 0%,#0000 30%),linear-gradient(to top,#0b070ae0 0%,#0b070a80 26%,#0000 52%)}
 
-/* ===== More scenes: realistic flags, editorial flat-lays, tatreez, marble, Petra, wood, graduation night ===== */
+/* ===== More scenes: realistic flags, heritage & luxury flat-lays, university majors, tatreez, marble, Petra, wood, graduation night ===== */
 [data-scene="jordanFlag"]{--scene-image:url("/assets/materials/jordan-flag.webp")}
 [data-scene="palestineFlag"]{--scene-image:url("/assets/materials/palestine-flag.webp")}
 [data-scene="twoFlags"]{--scene-image:url("/assets/materials/two-flags.webp")}
+[data-scene="ammanJasmine"]{--scene-image:url("/assets/materials/amman-jasmine.webp")}
+[data-scene="tatreezHeirloom"]{--scene-image:url("/assets/materials/tatreez-heirloom.webp")}
+[data-scene="petraRose"]{--scene-image:url("/assets/materials/petra-rose.webp")}
 [data-scene="gradCapDesk"]{--scene-image:url("/assets/materials/grad-cap-desk.webp")}
 [data-scene="damaskRose"]{--scene-image:url("/assets/materials/damask-rose.webp")}
 [data-scene="emeraldGold"]{--scene-image:url("/assets/materials/emerald-gold.webp")}
+[data-scene="darkAcademia"]{--scene-image:url("/assets/materials/dark-academia.webp")}
+[data-scene="neroOud"]{--scene-image:url("/assets/materials/nero-oud.webp")}
 [data-scene="whiteCoat"]{--scene-image:url("/assets/materials/white-coat.webp")}
 [data-scene="archBlueprint"]{--scene-image:url("/assets/materials/arch-blueprint.webp")}
+[data-scene="itTech"]{--scene-image:url("/assets/materials/it-tech.webp")}
+[data-scene="lawScales"]{--scene-image:url("/assets/materials/law-scales.webp")}
+[data-scene="businessExec"]{--scene-image:url("/assets/materials/business-exec.webp")}
+[data-scene="pharmacyLab"]{--scene-image:url("/assets/materials/pharmacy-lab.webp")}
+[data-scene="artsLetters"]{--scene-image:url("/assets/materials/arts-letters.webp")}
+[data-scene="mediaDesign"]{--scene-image:url("/assets/materials/media-design.webp")}
 [data-scene="tatreezBand"]{--scene-image:url("/assets/materials/tatreez-band.webp")}
 [data-scene="marbleGold"]{--scene-image:url("/assets/materials/marble-gold.webp")}
 [data-scene="petra"]{--scene-image:url("/assets/materials/petra-stone.webp")}
 [data-scene="oliveWood"]{--scene-image:url("/assets/materials/olive-wood.webp")}
 [data-scene="gradNight"]{--scene-image:url("/assets/materials/grad-night.webp")}
-body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="tatreezBand"]),.mini-stage:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="tatreezBand"]){background:#e7dcd0 var(--scene-image) left top/cover no-repeat}
+body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"],[data-scene="tatreezBand"]),.mini-stage:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"],[data-scene="tatreezBand"]){background:#e7dcd0 var(--scene-image) left top/cover no-repeat}
 body[data-scene="emeraldGold"],.mini-stage[data-scene="emeraldGold"]{background:#12261f var(--scene-image) left top/cover no-repeat}
+body[data-scene="itTech"],.mini-stage[data-scene="itTech"]{background:#1f2327 var(--scene-image) left top/cover no-repeat}
+body[data-scene="darkAcademia"],.mini-stage[data-scene="darkAcademia"]{background:#2a1d14 var(--scene-image) left top/cover no-repeat}
+body[data-scene="neroOud"],.mini-stage[data-scene="neroOud"]{background:#1c1b1a var(--scene-image) left top/cover no-repeat}
 body[data-scene="tatreezBand"],.mini-stage[data-scene="tatreezBand"]{background-position:center top}
 body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"]),.mini-stage:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"]){background:#efe6da var(--scene-image) center/cover no-repeat}
 body[data-scene="gradNight"],.mini-stage[data-scene="gradNight"]{background:#0e1830 var(--scene-image) center top/cover no-repeat}
-body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="tatreezBand"],[data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="gradNight"]){background-attachment:fixed}
+body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="darkAcademia"],[data-scene="neroOud"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="itTech"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"],[data-scene="tatreezBand"],[data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="gradNight"]){background-attachment:fixed}
 [data-scene="jordanFlag"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(56px,11vh,112px);--copy-start:22%}
 [data-scene="palestineFlag"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-drop:clamp(34px,7vh,76px);--copy-start:18%}
 [data-scene="twoFlags"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(14px,3vh,38px);--copy-start:26%}
+[data-scene="ammanJasmine"]{--copy-font:"Grad Ruqaa","Grad Amiri",serif;--copy-lh:1.44;--copy-drop:clamp(22px,5vh,56px);--copy-start:24%}
+[data-scene="tatreezHeirloom"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(32px,6.8vh,74px);--copy-start:22%}
+[data-scene="petraRose"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-drop:clamp(26px,5.5vh,62px);--copy-start:20%}
 [data-scene="gradCapDesk"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-drop:clamp(30px,6.5vh,70px);--copy-start:18%}
 [data-scene="damaskRose"]{--copy-font:"Grad Ruqaa","Grad Amiri",serif;--copy-lh:1.44;--copy-drop:clamp(50px,10vh,102px);--copy-start:20%}
 [data-scene="emeraldGold"]{--copy-font:"Grad Rakkas","Grad Amiri",serif;--copy-weight:400;--copy-drop:clamp(36px,7.5vh,78px);--copy-start:18%}
+[data-scene="darkAcademia"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(26px,5.8vh,64px);--copy-start:22%}
+[data-scene="neroOud"]{--copy-font:"Grad Rakkas","Grad Amiri",serif;--copy-weight:400;--copy-drop:clamp(22px,5vh,56px);--copy-start:22%}
 [data-scene="whiteCoat"]{--copy-font:"Grad Cairo","Grad Messiri",sans-serif;--copy-drop:clamp(16px,3.8vh,46px);--copy-start:24%}
 [data-scene="archBlueprint"]{--copy-font:"Grad Kufi","Grad Cairo",sans-serif;--copy-lh:1.28;--copy-drop:clamp(34px,7vh,74px);--copy-start:26%}
+[data-scene="itTech"]{--copy-font:"Grad Cairo","Grad Kufi",sans-serif;--copy-drop:clamp(28px,6.2vh,68px);--copy-start:26%}
+[data-scene="lawScales"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(32px,6.8vh,74px);--copy-start:20%}
+[data-scene="businessExec"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-drop:clamp(20px,4.5vh,54px);--copy-start:24%}
+[data-scene="pharmacyLab"]{--copy-font:"Grad Messiri","Grad Cairo",serif;--copy-drop:clamp(30px,6.5vh,70px);--copy-start:18%}
+[data-scene="artsLetters"]{--copy-font:"Grad Ruqaa","Grad Amiri",serif;--copy-lh:1.44;--copy-drop:clamp(34px,7.2vh,76px);--copy-start:24%}
+[data-scene="mediaDesign"]{--copy-font:"Grad Kufi","Grad Messiri",sans-serif;--copy-lh:1.28;--copy-drop:clamp(30px,6.5vh,72px);--copy-start:22%}
 [data-scene="tatreezBand"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-drop:clamp(80px,13vh,130px);--copy-start:6%}
 [data-scene="marbleGold"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-start:6%;--copy-drop:10px}
 [data-scene="petra"]{--copy-font:"Grad Messiri",Georgia,serif;--copy-start:6%;--copy-drop:10px}
@@ -291,16 +316,16 @@ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoF
 [data-scene="gradNight"]{--copy-font:"Grad Amiri",Georgia,serif;--copy-start:6%;--copy-drop:30px}
 body[data-scene] .hero-copy h1{font-weight:var(--copy-weight,700);line-height:var(--copy-lh,1.25)}
 @media(min-width:721px){
- body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
- body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .book-button{width:min(335px,28vw)}
- body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero-copy{margin-left:var(--copy-start,clamp(76px,14vw,240px))}
- body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero-copy h1{font-size:clamp(2.55rem,4.4vw,4.65rem)}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="darkAcademia"],[data-scene="neroOud"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="itTech"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"]) .hero{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="darkAcademia"],[data-scene="neroOud"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="itTech"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"]) .book-button{width:min(335px,28vw)}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="darkAcademia"],[data-scene="neroOud"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="itTech"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"]) .hero-copy{margin-left:var(--copy-start,20%)}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="darkAcademia"],[data-scene="neroOud"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="itTech"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"]) .hero-copy h1{font-size:clamp(2.55rem,4.4vw,4.65rem)}
 }
-body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"]) .hero-copy:before{content:"";position:absolute;inset:-14% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#f8efe4b8 28%,#f8efe458 58%,transparent 75%)}
-body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="tatreezBand"]) .admin-link{background:#fff9f0ec}
+body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"]) .hero-copy:before{content:"";position:absolute;inset:-14% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,#f8efe4b8 28%,#f8efe458 58%,transparent 75%)}
+body:is([data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"],[data-scene="tatreezBand"]) .admin-link{background:#fff9f0ec}
 .scene-thumb{background-size:cover}
 @media(max-width:720px){
- body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="tatreezBand"],[data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="gradNight"]){background-size:cover;background-attachment:scroll}
+ body:is([data-scene="jordanFlag"],[data-scene="palestineFlag"],[data-scene="twoFlags"],[data-scene="ammanJasmine"],[data-scene="tatreezHeirloom"],[data-scene="petraRose"],[data-scene="gradCapDesk"],[data-scene="damaskRose"],[data-scene="emeraldGold"],[data-scene="darkAcademia"],[data-scene="neroOud"],[data-scene="whiteCoat"],[data-scene="archBlueprint"],[data-scene="itTech"],[data-scene="lawScales"],[data-scene="businessExec"],[data-scene="pharmacyLab"],[data-scene="artsLetters"],[data-scene="mediaDesign"],[data-scene="tatreezBand"],[data-scene="marbleGold"],[data-scene="petra"],[data-scene="oliveWood"],[data-scene="gradNight"]){background-size:cover;background-attachment:scroll}
 }
 @media(max-width:1024px),(hover:none){
  body[data-scene]{background-attachment:scroll!important}

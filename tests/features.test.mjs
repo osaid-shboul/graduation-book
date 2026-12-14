@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import {handleBook} from "../lib/book-api.mjs";
 import {sha256} from "../lib/auth.mjs";
 import * as bookConfig from "../public/book-config.js";
-const {defaults, starterPrompts, coverDesigns, legacyCoverDesignMap, normalizeCoverDesign, sceneFonts, fonts} = bookConfig;
+const {defaults, starterPrompts, coverDesigns, legacyCoverDesignMap, normalizeCoverDesign, sceneMaterials, sceneGroups, darkScenes, scenePalettes, sceneImages, sceneFonts, fonts} = bookConfig;
 import {openDb} from "../vps/d1-sqlite.mjs";
 import {migrate} from "../vps/migrate.mjs";
 
@@ -223,6 +225,31 @@ test("giftEnvelope defaults to true and persists false/true toggles in POST /api
       body: {...basePayload, design: "not-a-real-cover", revision: 5}
     });
     assert.equal(invalidDesign.status, 400);
+
+    // Every scene has palette, group membership, valid dark/font metadata, and real WebP asset files on disk
+    const materialsDir = path.resolve("public/assets/materials");
+    const groupedKeys = sceneGroups.flatMap(([, keys]) => keys);
+    assert.deepEqual([...groupedKeys].sort(), Object.keys(sceneMaterials).sort());
+    for (const key of Object.keys(sceneMaterials)) {
+      assert.equal(Array.isArray(scenePalettes[key]) && scenePalettes[key].length === 3, true, `palette for ${key}`);
+      if (key !== "plain") {
+        assert.equal(Array.isArray(sceneImages[key]) && sceneImages[key].length > 0, true, `images for ${key}`);
+        for (const file of sceneImages[key]) {
+          assert.equal(fs.existsSync(path.join(materialsDir, file)), true, `missing material ${file}`);
+        }
+      }
+    }
+    for (const darkKey of darkScenes) {
+      assert.equal(Object.hasOwn(sceneMaterials, darkKey), true, `dark scene ${darkKey}`);
+    }
+    // Saving one of the newly added major scenes succeeds end-to-end
+    const majorSave = await req("settings", {
+      authToken: ownerAuthToken,
+      body: {...basePayload, scene: "itTech", revision: 5}
+    });
+    assert.equal(majorSave.status, 200);
+    const afterMajor = await (await req("state")).json();
+    assert.equal(afterMajor.settings.scene, "itTech");
   } finally {
     db.close();
   }

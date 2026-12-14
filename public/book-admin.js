@@ -1,5 +1,5 @@
 import {$,esc,dialog,close,run,cover,applyScene,sceneGradient,api as request,scopedURL,jpeg,toast,imageChooser,fontPicker} from "./book-ui.js";
-import {numberAR,coverDesigns,sceneMaterials,scenePalette,namePlaces,foils,memoryStyles,photoSrc} from "./book-config.js";
+import {numberAR,coverDesigns,sceneMaterials,sceneGroups,scenePalette,namePlaces,foils,memoryStyles,photoSrc} from "./book-config.js";
 import {renderMemory} from "./book-memory.js";
 import {isReducedMotion} from "./perf.js";
 
@@ -164,7 +164,7 @@ export function adminPanel(book,refresh,ownerKey=null,startTab="look",opts={}){
     +card("اسم صاحب الدفتر","",'<input data-field="graduateName" maxlength="50" aria-label="اسم صاحب الدفتر" placeholder="مثلاً أُسيد الشبول" value="'+esc(draft.graduateName)+'"><p class="sub-label">وين يطلع؟</p>'+chips("namePlace",namePlaces)+'<div data-sample="name">'+fontDrop("nameFont",draft.nameFont||"nastaliq",draft.graduateName||"اسم الخرّيج","الخط")+'</div>'+range("nameSize",4,11,draft.nameSize||6,"الحجم"))
     +card("لون الختم والكتابة","اللون المعدني لعبارة الغلاف والاسم (ذهبي، فضي، روز جولد، أو عاجي).",chips("foil",foils,k=>'<i class="foil-dot" style="background:'+foilSwatch[k]+'"></i>'))
     +card("اسم الدفتر","بيطلع بأعلى الصفحة وبأول صفحة داخل الدفتر.",'<input data-field="coverTitle" maxlength="35" aria-label="اسم الدفتر" value="'+esc(draft.coverTitle)+'">'),
-   scene:card("خلفية الصفحة","",'<div class="scene-catalog">'+scenes.map(([val,name])=>'<button type="button" data-scene="'+val+'" aria-pressed="'+((draft.scene||"plain")===val)+'"><span class="scene-thumb" aria-hidden="true"></span>'+name+'</button>').join("")+'</div>')
+   scene:card("خلفية الصفحة","",(()=>{const seen=new Set();const renderBtn=val=>'<button type="button" data-scene="'+val+'" aria-pressed="'+((draft.scene||"plain")===val)+'"><span class="scene-thumb" aria-hidden="true"></span>'+sceneMaterials[val]+'</button>';const grouped=sceneGroups.map(([label,keys],i)=>{const valid=keys.filter(k=>Object.hasOwn(sceneMaterials,k));valid.forEach(k=>seen.add(k));return '<p class="sub-label"'+(i?'':' style="margin-top:0"')+'>'+label+'</p><div class="scene-catalog">'+valid.map(renderBtn).join("")+'</div>';}).join("");const rest=scenes.map(([k])=>k).filter(k=>!seen.has(k));return grouped+(rest.length?'<div class="scene-catalog" style="margin-top:8px">'+rest.map(renderBtn).join("")+'</div>':"");})())
     +card("تدرّج لوني","اختار لون، والخلفية بتصير تدرّج ناعم منه.",swatches("background",backgrounds))
     +card("لون جملة الترحيب","",tones()),
    words:card("الصفحة الرئيسية","",'<label>العنوان<input data-field="title" maxlength="64" value="'+esc(draft.title)+'"></label><label>فقرة الترحيب<textarea data-field="intro" rows="3" maxlength="350">'+esc(draft.intro)+'</textarea></label>')

@@ -37,8 +37,15 @@ export function normalizeCoverDesign(design){
   }
   return defaults.design;
 }
-export const sceneMaterials={royal:"مخمل كحلي",champagne:"حرير شامبين",jordan:"شماغ أردني",jordanCoffee:"شماغ ودلّة قهوة",palestine:"كوفية فلسطينية",palestineOlive:"كوفية وغصن زيتون",jordanFlag:"علم الأردن",palestineFlag:"علم فلسطين",twoFlags:"علم الأردن وفلسطين",gradCapDesk:"قبّعة وشهادة",damaskRose:"ورد جوري وحرير",emeraldGold:"زمرد وذهب",whiteCoat:"المعطف الأبيض",archBlueprint:"هندسة وإبداع",tatreezBand:"شريط تطريز",marbleGold:"رخام وذهب",petra:"حجر البترا",oliveWood:"خشب طبيعي",gradNight:"ليلة التخرّج",plain:"تدرّج لوني"};
-export const sceneFonts={jordanFlag:"naskh",palestineFlag:"classic",twoFlags:"naskh",gradCapDesk:"classic",damaskRose:"free",emeraldGold:"royal",whiteCoat:"modern",archBlueprint:"kufi",tatreezBand:"naskh",marbleGold:"classic",petra:"classic",oliveWood:"naskh",gradNight:"naskh"};
+export const sceneMaterials={whiteCoat:"المعطف الأبيض",archBlueprint:"هندسة وإبداع",itTech:"حاسوب و IT",lawScales:"القانون والعدالة",businessExec:"إدارة وأعمال",pharmacyLab:"صيدلة وعلوم",artsLetters:"آداب وتربية",mediaDesign:"إعلام وفنون",jordan:"شماغ أردني",jordanCoffee:"شماغ ودلّة قهوة",palestine:"كوفية فلسطينية",palestineOlive:"كوفية وغصن زيتون",jordanFlag:"علم الأردن",palestineFlag:"علم فلسطين",twoFlags:"علم الأردن وفلسطين",ammanJasmine:"ياسمين عمّان",tatreezHeirloom:"وشاح تطريز",petraRose:"وردة البترا",gradCapDesk:"قبّعة وشهادة",damaskRose:"ورد جوري وحرير",emeraldGold:"زمرد وذهب",darkAcademia:"مكتبة الكلاسيك",neroOud:"رخام أسود وعود",royal:"مخمل كحلي",champagne:"حرير شامبين",tatreezBand:"شريط تطريز",marbleGold:"رخام وذهب",petra:"حجر البترا",oliveWood:"خشب طبيعي",gradNight:"ليلة التخرّج",plain:"تدرّج لوني"};
+export const sceneGroups=[
+  ["التخصّصات الجامعية",["whiteCoat","archBlueprint","itTech","lawScales","businessExec","pharmacyLab","artsLetters","mediaDesign"]],
+  ["تراث وهويّة",["jordan","jordanCoffee","palestine","palestineOlive","jordanFlag","palestineFlag","twoFlags","ammanJasmine","tatreezHeirloom","petraRose"]],
+  ["تخرّج وفخامة",["gradCapDesk","damaskRose","emeraldGold","darkAcademia","neroOud","royal","champagne"]],
+  ["خامات وتدرّج لوني",["tatreezBand","marbleGold","petra","oliveWood","gradNight","plain"]]
+];
+export const darkScenes=new Set(["royal","gradNight","emeraldGold","itTech","darkAcademia","neroOud"]);
+export const sceneFonts={jordanFlag:"naskh",palestineFlag:"classic",twoFlags:"naskh",ammanJasmine:"free",tatreezHeirloom:"naskh",petraRose:"classic",gradCapDesk:"classic",damaskRose:"free",emeraldGold:"royal",darkAcademia:"naskh",neroOud:"royal",whiteCoat:"modern",archBlueprint:"kufi",itTech:"modern",lawScales:"naskh",businessExec:"classic",pharmacyLab:"classic",artsLetters:"free",mediaDesign:"kufi",tatreezBand:"naskh",marbleGold:"classic",petra:"classic",oliveWood:"naskh",gradNight:"naskh"};
 export const scenePalettes={
   jordanCoffee:[["بنّي القهوة","#482819"],["خمري","#632c38"],["زيتوني غامق","#37432b"]],
   palestineOlive:[["زيتوني","#344633"],["رمادي فحمي","#303741"],["عنّابي","#672c3d"]],
@@ -49,11 +56,22 @@ export const scenePalettes={
   jordanFlag:[["قرمزي ملكي","#6b1826"],["أخضر أردني","#18472e"],["فحمي داكن","#232326"]],
   palestineFlag:[["زيتوني قدسي","#1f472e"],["قرمزي تراثي","#6a1928"],["حبر فحمي","#25272b"]],
   twoFlags:[["عنّابي ملكي","#631927"],["أخضر زيتوني","#1b4a30"],["فحمي داكن","#232529"]],
+  ammanJasmine:[["أخضر زيتوني","#27402e"],["عنّابي","#632534"],["بنّي حجري","#4a3428"]],
+  tatreezHeirloom:[["قرمزي التطريز","#721c29"],["زيتي غامق","#244734"],["فحمي دافئ","#31292a"]],
+  petraRose:[["طوبي داكن","#5e241b"],["عنّابي","#632234"],["إسبريسو","#3c251c"]],
   gradCapDesk:[["عنّابي التخرّج","#611b2b"],["كحلي أكاديمي","#1c2d48"],["فحمي داكن","#222126"]],
   damaskRose:[["خمري جوري","#5e182c"],["أخضر أوكالبتوس","#2d483b"],["موكا وردي","#4e3034"]],
   emeraldGold:[["ذهبي ملكي","#f3d78a"],["عاجي لؤلؤي","#fff7e8"],["نعناعي ناعم","#d3e6da"]],
+  darkAcademia:[["عاجي دافئ","#fff6e6"],["ذهبي معتّق","#edd291"],["رملي فاتح","#e6d8c3"]],
+  neroOud:[["ذهبي شامبين","#f2d99b"],["عاجي نقي","#fffaf0"],["فضي دافئ","#e3e4e8"]],
   whiteCoat:[["كحلي طبي","#16304a"],["أخضر سريري","#1a4a3f"],["فحمي أنيق","#272b30"]],
   archBlueprint:[["غرافيت هندسي","#23272e"],["كحلي المخطّطات","#1b3352"],["برونز نحاسي","#63461a"]],
+  itTech:[["بلاتيني مشرق","#f2f4f7"],["ذهبي تقني","#ebd08c"],["أزرق ثلجي","#cfe2f2"]],
+  lawScales:[["خمري قانوني","#5d1927"],["كحلي قضائي","#1b2c44"],["برونز داكن","#583d19"]],
+  businessExec:[["كحلي تنفيذي","#1a2c47"],["إسبريسو داكن","#3e291f"],["فحمي أنيق","#26282e"]],
+  pharmacyLab:[["أخضر صيدلاني","#1c4b3c"],["عنبر داكن","#694218"],["كحلي علمي","#1c334d"]],
+  artsLetters:[["حبر بنّي أدبي","#482b1c"],["عنّابي كلاسيكي","#611f30"],["زيتوني هادئ","#2f4534"]],
+  mediaDesign:[["فحمي إبداعي","#23252a"],["طيني دافئ","#6e3222"],["بترولي غامق","#1b4450"]],
   tatreezBand:[["أحمر تطريز","#7d1626"],["أخضر","#24523d"],["فحمي","#2b2426"]],
   marbleGold:[["فحمي","#2d2b2e"],["ذهبي داكن","#6b4e1d"],["عنّابي","#5e2231"]],
   petra:[["بنّي محمر","#5a2618"],["بنّي داكن","#3d2419"],["عنّابي","#5f2233"]],
@@ -70,7 +88,7 @@ export function scenePalette(s){
 }
 
 // Background photos per scene (phone versions included), so a saved copy stores only the one it uses.
-export const sceneImages={jordan:["jordan-scene.webp"],palestine:["palestine-scene.webp"],jordanCoffee:["shemagh-coffee.webp"],palestineOlive:["kufiya-olive.webp"],royal:["royal-velvet.webp"],champagne:["champagne-silk.webp"],jordanFlag:["jordan-flag.webp"],palestineFlag:["palestine-flag.webp"],twoFlags:["two-flags.webp"],gradCapDesk:["grad-cap-desk.webp"],damaskRose:["damask-rose.webp"],emeraldGold:["emerald-gold.webp"],whiteCoat:["white-coat.webp"],archBlueprint:["arch-blueprint.webp"],tatreezBand:["tatreez-band.webp","tatreez-band-m.webp"],marbleGold:["marble-gold.webp"],petra:["petra-stone.webp"],oliveWood:["olive-wood.webp"],gradNight:["grad-night.webp"]};
+export const sceneImages={jordan:["jordan-scene.webp"],palestine:["palestine-scene.webp"],jordanCoffee:["shemagh-coffee.webp"],palestineOlive:["kufiya-olive.webp"],royal:["royal-velvet.webp"],champagne:["champagne-silk.webp"],jordanFlag:["jordan-flag.webp"],palestineFlag:["palestine-flag.webp"],twoFlags:["two-flags.webp"],ammanJasmine:["amman-jasmine.webp"],tatreezHeirloom:["tatreez-heirloom.webp"],petraRose:["petra-rose.webp"],gradCapDesk:["grad-cap-desk.webp"],damaskRose:["damask-rose.webp"],emeraldGold:["emerald-gold.webp"],darkAcademia:["dark-academia.webp"],neroOud:["nero-oud.webp"],whiteCoat:["white-coat.webp"],archBlueprint:["arch-blueprint.webp"],itTech:["it-tech.webp"],lawScales:["law-scales.webp"],businessExec:["business-exec.webp"],pharmacyLab:["pharmacy-lab.webp"],artsLetters:["arts-letters.webp"],mediaDesign:["media-design.webp"],tatreezBand:["tatreez-band.webp","tatreez-band-m.webp"],marbleGold:["marble-gold.webp"],petra:["petra-stone.webp"],oliveWood:["olive-wood.webp"],gradNight:["grad-night.webp"]};
 export const designImages={leather:["leather-grain.webp"],quarterBound:["leather-grain.webp"],jordanBand:["jordan-weave.webp"],palestineBand:["palestine-weave.webp"],tatreez:["tatreez-linen.webp"]};
 export const fontFiles={naskh:"amiri",modern:"cairo",classic:"el-messiri",free:"aref-ruqaa",kufi:"reem-kufi",bold:"lalezar",playful:"marhey",royal:"rakkas",nastaliq:"gulzar",vibes:"vibes"};
 export const starterPrompts = [

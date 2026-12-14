@@ -1,4 +1,4 @@
-import { defaults, designImages, fonts, normalizeCoverDesign, photoSrc, sceneImages } from "./book-config.js";
+import { darkScenes, defaults, designImages, fonts, normalizeCoverDesign, photoSrc, sceneImages } from "./book-config.js";
 import { assetURL, scopedURL, visitorURL } from "./book-ui.js";
 
 export const CARD_STYLES = [
@@ -146,7 +146,7 @@ function buildTheme(cfg) {
   const deepCloth = mixHex(inkCloth, "#0d0609", 0.46);
   const foil = FOILS[cfg.foil] || FOILS.gold;
   const scene = cfg.scene || "plain";
-  const isDarkScene = scene === "royal" || scene === "gradNight" || scene === "emeraldGold" || (scene === "plain" && luma(background) < 132);
+  const isDarkScene = darkScenes.has(scene) || (scene === "plain" && luma(background) < 132);
   return {
     cloth,
     inkCloth,
@@ -422,8 +422,12 @@ function drawPlainMeshBackdrop(ctx, W, H, background) {
 function sceneAlignment(scene, isStory) {
   if (
     scene === "jordanFlag" || scene === "palestineFlag" || scene === "twoFlags" ||
-    scene === "gradCapDesk" || scene === "damaskRose" || scene === "whiteCoat" ||
-    scene === "emeraldGold" || scene === "archBlueprint"
+    scene === "ammanJasmine" || scene === "tatreezHeirloom" || scene === "petraRose" ||
+    scene === "gradCapDesk" || scene === "damaskRose" || scene === "emeraldGold" ||
+    scene === "darkAcademia" || scene === "neroOud" ||
+    scene === "whiteCoat" || scene === "archBlueprint" || scene === "itTech" ||
+    scene === "lawScales" || scene === "businessExec" || scene === "pharmacyLab" ||
+    scene === "artsLetters" || scene === "mediaDesign"
   ) {
     return isStory ? [0.06, 0.0] : [0.0, 0.0];
   }
